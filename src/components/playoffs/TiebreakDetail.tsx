@@ -8,12 +8,21 @@ import { formatPoints, recordLabel } from '../format'
 function contextLine(tie: SeedTie, divisionName: string | undefined): string {
   const record = recordLabel(tie.record)
   if (tie.context === 'division') return `Level at ${record} for the ${divisionName ?? 'division'} title`
+  if (tie.context === 'divisionRivals') return `Level at ${record} behind the ${divisionName ?? 'division'} winner`
   if (tie.context === 'divisionWinners') return `Division winners level at ${record}, for the byes`
+  if (tie.context === 'wildCard') return `Level at ${record} for the wild cards`
   return `Level at ${record} for the remaining seeds`
 }
 
+const ordinal = (n: number) => `${n}${n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th'}`
+
 function verdict(tie: SeedTie, memberId: string, name: (id: string) => string): string {
-  if (tie.step === 'h2h') return `Head to head separated them: ${name(memberId)} went ${recordLabel(tie.teams.find((t) => t.memberId === memberId)!.headToHead)} against the others.`
+  const own = tie.teams.find((t) => t.memberId === memberId)!
+  if (tie.step === 'h2h') return `Head to head separated them: ${name(memberId)} went ${recordLabel(own.headToHead)} against the others.`
+  if (tie.step === 'draft') {
+    const pick = own.draftSlot === undefined ? '' : ` (${name(memberId)} picked ${ordinal(own.draftSlot)})`
+    return `Level on head to head and points for, so the later first-round draft pick decided${pick}.`
+  }
   const level = levelOnHeadToHead(tie, memberId)
   if (level.length === tie.teams.length - 1) return 'Head to head was level, so points for decided.'
   return `Level on head to head with ${level.map(name).join(' and ')}, so points for decided.`

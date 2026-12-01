@@ -5,6 +5,37 @@ re-litigated. Newest first. Keep each entry to what was decided, why, and what i
 
 ---
 
+## 2026-12-01 — Playoff seeding follows the bylaws: divisions first, the third winner out of the wild-card race, the draft last
+
+**Decision (Josh).** Supersedes the seeding rules of 2026-11-16 (its clinch-mark and history notes
+still stand). The bylaws are the spec. `selectors/playoffSeeding.ts` (with `playoffDivisions.ts`
+and `playoffTiebreak.ts`) is for the live season and the Playoff Machine. Past brackets were seeded
+by hand and can't be changed, so a past season that disagrees is not a bug to chase.
+- Seeds 1–2: the two best division winners. The third division winner is IN. The other three
+  spots go to the best non-winners: "the other division champion and the three remaining teams with
+  the best record, regardless of division." The third winner is not part of that race, so its
+  results against the wild-card contenders never decide between them.
+- Each division is ordered on its own first: the winner, then "the remaining divisional rivals"
+  ranked among themselves (the winner left out of their tie groups). Across divisions, only the best
+  remaining team of each division is compared, one place at a time (NFL wild-card style). So a team
+  never passes a division rival that finished above it ("exhausting all tiebreakers before comparing
+  inter-divisionally").
+- Ties: head to head as a record against the whole tied group, then points for, then the team that
+  picked later in round 1 of that season's draft (the draft file's `draftOrder`; the machine loads
+  it). Head to head is still not re-applied within a group that's level on it.
+
+**Why.** A league member found the old rules seeding the 2026 Premier wrong. HCAG (Diamond winner),
+Shton (Diamond) and Raging (Gold) all at 7-6 beat each other in a circle. The old code compared all
+three at once, so HCAG's 2-0 over Shton counted against Shton, and Raging took seed 6. By the bylaws
+HCAG is in as a winner, and Shton beat Raging for the wild card. Now: HCAG 5, Shton 6, Raging out.
+
+**Sanity check against history.** Of the 15 Sleeper-era league seasons (2021–25), these rules
+reproduce 12 brackets (byes and 3v6/4v5 pairings). The old rules reproduced 11. Misses: 2021
+National, 2023 Masters, and 2025 National (seeded by comparing five 7-7 teams at once). 10 matching
+seasons are kept as a regression test.
+
+---
+
 ## 2026-11-18 — Playoff odds by record: current-length seasons by default, 13-game ones opt-in
 
 **Decision (Josh, revised the same day).** `/playoff-odds` (asked for by the commissioner, to
@@ -31,7 +62,7 @@ record, so UPR is the weaker predictor (after week 10, 2021–25, the top 6 by r
 eventual playoff teams, the top 6 by UPR 66). Its value is spotting teams better or worse than
 their record. UPR mode starts at `UPR_MIN_WEEKS` (3). The page is now just "Playoff Odds".
 
-## 2026-11-16 — Playoff seeding: division winners first, head to head, then points for
+## 2026-11-16 — Playoff seeding: division winners first, head to head, then points for (rules superseded 2026-12-01)
 
 **Decision (Josh).** Seeding, as `selectors/playoffSeeding.ts` derives it (Playoff Machine):
 - Seeds 1–2: the two best division winners. Everyone else, the third division winner included, is

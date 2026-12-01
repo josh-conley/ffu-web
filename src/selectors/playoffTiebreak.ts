@@ -1,7 +1,8 @@
 // Ordering teams by record, with the league's tiebreakers (see playoffSeeding.ts for where each
 // pool comes from). A tie on record is broken HEAD TO HEAD: each tied team's record in the games
 // between the tied teams only, taken over the whole tied group at once. Whoever that leaves level
-// is ordered by POINTS FOR. Head to head is not re-applied to the teams it leaves level: that
+// is ordered by POINTS FOR, and whoever is level on that too by the DRAFT: the team that picked
+// later in the first round wins. Head to head is not re-applied to the teams it leaves level: that
 // variant gets the 2025 Masters bracket wrong (DECISIONS 2026-11-16).
 //
 // Every tie keeps its working (who was level, their head-to-head records, their points) so the page
@@ -19,6 +20,8 @@ export interface SeedingResult {
 export interface SeedingTeam {
   memberId: string
   divisionId?: number
+  /** First-round draft slot this season (1 = first pick). The later pick wins the last tiebreak. */
+  draftSlot?: number
 }
 
 export interface WinLossTie {
@@ -30,18 +33,20 @@ export interface WinLossTie {
 export interface TeamLine extends WinLossTie {
   memberId: string
   divisionId?: number
+  draftSlot?: number
   pointsFor: number
   winPct: number
 }
 
-/** What placed a team among others level on its record: head to head, or points for once that was level. */
-export type TiebreakStep = 'h2h' | 'points'
+/** What placed a team among others level on its record: head to head, points for once that was level, then the draft. */
+export type TiebreakStep = 'h2h' | 'points' | 'draft'
 
 /** A tied team's working: its record against the other tied teams, and its points. */
 export interface TieTeam {
   memberId: string
   headToHead: WinLossTie
   pointsFor: number
+  draftSlot?: number
 }
 
 export interface Tie {
@@ -66,9 +71,16 @@ export function winPctOf({ wins, losses, ties }: WinLossTie): number {
 /** Records and points for each team, from the results. */
 export function tallyLines(teams: readonly SeedingTeam[], results: readonly SeedingResult[]): TeamLine[] {
   const lines = new Map<string, TeamLine>(
-    teams.map(({ memberId, divisionId }) => [
+    teams.map(({ memberId, divisionId, draftSlot }) => [
       memberId,
-      { memberId, ...(divisionId === undefined ? {} : { divisionId }), wins: 0, losses: 0, ties: 0, pointsFor: 0, winPct: 0 },
+      {
+        memberId,
+        ...(divisionId === undefined ? {} : { divisionId }),
+        ...(draftSlot === undefined ? {} : { draftSlot }),
+        wins: 0, losses: 0, ties: 0,
+        pointsFor: 0,
+        winPct: 0,
+      },
     ]),
   )
   for (const result of results) {
@@ -117,19 +129,35 @@ function headToHeadPct(record: WinLossTie): number {
   return record.wins + record.losses + record.ties === 0 ? 0.5 : winPctOf(record)
 }
 
-/** Orders a group level on record: head to head over the whole group, then points for. */
+/** Points to the cent: two totals that print the same are level. */
+const centsKey = (value: number) => Math.round(value * 100)
+
+/** Orders teams level on head to head: points for, then whoever picked later in round 1. */
+function byPointsThenDraft(tier: readonly TeamLine[]): { line: TeamLine; step: TiebreakStep }[] {
+  return groupDescending(tier, (l) => centsKey(l.pointsFor)).flatMap((level) =>
+    level.length === 1
+      ? [{ line: level[0]!, step: 'points' as TiebreakStep }]
+      : [...level]
+          .sort((a, b) => (b.draftSlot ?? 0) - (a.draftSlot ?? 0))
+          // Without the draft order (not loaded) the draft can't have decided, so it stays a points tie.
+          .map((line) => ({ line, step: (level.every((l) => l.draftSlot !== undefined) ? 'draft' : 'points') as TiebreakStep })),
+  )
+}
+
+/** Orders a group level on record: head to head over the whole group, then points for, then the draft. */
 function breakTie(group: readonly TeamLine[], results: readonly SeedingResult[]): Ranked[] {
   const ids = new Set(group.map((l) => l.memberId))
   const records = new Map(group.map((l) => [l.memberId, headToHead(l.memberId, ids, results)]))
   const tiers = groupDescending(group, (l) => pctKey(headToHeadPct(records.get(l.memberId)!)))
-  const placed = tiers.flatMap((tier) =>
-    tier.length === 1
-      ? [{ line: tier[0]!, step: 'h2h' as TiebreakStep }]
-      : [...tier].sort((a, b) => b.pointsFor - a.pointsFor).map((line) => ({ line, step: 'points' as TiebreakStep })),
-  )
+  const placed = tiers.flatMap((tier) => (tier.length === 1 ? [{ line: tier[0]!, step: 'h2h' as TiebreakStep }] : byPointsThenDraft(tier)))
   const first = group[0]!
   const record = { wins: first.wins, losses: first.losses, ties: first.ties }
-  const teams = placed.map(({ line }) => ({ memberId: line.memberId, headToHead: records.get(line.memberId)!, pointsFor: line.pointsFor }))
+  const teams = placed.map(({ line }) => ({
+    memberId: line.memberId,
+    headToHead: records.get(line.memberId)!,
+    pointsFor: line.pointsFor,
+    ...(line.draftSlot === undefined ? {} : { draftSlot: line.draftSlot }),
+  }))
   return placed.map(({ line, step }) => ({ line, tie: { step, record, teams } }))
 }
 

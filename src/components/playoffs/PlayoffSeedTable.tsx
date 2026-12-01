@@ -17,7 +17,7 @@ import { CLINCH } from './clinchMarks'
 // On a phone the Div column folds into a line under the team name and the cells tighten, so the
 // table needs little or no sideways scroll; it stays a table (a pinned layout, not cards).
 
-const STEP_LABEL: Record<TiebreakStep, string> = { h2h: 'H2H', points: 'PF' }
+const STEP_LABEL: Record<TiebreakStep, string> = { h2h: 'H2H', points: 'PF', draft: 'Draft' }
 
 /** A cell: the shared padding from sm up, tighter on a phone. */
 const TD = `${TD_BASE} max-sm:px-1.5`
@@ -36,10 +36,10 @@ function ClinchMark({ status }: { status: ClinchStatus | undefined }) {
   )
 }
 
-/** The tiebreak chip: the step that placed the team in its seeding pool (or, failing that, its division). */
+/** The tiebreak chip: the step of the last tie applied to the team (its seed, else the wild cards, the byes or its division). */
 function TiebreakChip({ row, year, divisionName }: { row: SeedRow; year: string; divisionName?: string }) {
   if (row.tiebreaks.length === 0) return null
-  const main = row.tiebreaks.find((t) => t.context !== 'division') ?? row.tiebreaks[0]!
+  const main = row.tiebreaks.at(-1)!
   return (
     <InfoPopover
       label={`How ${nameForYear(row.memberId, year) ?? row.memberId}'s tie was broken`}
@@ -62,7 +62,7 @@ function Notes({ row, year, divisionName }: { row: SeedRow; year: string; divisi
       {row.bye && <span className={`${CHIP} border-positive text-positive`}>Bye</span>}
       {row.divisionWinner && <span className={`${CHIP} border-border text-text`}>Div. winner</span>}
       {row.guaranteedSpot && (
-        <span className={`${CHIP} border-notable text-notable`} title="Division winner: guaranteed a playoff spot">
+        <span className={`${CHIP} border-notable text-notable`} title="Division winner: in the playoffs for winning its division, though the wild-card race would have left it out">
           Guaranteed
         </span>
       )}

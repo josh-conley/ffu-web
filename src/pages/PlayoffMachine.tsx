@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react'
 import { LIVE_LEAGUE_IDS, tiersForYear, type Tier } from '@/config'
 import type { SeasonData } from '@/data'
-import { useSeason } from '@/hooks/useLeagueData'
+import { useDraft, useSeason } from '@/hooks/useLeagueData'
 import { useUrlState } from '@/hooks/useUrlState'
-import { machineWeeks, projectedClinches, projectedSeeding, togglePick, type MachinePicks } from '@/selectors'
+import { machineWeeks, projectedClinches, projectedSeeding, togglePick, type DraftSlots, type MachinePicks } from '@/selectors'
 import { segButton } from '@/components/controls'
 import { SeasonLeaguePicker } from '@/components/SeasonLeaguePicker'
 import { MachineStandings, type StandingsView } from '@/components/playoffs/MachineStandings'
@@ -32,16 +32,20 @@ function PanelSwitch({ panel, onPanel, picked }: { panel: Panel; onPanel: (p: Pa
   )
 }
 
-function MachineContent({ season, picks, onPick, onClear }: {
+const NO_DRAFT: DraftSlots = {}
+
+function MachineContent({ season, draftSlots, picks, onPick, onClear }: {
   season: SeasonData
+  /** First-round slots, for the last tiebreak; empty until (or unless) the draft file loads. */
+  draftSlots: DraftSlots
   picks: MachinePicks
   onPick: (key: string, winnerId: string) => void
   /** Clears this league's picks only (the page keeps every league's). */
   onClear: (keys: readonly string[]) => void
 }) {
   const weeks = useMemo(() => machineWeeks(season), [season])
-  const rows = useMemo(() => projectedSeeding(season, picks), [season, picks])
-  const clinches = useMemo(() => projectedClinches(season, picks), [season, picks])
+  const rows = useMemo(() => projectedSeeding(season, picks, draftSlots), [season, picks, draftSlots])
+  const clinches = useMemo(() => projectedClinches(season, picks, draftSlots), [season, picks, draftSlots])
   const divisionOf = useMemo(() => {
     const names = new Map((season.divisions ?? []).map((d) => [d.id, d.name]))
     return new Map(season.teams.flatMap((t) => (t.divisionId === undefined ? [] : [[t.memberId, names.get(t.divisionId) ?? ''] as const])))
@@ -101,6 +105,7 @@ export function PlayoffMachine() {
   const [tierParam, setTier] = useUrlState('tier', 'PREMIER')
   const tier = (tiers.includes(tierParam as Tier) ? tierParam : (tiers[0] ?? 'PREMIER')) as Tier
   const { data: season, loading, error } = useSeason(tier, YEAR, YEAR !== '')
+  const { data: draft } = useDraft(tier, YEAR, YEAR !== '')
   const [picks, setPicks] = useState<MachinePicks>({})
 
   // Wider than the site's max-w-5xl column on a large screen: the seeds table and the game picker
@@ -123,6 +128,7 @@ export function PlayoffMachine() {
       {season && (
         <MachineContent
           season={season}
+          draftSlots={draft?.draftOrder ?? NO_DRAFT}
           picks={picks}
           onPick={(key, winnerId) => setPicks((prev) => togglePick(prev, key, winnerId))}
           onClear={(keys) => setPicks((prev) => Object.fromEntries(Object.entries(prev).filter(([k]) => !keys.includes(k))))}
