@@ -9,13 +9,13 @@
       "memberId": "ffu-012",
       "divisionId": 1,
       "record": {
-        "wins": 4,
+        "wins": 5,
         "losses": 7,
         "ties": 0
       },
       "points": {
-        "for": 1334.1,
-        "against": 1321.15
+        "for": 1503.5,
+        "against": 1421.85
       },
       "promoted": false,
       "relegated": false
@@ -25,12 +25,12 @@
       "divisionId": 2,
       "record": {
         "wins": 7,
-        "losses": 4,
+        "losses": 5,
         "ties": 0
       },
       "points": {
-        "for": 1404.65,
-        "against": 1262.05
+        "for": 1515.7,
+        "against": 1442.8
       },
       "promoted": false,
       "relegated": false
@@ -40,12 +40,12 @@
       "divisionId": 3,
       "record": {
         "wins": 7,
-        "losses": 4,
+        "losses": 5,
         "ties": 0
       },
       "points": {
-        "for": 1417.95,
-        "against": 1382.55
+        "for": 1536.1,
+        "against": 1506.75
       },
       "promoted": false,
       "relegated": false
@@ -54,13 +54,13 @@
       "memberId": "ffu-025",
       "divisionId": 1,
       "record": {
-        "wins": 5,
+        "wins": 6,
         "losses": 6,
         "ties": 0
       },
       "points": {
-        "for": 1326.7,
-        "against": 1460.5
+        "for": 1462.6,
+        "against": 1557.4
       },
       "promoted": false,
       "relegated": false
@@ -70,12 +70,12 @@
       "divisionId": 1,
       "record": {
         "wins": 5,
-        "losses": 6,
+        "losses": 7,
         "ties": 0
       },
       "points": {
-        "for": 1194.3,
-        "against": 1283.85
+        "for": 1291.2,
+        "against": 1419.75
       },
       "promoted": false,
       "relegated": false
@@ -85,12 +85,12 @@
       "divisionId": 2,
       "record": {
         "wins": 4,
-        "losses": 7,
+        "losses": 8,
         "ties": 0
       },
       "points": {
-        "for": 1247.15,
-        "against": 1259.1
+        "for": 1353.1,
+        "against": 1423.65
       },
       "promoted": false,
       "relegated": false
@@ -99,13 +99,13 @@
       "memberId": "ffu-054",
       "divisionId": 2,
       "record": {
-        "wins": 4,
+        "wins": 5,
         "losses": 7,
         "ties": 0
       },
       "points": {
-        "for": 1130.7,
-        "against": 1388.5
+        "for": 1311.45,
+        "against": 1499.55
       },
       "promoted": false,
       "relegated": false
@@ -114,13 +114,13 @@
       "memberId": "ffu-057",
       "divisionId": 3,
       "record": {
-        "wins": 4,
+        "wins": 5,
         "losses": 7,
         "ties": 0
       },
       "points": {
-        "for": 1172.5,
-        "against": 1332.35
+        "for": 1283.6,
+        "against": 1439.95
       },
       "promoted": false,
       "relegated": false
@@ -130,12 +130,12 @@
       "divisionId": 3,
       "record": {
         "wins": 6,
-        "losses": 5,
+        "losses": 6,
         "ties": 0
       },
       "points": {
-        "for": 1324.05,
-        "against": 1323.05
+        "for": 1431.65,
+        "against": 1434.15
       },
       "promoted": false,
       "relegated": false
@@ -145,12 +145,12 @@
       "divisionId": 1,
       "record": {
         "wins": 6,
-        "losses": 5,
+        "losses": 6,
         "ties": 0
       },
       "points": {
-        "for": 1513.95,
-        "against": 1223.15
+        "for": 1614.65,
+        "against": 1392.55
       },
       "promoted": false,
       "relegated": false
@@ -159,13 +159,13 @@
       "memberId": "ffu-019",
       "divisionId": 2,
       "record": {
-        "wins": 7,
+        "wins": 8,
         "losses": 4,
         "ties": 0
       },
       "points": {
-        "for": 1457.2,
-        "against": 1401.7
+        "for": 1621.75,
+        "against": 1507.65
       },
       "promoted": false,
       "relegated": false
@@ -174,13 +174,13 @@
       "memberId": "ffu-060",
       "divisionId": 3,
       "record": {
-        "wins": 7,
+        "wins": 8,
         "losses": 4,
         "ties": 0
       },
       "points": {
-        "for": 1381,
-        "against": 1266.3
+        "for": 1505.2,
+        "against": 1384.45
       },
       "promoted": false,
       "relegated": false
@@ -1108,6 +1108,90 @@
         {
           "memberId": "ffu-060",
           "score": 144.3
+        }
+      ]
+    },
+    {
+      "week": 12,
+      "isPlayoff": false,
+      "participants": [
+        {
+          "memberId": "ffu-012",
+          "score": 169.4
+        },
+        {
+          "memberId": "ffu-058",
+          "score": 100.7
+        }
+      ]
+    },
+    {
+      "week": 12,
+      "isPlayoff": false,
+      "participants": [
+        {
+          "memberId": "ffu-024",
+          "score": 105.95
+        },
+        {
+          "memberId": "ffu-019",
+          "score": 164.55
+        }
+      ]
+    },
+    {
+      "week": 12,
+      "isPlayoff": false,
+      "participants": [
+        {
+          "memberId": "ffu-025",
+          "score": 135.9
+        },
+        {
+          "memberId": "ffu-052",
+          "score": 96.9
+        }
+      ]
+    },
+    {
+      "week": 12,
+      "isPlayoff": false,
+      "participants": [
+        {
+          "memberId": "ffu-042",
+          "score": 118.15
+        },
+        {
+          "memberId": "ffu-060",
+          "score": 124.2
+        }
+      ]
+    },
+    {
+      "week": 12,
+      "isPlayoff": false,
+      "participants": [
+        {
+          "memberId": "ffu-056",
+          "score": 111.05
+        },
+        {
+          "memberId": "ffu-054",
+          "score": 180.75
+        }
+      ]
+    },
+    {
+      "week": 12,
+      "isPlayoff": false,
+      "participants": [
+        {
+          "memberId": "ffu-057",
+          "score": 111.1
+        },
+        {
+          "memberId": "ffu-059",
+          "score": 107.6
         }
       ]
     }
