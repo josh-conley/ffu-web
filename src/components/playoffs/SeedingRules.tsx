@@ -14,14 +14,18 @@ export function SeedingRules() {
           Seeds 1–{divisionWinnerSeeds} go to the {divisionWinnerSeeds} best division winners, who get first-round byes
           {byes === divisionWinnerSeeds ? '' : ` (the top ${byes} seeds have byes)`}.
         </li>
-        <li>Everyone else, the third division winner included, is ranked together for the remaining seeds.</li>
         <li>
-          The third division winner is guaranteed a playoff spot: if it would miss out, it takes seed {teams} and the team
-          that held it drops out.
+          The other division winner is in. The remaining spots go to the best teams that did not win
+          their division (the wild cards), whatever their division.
         </li>
         <li>
-          Teams level on record are split by their head-to-head record against the other tied teams (<b>H2H</b>), then by
-          points for (<b>PF</b>) if that is level too. Division winners are decided the same way.
+          Seeds {divisionWinnerSeeds + 1}–{teams} rank those teams by record. A team never seeds above a division rival
+          that finished ahead of it.
+        </li>
+        <li>
+          A tie on record goes to head to head, as a record against all the tied teams (<b>H2H</b>). If that is level, the
+          tie goes to points for (<b>PF</b>), then to whoever picked later in the first round of the draft (<b>Draft</b>).
+          Ties are broken within each division first, then between divisions, one seed at a time.
         </li>
       </ol>
       <p className="mt-3 text-xs text-muted">

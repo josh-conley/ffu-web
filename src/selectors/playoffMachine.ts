@@ -3,7 +3,7 @@ import type { ScheduledGame, SeasonData } from '@/data'
 import { upcomingFixtures, winnerOf } from './games'
 import { clinchStatuses, type ClinchStatus } from './playoffClinch'
 import { playoffSeeding, type SeedRow } from './playoffSeeding'
-import { tallyLines, type SeedingResult } from './playoffTiebreak'
+import { tallyLines, type SeedingResult, type SeedingTeam } from './playoffTiebreak'
 
 // The playoff machine: the season's remaining regular-season fixtures, a winner picked for any of
 // them, and the seeding that would follow. Picks carry no scores, so they move records and head to
@@ -63,9 +63,20 @@ function resultsWithPicks(season: SeasonData, picks: MachinePicks): SeedingResul
   return [...playedResults(season), ...pickedResults(machineWeeks(season), picks)]
 }
 
+/** First-round draft slot per member (a draft file's `draftOrder`), for the last tiebreak. */
+export type DraftSlots = Readonly<Record<string, number>>
+
+/** The season's teams for seeding, each with its first-round draft slot when the draft is known. */
+export function seedingTeams(season: SeasonData, draftSlots: DraftSlots = {}): SeedingTeam[] {
+  return season.teams.map(({ memberId, divisionId }) => {
+    const draftSlot = draftSlots[memberId]
+    return { memberId, ...(divisionId === undefined ? {} : { divisionId }), ...(draftSlot === undefined ? {} : { draftSlot }) }
+  })
+}
+
 /** The seeding as it stands, plus every picked result. With no picks: the current seeding. */
-export function projectedSeeding(season: SeasonData, picks: MachinePicks): SeedRow[] {
-  return playoffSeeding(season.teams, resultsWithPicks(season, picks))
+export function projectedSeeding(season: SeasonData, picks: MachinePicks, draftSlots: DraftSlots = {}): SeedRow[] {
+  return playoffSeeding(seedingTeams(season, draftSlots), resultsWithPicks(season, picks))
 }
 
 /** The status each team's FINAL seed gives it: exact, since there is nothing left to decide. */
@@ -81,9 +92,9 @@ function finalStatuses(rows: readonly SeedRow[]): Map<string, ClinchStatus> {
  * and so are the marks; until then the cautious bounds of playoffClinch.ts. Picks alone never make
  * a seed final: a picked game carries no points, so a points-for tiebreak is still open.
  */
-export function projectedClinches(season: SeasonData, picks: MachinePicks): Map<string, ClinchStatus> {
+export function projectedClinches(season: SeasonData, picks: MachinePicks, draftSlots: DraftSlots = {}): Map<string, ClinchStatus> {
   const weeks = machineWeeks(season)
-  if (weeks.length === 0) return finalStatuses(projectedSeeding(season, {}))
+  if (weeks.length === 0) return finalStatuses(projectedSeeding(season, {}, draftSlots))
   const open = weeks
     .flatMap((w) => w.fixtures)
     .filter((f) => !f.memberIds.includes(picks[f.key] ?? ''))

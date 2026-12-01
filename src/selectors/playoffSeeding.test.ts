@@ -2,8 +2,15 @@ import type { SeasonData } from '@/data'
 import { playedResults } from './playoffMachine'
 import { playoffSeeding, type SeedRow } from './playoffSeeding'
 import { levelOnHeadToHead, type SeedingResult, type SeedingTeam } from './playoffTiebreak'
+import masters2022 from '../../public/data/2022/masters.json'
+import national2022 from '../../public/data/2022/national.json'
+import premier2022 from '../../public/data/2022/premier.json'
+import national2023 from '../../public/data/2023/national.json'
+import premier2023 from '../../public/data/2023/premier.json'
+import masters2024 from '../../public/data/2024/masters.json'
+import national2024 from '../../public/data/2024/national.json'
+import premier2024 from '../../public/data/2024/premier.json'
 import masters2025 from '../../public/data/2025/masters.json'
-import national2025 from '../../public/data/2025/national.json'
 import premier2025 from '../../public/data/2025/premier.json'
 
 /** A result with scores: `winner` scored `w`, the other `l`. */
@@ -16,7 +23,7 @@ const game = (winner: string, loser: string, w = 100, l = 90): SeedingResult => 
 const times = (n: number, result: SeedingResult): SeedingResult[] => Array.from({ length: n }, () => result)
 
 /** How the team's place in its seeding pool was decided, if it was level with anyone there. */
-const step = (r: SeedRow) => r.tiebreaks.find((t) => t.context !== 'division')?.step
+const step = (r: SeedRow) => r.tiebreaks.at(-1)?.step
 
 const seedsOf = (teams: SeedingTeam[], results: SeedingResult[]) => playoffSeeding(teams, results).map((r) => r.memberId)
 
@@ -141,23 +148,131 @@ describe('playoffSeeding — tiebreakers (no divisions)', () => {
   })
 })
 
-describe('playoffSeeding — reproduces the real 2025 playoff fields', () => {
-  // The brackets record the seeding that was used: the two teams that skip the first round are
-  // seeds 1–2, and the quarterfinals are 3 v 6 and 4 v 5.
+describe('playoffSeeding — reproduces the real playoff fields', () => {
+  // A sanity check, not the spec (the bylaws are; this seeding is for the live season and the
+  // playoff machine). The brackets record the seeding that was used, by hand: the two teams that
+  // skip the first round are seeds 1–2, and the quarterfinals are 3 v 6 and 4 v 5. Past seasons were
+  // not always seeded the same way, so not every year matches (DECISIONS 2026-12-01); these do.
+  const seedsFor = (json: unknown) => {
+    const season = json as SeasonData
+    return new Map(playoffSeeding(season.teams, playedResults(season)).map((r) => [r.memberId, r.seed]))
+  }
   it.each([
-    ['Premier', premier2025],
-    ['Masters', masters2025],
-    ['National', national2025],
+    ['2022 Premier', premier2022],
+    ['2022 Masters', masters2022],
+    ['2022 National', national2022],
+    ['2023 Premier', premier2023],
+    ['2023 National', national2023],
+    ['2024 Premier', premier2024],
+    ['2024 Masters', masters2024],
+    ['2024 National', national2024],
+    ['2025 Premier', premier2025],
+    ['2025 Masters', masters2025],
   ])('%s', (_, json) => {
     const season = json as unknown as SeasonData
-    const seedOf = new Map(playoffSeeding(season.teams, playedResults(season)).map((r) => [r.memberId, r.seed]))
+    const seedOf = seedsFor(json)
     const bracket = season.games.filter((g) => g.isPlayoff && g.bracket === 'championship')
     const pairs = (week: number) => bracket.filter((g) => g.week === week).map((g) => g.participants.map((p) => p.memberId))
-    const quarters = pairs(15)
+    const quarters = pairs(Math.min(...bracket.map((g) => g.week)))
     const inQuarters = new Set(quarters.flat())
-    const byes = pairs(16).flat().filter((id) => !inQuarters.has(id))
+    const byes = pairs(Math.min(...bracket.map((g) => g.week)) + 1).flat().filter((id) => !inQuarters.has(id))
     expect(byes.map((id) => seedOf.get(id)).sort()).toEqual([1, 2])
     expect(quarters.map((pair) => pair.map((id) => seedOf.get(id)!).sort().join('v')).sort()).toEqual(['3v6', '4v5'])
+  })
+
+})
+
+describe('playoffSeeding — the bylaws\' divisional order', () => {
+  // Three divisions. 1: W1, A, B. 2: W2, C. 3: W3, D. Field of 6, two byes.
+  const teams: SeedingTeam[] = [
+    { memberId: 'W1', divisionId: 1 },
+    { memberId: 'A', divisionId: 1 },
+    { memberId: 'B', divisionId: 1 },
+    { memberId: 'W2', divisionId: 2 },
+    { memberId: 'C', divisionId: 2 },
+    { memberId: 'W3', divisionId: 3 },
+    { memberId: 'D', divisionId: 3 },
+  ]
+  const field = { teams: 4, byes: 2, divisionWinnerSeeds: 2 }
+
+  it('keeps the third division winner out of the wild-card race (the 2026 Premier question)', () => {
+    // W3 and D are level for division 3, W3 won both meetings, so W3 is the third division winner.
+    // W3, D and C (division 2) all finish 3-3 and beat each other in a circle: W3 beat D, D beat C,
+    // C beat W3. Comparing all three at once would put C in; but W3 is in as a division winner, and
+    // between D and C for the one wild card, D beat C.
+    const results = [
+      ...times(6, game('W1', 'X')),
+      ...times(6, game('W2', 'X')),
+      game('W3', 'D'), game('W3', 'D'), game('C', 'W3'), game('X', 'W3'), game('W3', 'X'), game('X', 'W3'),
+      game('D', 'C'), game('D', 'X'), game('D', 'X'), game('X', 'D'),
+      game('C', 'X'), game('C', 'X'), game('X', 'C'), game('X', 'C'),
+    ]
+    const rows = playoffSeeding(teams.filter((t) => t.memberId !== 'A' && t.memberId !== 'B'), results, field)
+    expect(rows.map((r) => r.memberId)).toEqual(['W1', 'W2', 'W3', 'D', 'C'])
+    const d = rows.find((r) => r.memberId === 'D')!
+    expect(d.tiebreaks.find((t) => t.context === 'wildCard')).toMatchObject({ step: 'h2h' })
+    expect(rows.find((r) => r.memberId === 'W3')!.guaranteedSpot).toBe(false)
+  })
+
+  it('never seeds a team above a division rival that finished ahead of it', () => {
+    // A and C are level at 4-2 for the one wild card. C beat A, but A's rival B (also 4-2) beat
+    // C; A beat B. Division 1 is settled first (A over B), then A meets C, and C wins it.
+    const results = [
+      ...times(6, game('W1', 'X')),
+      ...times(6, game('W2', 'X')),
+      ...times(5, game('W3', 'X')),
+      game('A', 'B'), game('C', 'A'), game('B', 'C'), game('A', 'X'), game('A', 'X'), game('X', 'A'), game('A', 'X'),
+      game('B', 'X'), game('B', 'X'), game('B', 'X'), game('X', 'B'),
+      game('C', 'X'), game('C', 'X'), game('X', 'C'), game('C', 'X'),
+    ]
+    const rows = playoffSeeding(teams, results, field)
+    const order = rows.map((r) => r.memberId)
+    expect(order.slice(0, 4)).toEqual(['W1', 'W2', 'W3', 'C'])
+    expect(order.indexOf('A')).toBeLessThan(order.indexOf('B'))
+  })
+
+  it('shows a tie once when two wild cards are then seeded against each other the same way', () => {
+    // A and C are both 4-2 and A beat C: that decides the wild cards' order and their seeds alike.
+    const results = [
+      ...times(6, game('W1', 'X')),
+      ...times(6, game('W2', 'X')),
+      ...times(5, game('W3', 'X')), game('X', 'W3'),
+      game('A', 'C'), ...times(3, game('A', 'X')), ...times(2, game('X', 'A')),
+      ...times(4, game('C', 'X')), game('X', 'C'),
+    ]
+    const rows = playoffSeeding(teams.filter((t) => ['W1', 'A', 'W2', 'C', 'W3'].includes(t.memberId)), results, { ...field, teams: 5 })
+    expect(rows.map((r) => r.memberId)).toEqual(['W1', 'W2', 'W3', 'A', 'C'])
+    expect(rows.find((r) => r.memberId === 'A')!.tiebreaks.map((t) => [t.context, t.step])).toEqual([['wildCard', 'h2h']])
+  })
+
+  it('ranks the rest of a division among themselves, without the winner', () => {
+    // W1, A and B all 3-3. Among the three W1 is 3-1, so it takes the title; A and B are both 1-2,
+    // which would go to points for (A's). Without W1, it is their own meeting: B beat A.
+    const results = [
+      game('W1', 'A'), game('A', 'W1'), game('W1', 'B'), game('W1', 'B'), game('B', 'A'),
+      game('X', 'W1'), game('X', 'W1'),
+      game('A', 'X', 200), game('A', 'X', 200), game('X', 'A'),
+      game('B', 'X'), game('B', 'X'), game('X', 'B'),
+      ...times(6, game('W2', 'X')),
+      ...times(6, game('W3', 'X')),
+    ]
+    const rows = playoffSeeding(teams.slice(0, 6), results, field)
+    const rank = (id: string) => rows.find((r) => r.memberId === id)!.divisionRank
+    expect([rank('W1'), rank('B'), rank('A')]).toEqual([1, 2, 3])
+  })
+})
+
+describe('playoffSeeding — the draft tiebreaker', () => {
+  it('gives a tie level on head to head and points for to the team that picked later in round 1', () => {
+    const teams: SeedingTeam[] = [
+      { memberId: 'A', draftSlot: 3 },
+      { memberId: 'B', draftSlot: 9 },
+    ]
+    const rows = playoffSeeding(teams, [game('A', 'B', 100, 90), game('B', 'A', 100, 90)])
+    expect(rows.map((r) => [r.memberId, step(r)])).toEqual([
+      ['B', 'draft'],
+      ['A', 'draft'],
+    ])
   })
 })
 

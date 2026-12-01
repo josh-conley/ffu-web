@@ -9,7 +9,7 @@ import type { PlayoffField } from './playoffSeeding'
 // out of reach mid-season (24 open games is 16.7 million), and the bounds below need no search.
 //
 // One fact makes them simple. With one division winner per division and every winner guaranteed a
-// place (seeds 1–2, plus rule 5 in playoffSeeding.ts), the field is ALWAYS the division winners plus
+// place (seeds 1–2, plus rule 4 in playoffSeeding.ts), the field is ALWAYS the division winners plus
 // the best `field.teams − divisions` of everyone else. So a team is in exactly when it wins its
 // division or finishes among those few "wild cards".
 //
