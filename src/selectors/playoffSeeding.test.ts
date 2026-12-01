@@ -231,6 +231,20 @@ describe('playoffSeeding — the bylaws\' divisional order', () => {
     expect(order.indexOf('A')).toBeLessThan(order.indexOf('B'))
   })
 
+  it('shows a tie once when two wild cards are then seeded against each other the same way', () => {
+    // A and C are both 4-2 and A beat C: that decides the wild cards' order and their seeds alike.
+    const results = [
+      ...times(6, game('W1', 'X')),
+      ...times(6, game('W2', 'X')),
+      ...times(5, game('W3', 'X')), game('X', 'W3'),
+      game('A', 'C'), ...times(3, game('A', 'X')), ...times(2, game('X', 'A')),
+      ...times(4, game('C', 'X')), game('X', 'C'),
+    ]
+    const rows = playoffSeeding(teams.filter((t) => ['W1', 'A', 'W2', 'C', 'W3'].includes(t.memberId)), results, { ...field, teams: 5 })
+    expect(rows.map((r) => r.memberId)).toEqual(['W1', 'W2', 'W3', 'A', 'C'])
+    expect(rows.find((r) => r.memberId === 'A')!.tiebreaks.map((t) => [t.context, t.step])).toEqual([['wildCard', 'h2h']])
+  })
+
   it('ranks the rest of a division among themselves, without the winner', () => {
     // W1, A and B all 3-3. Among the three W1 is 3-1, so it takes the title; A and B are both 1-2,
     // which would go to points for (A's). Without W1, it is their own meeting: B beat A.

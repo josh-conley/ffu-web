@@ -80,6 +80,20 @@ interface Placement {
   divisionRank: ReadonlyMap<string, number>
 }
 
+/** Same record, same teams: the same tie, so the same outcome (e.g. two wild cards then seeded against each other). */
+const tieKey = (tie: Tie) => `${tie.record.wins}-${tie.record.losses}-${tie.record.ties}:${tie.teams.map((t) => t.memberId).sort().join(',')}`
+
+/** A team's ties in the order applied, each one once: a repeat of an earlier tie adds nothing. */
+function tiesFor(memberId: string, ties: Ties): SeedTie[] {
+  const seen = new Set<string>()
+  return CONTEXTS.flatMap((context) => {
+    const tie = ties[context].get(memberId)
+    if (tie === undefined || seen.has(tieKey(tie))) return []
+    seen.add(tieKey(tie))
+    return [{ ...tie, context }]
+  })
+}
+
 function toRows({ order, ties, winnerIds, guaranteed, divisionRank }: Placement, field: PlayoffField): SeedRow[] {
   return order.map((line, i) => ({
     ...line,
@@ -89,10 +103,7 @@ function toRows({ order, ties, winnerIds, guaranteed, divisionRank }: Placement,
     guaranteedSpot: guaranteed.has(line.memberId),
     inPlayoffs: i < field.teams,
     bye: i < field.byes,
-    tiebreaks: CONTEXTS.flatMap((context) => {
-      const tie = ties[context].get(line.memberId)
-      return tie === undefined ? [] : [{ ...tie, context }]
-    }),
+    tiebreaks: tiesFor(line.memberId, ties),
   }))
 }
 
