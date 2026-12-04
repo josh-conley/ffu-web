@@ -177,3 +177,17 @@ export function resolveCupFrom(t: Tournament, seasons: readonly SeasonData[]): R
   for (const s of seasons) if (s.year === t.year) seasonsByTier[s.tier] = s
   return resolveTournament(t, seasonsByTier)
 }
+
+/** How a decided Cup ended: the champion and the team they beat in the final, each with the side's
+ *  seed, tier and final score. Undefined until the final has a winner. */
+export interface CupFinalResult {
+  champion: ResolvedSide
+  runnerUp: ResolvedSide
+}
+
+export function cupFinalResult(cup: ResolvedTournament | undefined): CupFinalResult | undefined {
+  const final = cup?.rounds.at(-1)?.matchups
+  const game = final?.length === 1 ? final[0] : undefined
+  if (!game?.winner) return undefined
+  return game.winner === game.a.ffuId ? { champion: game.a, runnerUp: game.b } : { champion: game.b, runnerUp: game.a }
+}

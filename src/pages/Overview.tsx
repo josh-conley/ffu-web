@@ -6,7 +6,8 @@ import { useAllSeasons, useTournament } from '@/hooks/useLeagueData'
 import { useUrlState } from '@/hooks/useUrlState'
 import { useLiveWeek, type LiveWeek } from '@/hooks/useLiveWeek'
 import { useDraftSchedules } from '@/hooks/useDraftSchedules'
-import { asOfWeek, finishedWeekOnShow, liveCupRounds, unionHighlight, upcomingYear } from '@/selectors'
+import { asOfWeek, cupFinalResult, finishedWeekOnShow, liveCupRounds, unionHighlight, upcomingYear } from '@/selectors'
+import { useCup } from '@/hooks/useCup'
 import { HomeUnionPanel } from '@/components/HomeUnionPanel'
 import { ChampionsByLeague } from '@/components/ChampionsByLeague'
 import { LatestChampions, type LatestChampion } from '@/components/LatestChampions'
@@ -74,6 +75,15 @@ function viewContent(view: HomeWeekView, tiers: LiveTier[], seasons: readonly Li
   return { tiers: view.final ? tiers.map((t) => ({ ...t, data: asOfWeek(t.data, view.week) })) : tiers }
 }
 
+/** The Cup banner, crowning the champion once the final is decided. While the Cup is loading it
+ *  holds the champion card's height, so the live matchups under it don't jump when it lands. */
+function CupDoor() {
+  const { resolved, loading } = useCup(CUP_YEAR)
+  const result = useMemo(() => cupFinalResult(resolved), [resolved])
+  if (loading) return <div className="h-[74px] border border-border" aria-hidden />
+  return <CupBanner result={result} />
+}
+
 /** Last week's Around the Union panel — needs every season file, so it has its own loading state. */
 function UnionPanel({ seasons, loading, year }: { seasons: SeasonData[]; loading: boolean; year: string | undefined }) {
   const union = useMemo(() => unionHighlight(seasons, year), [seasons, year])
@@ -132,7 +142,7 @@ export function Overview() {
   return (
     <div className="space-y-8">
       <h1 className="text-2xl font-extrabold uppercase tracking-tight sm:text-3xl">Fantasy Football Union</h1>
-      <CupBanner />
+      <CupDoor />
       <LiveBlock liveWeek={liveWeek} onOpen={setOpen} />
       {historyFailed ? (
         <ErrorMessage error={error ?? 'No data'} />

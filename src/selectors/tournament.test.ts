@@ -1,7 +1,7 @@
 import type { Game, SeasonData, Tournament } from '@/data'
 import type { Tier } from '@/config/types'
 import { CUP_FIELD_SIZE } from '@/config/cup'
-import { outlineTournament, resolveTournament, weekScore } from './tournament'
+import { cupFinalResult, outlineTournament, resolveTournament, weekScore } from './tournament'
 import dryRun2025 from '../test/fixtures/tournament-2025.json'
 import premier2025 from '../../public/data/2025/premier.json'
 import masters2025 from '../../public/data/2025/masters.json'
@@ -216,5 +216,19 @@ describe('outlineTournament', () => {
     })
     expect(outline.map((r) => r.matchups)).toEqual(resolved.rounds.map((r) => r.matchups.length))
     expect(outline.map((r) => r.dropped)).toEqual(resolved.rounds.map((r) => r.dropped.length))
+  })
+})
+
+describe('cupFinalResult', () => {
+  it('names the champion and the team they beat, with their final scores', () => {
+    const result = cupFinalResult(resolveTournament(base, seasons))
+    expect(result?.champion).toMatchObject({ ffuId: 'c', score: 95 })
+    expect(result?.runnerUp).toMatchObject({ ffuId: 'a', score: 90 })
+  })
+
+  it('is undefined while the final is undecided, or with no Cup at all', () => {
+    const undecided = { ...base, rounds: [base.rounds[0]!, { key: 'final', label: 'Final', week: 14 }] }
+    expect(cupFinalResult(resolveTournament(undecided, seasons))).toBeUndefined()
+    expect(cupFinalResult(undefined)).toBeUndefined()
   })
 })
