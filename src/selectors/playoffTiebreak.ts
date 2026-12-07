@@ -5,6 +5,11 @@
 // later in the first round wins. Head to head is not re-applied to the teams it leaves level: that
 // variant gets the 2025 Masters bracket wrong (DECISIONS 2026-11-16).
 //
+// A tie is broken ONCE. When teams that were in an earlier tie meet again level (the rest of a
+// division after its winner, the next wild card after the first, the wild cards seeded against
+// each other) they keep the order that tie gave them: a three-team circle that went to points for
+// stays on points for, it doesn't become a fresh two-team head to head (DECISIONS 2026-12-06).
+//
 // Every tie keeps its working (who was level, their head-to-head records, their points) so the page
 // can show why a team landed where it did.
 
@@ -161,11 +166,35 @@ function breakTie(group: readonly TeamLine[], results: readonly SeedingResult[])
   return placed.map(({ line, step }) => ({ line, tie: { step, record, teams } }))
 }
 
-/** Orders a pool of teams by record, ties broken within the pool. */
-export function rankByRecord(lines: readonly TeamLine[], results: readonly SeedingResult[]): Ranked[] {
-  return groupDescending(lines, (l) => pctKey(l.winPct)).flatMap((group) =>
-    group.length === 1 ? [{ line: group[0]! }] : breakTie(group, results),
-  )
+/** Ties already broken, by team: the tie each team was last placed by. */
+export type BrokenTies = ReadonlyMap<string, Tie>
+
+/** The earlier tie that already ordered every team in `group`, if one did: one tie holding them all. */
+function earlierTie(group: readonly TeamLine[], earlier: BrokenTies): Tie | undefined {
+  const tie = earlier.get(group[0]!.memberId)
+  if (tie === undefined) return undefined
+  const ids = new Set(tie.teams.map((t) => t.memberId))
+  return group.every((l) => ids.has(l.memberId) && earlier.get(l.memberId)?.teams === tie.teams) ? tie : undefined
+}
+
+/** `group` in the order an earlier tie put them, each keeping its place in that tie. */
+function keepOrder(group: readonly TeamLine[], tie: Tie, earlier: BrokenTies): Ranked[] {
+  const index = new Map(tie.teams.map((t, i) => [t.memberId, i]))
+  return [...group]
+    .sort((a, b) => index.get(a.memberId)! - index.get(b.memberId)!)
+    .map((line) => ({ line, tie: earlier.get(line.memberId)! }))
+}
+
+/**
+ * Orders a pool of teams by record, ties broken within the pool. A group of level teams that an
+ * `earlier` tie already ordered keeps that order (see the top of this file).
+ */
+export function rankByRecord(lines: readonly TeamLine[], results: readonly SeedingResult[], earlier: BrokenTies = new Map()): Ranked[] {
+  return groupDescending(lines, (l) => pctKey(l.winPct)).flatMap((group) => {
+    if (group.length === 1) return [{ line: group[0]! }]
+    const tie = earlierTie(group, earlier)
+    return tie === undefined ? breakTie(group, results) : keepOrder(group, tie, earlier)
+  })
 }
 
 /** The others in `tie` whose head-to-head record matched `memberId`'s, so points for decided between them. */

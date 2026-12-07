@@ -6,7 +6,6 @@ import masters2022 from '../../public/data/2022/masters.json'
 import national2022 from '../../public/data/2022/national.json'
 import premier2022 from '../../public/data/2022/premier.json'
 import national2023 from '../../public/data/2023/national.json'
-import premier2023 from '../../public/data/2023/premier.json'
 import masters2024 from '../../public/data/2024/masters.json'
 import national2024 from '../../public/data/2024/national.json'
 import premier2024 from '../../public/data/2024/premier.json'
@@ -152,7 +151,8 @@ describe('playoffSeeding — reproduces the real playoff fields', () => {
   // A sanity check, not the spec (the bylaws are; this seeding is for the live season and the
   // playoff machine). The brackets record the seeding that was used, by hand: the two teams that
   // skip the first round are seeds 1–2, and the quarterfinals are 3 v 6 and 4 v 5. Past seasons were
-  // not always seeded the same way, so not every year matches (DECISIONS 2026-12-01); these do.
+  // not always seeded the same way, so not every year matches (DECISIONS 2026-12-01 and 2026-12-06);
+  // these do.
   const seedsFor = (json: unknown) => {
     const season = json as SeasonData
     return new Map(playoffSeeding(season.teams, playedResults(season)).map((r) => [r.memberId, r.seed]))
@@ -161,7 +161,6 @@ describe('playoffSeeding — reproduces the real playoff fields', () => {
     ['2022 Premier', premier2022],
     ['2022 Masters', masters2022],
     ['2022 National', national2022],
-    ['2023 Premier', premier2023],
     ['2023 National', national2023],
     ['2024 Premier', premier2024],
     ['2024 Masters', masters2024],
@@ -245,9 +244,9 @@ describe('playoffSeeding — the bylaws\' divisional order', () => {
     expect(rows.find((r) => r.memberId === 'A')!.tiebreaks.map((t) => [t.context, t.step])).toEqual([['wildCard', 'h2h']])
   })
 
-  it('ranks the rest of a division among themselves, without the winner', () => {
+  it('keeps the rest of a division in the order the title tie gave them', () => {
     // W1, A and B all 3-3. Among the three W1 is 3-1, so it takes the title; A and B are both 1-2,
-    // which would go to points for (A's). Without W1, it is their own meeting: B beat A.
+    // so points for (A's) orders them. B beat A, but their meeting is not a new tie to break.
     const results = [
       game('W1', 'A'), game('A', 'W1'), game('W1', 'B'), game('W1', 'B'), game('B', 'A'),
       game('X', 'W1'), game('X', 'W1'),
@@ -258,7 +257,29 @@ describe('playoffSeeding — the bylaws\' divisional order', () => {
     ]
     const rows = playoffSeeding(teams.slice(0, 6), results, field)
     const rank = (id: string) => rows.find((r) => r.memberId === id)!.divisionRank
-    expect([rank('W1'), rank('B'), rank('A')]).toEqual([1, 2, 3])
+    expect([rank('W1'), rank('A'), rank('B')]).toEqual([1, 2, 3])
+  })
+
+  it('breaks a three-way wild-card circle on points for all three, not head to head for the last two', () => {
+    // A, C and D (one from each division) all 3-3, and they beat each other in a circle: A beat C,
+    // C beat D, D beat A. Points for orders all three: A, D, C. Once A is placed, C's win over D
+    // does not reopen it, and when A and D are seeded against each other D's win over A doesn't either.
+    const results = [
+      ...times(6, game('W1', 'X')),
+      ...times(6, game('W2', 'X')),
+      ...times(5, game('W3', 'X')), game('X', 'W3'),
+      game('A', 'C'), game('C', 'D'), game('D', 'A'),
+      game('A', 'X', 300), game('A', 'X', 300), game('X', 'A'), game('X', 'A'),
+      game('D', 'X', 200), game('D', 'X', 200), game('X', 'D'), game('X', 'D'),
+      game('C', 'X'), game('C', 'X'), game('X', 'C'), game('X', 'C'),
+    ]
+    const rows = playoffSeeding(teams.filter((t) => t.memberId !== 'B'), results, { ...field, teams: 5 })
+    expect(rows.map((r) => r.memberId).slice(2)).toEqual(['W3', 'A', 'D', 'C'])
+    for (const id of ['A', 'D', 'C']) {
+      const ties = rows.find((r) => r.memberId === id)!.tiebreaks
+      expect(ties.map((t) => [t.context, t.step])).toEqual([['wildCard', 'points']])
+      expect(ties[0]!.teams.map((t) => t.memberId)).toEqual(['A', 'D', 'C'])
+    }
   })
 })
 

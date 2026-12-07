@@ -128,7 +128,8 @@ function withDivisions(lines: TeamLine[], divisions: DivisionStanding[], results
   const others = lines.filter((l) => !winnerIds.has(l.memberId))
   const wildCards = rankAcrossDivisions(others, divisions, results)
   const spots = Math.max(field.teams - top.length - lockedIn.length, 0)
-  const seeded = rankAcrossDivisions([...lockedIn, ...wildCards.slice(0, spots).map((r) => r.line)], divisions, results)
+  // The wild cards keep, among themselves, the order the race gave them.
+  const seeded = rankAcrossDivisions([...lockedIn, ...wildCards.slice(0, spots).map((r) => r.line)], divisions, results, tieMap(wildCards))
   return {
     order: [...top, ...seeded, ...wildCards.slice(spots)].map((r) => r.line),
     ties: {

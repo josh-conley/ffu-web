@@ -5,6 +5,33 @@ re-litigated. Newest first. Keep each entry to what was decided, why, and what i
 
 ---
 
+## 2026-12-06 — A tie is broken once: the teams it leaves keep its order
+
+**Decision (Josh).** Amends 2026-12-01. Once a tie between three or more teams has been broken, the
+teams still level from it keep the order it gave them, by the same criteria. They are not
+treated as a new, smaller tie. This applies in three places:
+- the rest of a division after a tie for the title (this replaces "the winner left out of their tie
+  groups" of 2026-12-01);
+- the cross-division comparison, place by place: the tie that decided one wild card or seed also
+  orders its other teams for the next place;
+- the wild cards when they are seeded, which keep the order the wild-card race gave them.
+
+A team that was not in the earlier tie but joins the level group (a division rival that moves up
+to be compared) makes it a different tie, and that one is broken afresh over everyone in it. A team
+taken out for another reason, such as the third division winner, which is not in the wild-card race
+at all, was never part of that tie, so the 2026 Premier answer of 2026-12-01 stands.
+
+**Why.** League members reported odd results. In a three-team circle (each 1-1 against the other
+two) points for decided first place, and then the last two went to their own head to head instead
+of staying on points for. The 2026 National wild-card race (Underdogs, Steel Tigers and YAC Attack,
+all 5-7, all 1-1) had YAC ahead of the Steel Tigers on fewer points.
+
+**History.** 2023 Premier no longer reproduces: three 7-7 teams tied for division 2, ffu-030 took it
+on head to head (3-1), and the hand seeding put CamDelphia (1-3 in the tie) ahead of El Guapo
+(2-2). Now 11 of the 15 Sleeper-era seasons match, and 9 are kept as the regression test.
+
+---
+
 ## 2026-12-01 — Playoff seeding follows the bylaws: divisions first, the third winner out of the wild-card race, the draft last
 
 **Decision (Josh).** Supersedes the seeding rules of 2026-11-16 (its clinch-mark and history notes
@@ -16,7 +43,8 @@ by hand and can't be changed, so a past season that disagrees is not a bug to ch
   the best record, regardless of division." The third winner is not part of that race, so its
   results against the wild-card contenders never decide between them.
 - Each division is ordered on its own first: the winner, then "the remaining divisional rivals"
-  ranked among themselves (the winner left out of their tie groups). Across divisions, only the best
+  ranked among themselves (the winner left out of their tie groups; amended 2026-12-06: a title tie's
+  order holds for the teams it leaves). Across divisions, only the best
   remaining team of each division is compared, one place at a time (NFL wild-card style). So a team
   never passes a division rival that finished above it ("exhausting all tiebreakers before comparing
   inter-divisionally").

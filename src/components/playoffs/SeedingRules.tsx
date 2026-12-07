@@ -25,7 +25,9 @@ export function SeedingRules() {
         <li>
           A tie on record goes to head to head, as a record against all the tied teams (<b>H2H</b>). If that is level, the
           tie goes to points for (<b>PF</b>), then to whoever picked later in the first round of the draft (<b>Draft</b>).
-          Ties are broken within each division first, then between divisions, one seed at a time.
+          Ties are broken within each division first, then between divisions, one seed at a time. A tie is broken
+          once: when it places one team, the teams left keep the order it gave them (a three-way tie that went to
+          points for is not reopened as a head-to-head between the last two).
         </li>
       </ol>
       <p className="mt-3 text-xs text-muted">
