@@ -118,7 +118,7 @@ function groupDescending<T>(items: readonly T[], key: (item: T) => number): T[][
 }
 
 /** A team's record in the games against members of `group` only. */
-export function recordAgainst(memberId: string, group: ReadonlySet<string>, results: readonly SeedingResult[]): WinLossTie {
+function headToHead(memberId: string, group: ReadonlySet<string>, results: readonly SeedingResult[]): WinLossTie {
   const record = { wins: 0, losses: 0, ties: 0 }
   for (const { memberIds, winnerId } of results) {
     const [a, b] = memberIds
@@ -140,7 +140,7 @@ export function headToHeadPct(record: WinLossTie): number {
 const centsKey = (value: number) => Math.round(value * 100)
 
 /** Orders teams level on head to head: points for, then whoever picked later in round 1. */
-function byPointsThenDraft(tier: readonly TeamLine[]): { line: TeamLine; step: TiebreakStep }[] {
+export function byPointsThenDraft(tier: readonly TeamLine[]): { line: TeamLine; step: TiebreakStep }[] {
   return groupDescending(tier, (l) => centsKey(l.pointsFor)).flatMap((level) =>
     level.length === 1
       ? [{ line: level[0]!, step: 'points' as TiebreakStep }]
@@ -154,7 +154,7 @@ function byPointsThenDraft(tier: readonly TeamLine[]): { line: TeamLine; step: T
 /** Orders a group level on record: head to head over the whole group, then points for, then the draft. */
 function breakTie(group: readonly TeamLine[], results: readonly SeedingResult[]): Ranked[] {
   const ids = new Set(group.map((l) => l.memberId))
-  const records = new Map(group.map((l) => [l.memberId, recordAgainst(l.memberId, ids, results)]))
+  const records = new Map(group.map((l) => [l.memberId, headToHead(l.memberId, ids, results)]))
   const tiers = groupDescending(group, (l) => pctKey(headToHeadPct(records.get(l.memberId)!)))
   const placed = tiers.flatMap((tier) => (tier.length === 1 ? [{ line: tier[0]!, step: 'h2h' as TiebreakStep }] : byPointsThenDraft(tier)))
   const first = group[0]!
@@ -198,12 +198,4 @@ export function rankByRecord(lines: readonly TeamLine[], results: readonly Seedi
     const tie = earlierTie(group, earlier)
     return tie === undefined ? breakTie(group, results) : keepOrder(group, tie, earlier)
   })
-}
-
-/** The others in `tie` whose head-to-head record matched `memberId`'s, so points for decided between them. */
-export function levelOnHeadToHead(tie: Tie, memberId: string): string[] {
-  const own = tie.teams.find((t) => t.memberId === memberId)
-  if (own === undefined) return []
-  const key = pctKey(headToHeadPct(own.headToHead))
-  return tie.teams.filter((t) => t.memberId !== memberId && pctKey(headToHeadPct(t.headToHead)) === key).map((t) => t.memberId)
 }

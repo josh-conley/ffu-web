@@ -1,12 +1,13 @@
 import { FaCircleInfo } from 'react-icons/fa6'
 import type { Division } from '@/data'
-import type { ClinchStatus, SeedRow, TiebreakStep } from '@/selectors'
+import type { ClinchStatus, SeedRow } from '@/selectors'
 import { nameForYear } from '@/config'
 import { InfoPopover } from '../InfoPopover'
 import { TeamLink } from '../TeamLink'
 import { TD_BASE, TH_BASE } from '../tableShared'
 import { formatPoints, recordLabel } from '../format'
 import { TiebreakDetail } from './TiebreakDetail'
+import { chipLabel } from './tiebreakLabels'
 import { CLINCH } from './clinchMarks'
 
 // The projected seeds, with the playoff line drawn under the last seed in. A plain table rather
@@ -16,8 +17,6 @@ import { CLINCH } from './clinchMarks'
 //
 // On a phone the Div column folds into a line under the team name and the cells tighten, so the
 // table needs little or no sideways scroll; it stays a table (a pinned layout, not cards).
-
-const STEP_LABEL: Record<TiebreakStep, string> = { h2h: 'H2H', points: 'PF', draft: 'Draft' }
 
 /** A cell: the shared padding from sm up, tighter on a phone. */
 const TD = `${TD_BASE} max-sm:px-1.5`
@@ -36,13 +35,13 @@ function ClinchMark({ status }: { status: ClinchStatus | undefined }) {
   )
 }
 
-/** The tiebreak chip: the step of the last tie applied to the team (its seed, else the wild cards, the byes or its division). */
+/** The tiebreak chip: what placed the team in its tie; opens the whole tie. */
 /** A division's name from its id, for any team in the league (the popover names every team in a tie). */
 type DivisionNames = ReadonlyMap<number, string>
 
 function TiebreakChip({ row, year, divisionNames }: { row: SeedRow; year: string; divisionNames: DivisionNames }) {
-  if (row.tiebreaks.length === 0) return null
-  const main = row.tiebreaks.at(-1)!
+  const label = chipLabel(row)
+  if (label === undefined) return null
   return (
     <InfoPopover
       width={420}
@@ -50,7 +49,7 @@ function TiebreakChip({ row, year, divisionNames }: { row: SeedRow; year: string
       triggerClassName={`${CHIP} cursor-pointer border-border text-muted hover:bg-surface-2 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent`}
       trigger={
         <>
-          {STEP_LABEL[main.step]}
+          {label}
           <FaCircleInfo aria-hidden className="h-2.5 w-2.5" />
         </>
       }
