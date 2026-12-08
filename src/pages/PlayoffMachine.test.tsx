@@ -41,10 +41,6 @@ const name = (id: string) => nameForYear(id, '2026') ?? id
 const TEAMS = SEASON.teams.map((t) => name(t.memberId))
 
 afterEach(() => vi.unstubAllGlobals())
-// jsdom doesn't lay out, so has no scrollIntoView; a tie chip scrolls to the walkthrough with it.
-beforeAll(() => {
-  Element.prototype.scrollIntoView = vi.fn()
-})
 
 function renderMachine() {
   vi.stubGlobal('fetch', (url: string) =>
@@ -65,7 +61,7 @@ function renderMachine() {
 
 /** Team names down the seeds table, seed 1 first. */
 function seedOrder(): string[] {
-  const table = screen.getByRole('table', { name: /Projected playoff seeds/ })
+  const table = screen.getByRole('table')
   return within(table)
     .getAllByRole('row')
     .slice(1)
@@ -105,7 +101,7 @@ it('clears every pick at once', async () => {
   expect(screen.queryByRole('button', { name: 'Clear picks' })).not.toBeInTheDocument()
 })
 
-it('explains a tiebreak in the walkthrough, the team picked out', async () => {
+it('explains a tiebreak in a popup naming the tied teams', async () => {
   const user = userEvent.setup()
   renderMachine()
   await waitFor(() => expect(screen.getByText('Seeds as it stands')).toBeInTheDocument())
@@ -114,13 +110,10 @@ it('explains a tiebreak in the walkthrough, the team picked out', async () => {
   const chip = screen.getByRole('button', { name: `How ${name('ffu-001')}'s tie was broken` })
   expect(chip).toHaveTextContent('PF')
   await user.click(chip)
-  expect(Element.prototype.scrollIntoView).toHaveBeenCalled()
-  const step = screen.getByRole('region', { name: '1. Division standings' })
-  const tie = within(step).getByRole('table')
-  expect(within(tie).getByText('Level at 1-1')).toBeInTheDocument()
-  expect(within(step).getByText('Level on head to head, so points for decided.')).toBeInTheDocument()
-  // The team whose chip was pressed is the highlighted row of the tie.
-  expect(within(tie).getByText(name('ffu-001')).closest('tr')).toHaveClass('bg-pick')
+  expect(chip).toHaveAttribute('aria-expanded', 'true')
+  expect(screen.getByText(/^Level at 1-1 with .+ for the Diamond title\. Head to head was level, so points for decided it\.$/)).toBeInTheDocument()
+  await user.keyboard('{Escape}')
+  expect(chip).toHaveAttribute('aria-expanded', 'false')
 })
 
 it('shows each division on its own, and the division under each team in the picker', async () => {
@@ -131,7 +124,7 @@ it('shows each division on its own, and the division under each team in the pick
   await user.click(screen.getByRole('button', { name: 'By division' }))
   expect(screen.getByRole('region', { name: 'Diamond division' })).toBeInTheDocument()
   expect(screen.getByRole('region', { name: 'Gold division' })).toBeInTheDocument()
-  expect(screen.getAllByRole('table', { name: /division, in division order/ })).toHaveLength(2)
+  expect(screen.getAllByRole('table')).toHaveLength(2)
 })
 
 it('marks a clinch once the picks make it certain', async () => {

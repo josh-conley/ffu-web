@@ -1,7 +1,7 @@
 import type { SeasonData } from '@/data'
 import { playedResults } from './playoffMachine'
 import { playoffSeeding, type SeedRow } from './playoffSeeding'
-import type { SeedingResult, SeedingTeam } from './playoffTiebreak'
+import { levelOnHeadToHead, type SeedingResult, type SeedingTeam } from './playoffTiebreak'
 import masters2022 from '../../public/data/2022/masters.json'
 import national2022 from '../../public/data/2022/national.json'
 import premier2022 from '../../public/data/2022/premier.json'
@@ -345,5 +345,21 @@ describe('playoffSeeding — the working behind each tie', () => {
     const e = rows.find((r) => r.memberId === 'E')!
     expect(e.seed).toBe(3)
     expect(e.tiebreaks.map((t) => t.context)).toContain('divisionWinners')
+  })
+})
+
+describe('levelOnHeadToHead', () => {
+  it('names the tied teams that matched a team head to head', () => {
+    const tie = {
+      step: 'points' as const,
+      record: { wins: 3, losses: 3, ties: 0 },
+      teams: [
+        { memberId: 'A', headToHead: { wins: 2, losses: 1, ties: 0 }, pointsFor: 900 },
+        { memberId: 'B', headToHead: { wins: 2, losses: 1, ties: 0 }, pointsFor: 800 },
+        { memberId: 'C', headToHead: { wins: 1, losses: 3, ties: 0 }, pointsFor: 950 },
+      ],
+    }
+    expect(levelOnHeadToHead(tie, 'A')).toEqual(['B'])
+    expect(levelOnHeadToHead(tie, 'C')).toEqual([])
   })
 })

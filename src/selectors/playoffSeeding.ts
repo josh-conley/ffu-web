@@ -1,5 +1,5 @@
 import { PLAYOFF_FIELD } from '@/config'
-import { divisionStandings, mergeAcrossDivisions, type DivisionStanding, type MergePlace } from './playoffDivisions'
+import { divisionStandings, rankAcrossDivisions, type DivisionStanding } from './playoffDivisions'
 import { rankByRecord, tallyLines, type Ranked, type SeedingResult, type SeedingTeam, type TeamLine, type Tie } from './playoffTiebreak'
 
 // Playoff SEEDING for a Sleeper-era league, as the bylaws set it (DECISIONS 2026-12-01):
@@ -20,8 +20,7 @@ import { rankByRecord, tallyLines, type Ranked, type SeedingResult, type Seeding
 //      time (a team never passes a division rival that finished above it).
 //
 // Pure over a list of results, so the same code seeds the real standings (played games) and the
-// playoff machine (played games plus picked winners). The same pass also keeps its working, step by
-// step (`seedingWalkthrough`), so the page explains exactly the seeding it shows.
+// playoff machine (played games plus picked winners).
 
 /**
  * Where a tie was broken: for a division title, among the rest of a division, among the division
@@ -54,25 +53,6 @@ export interface PlayoffField {
   teams: number
   byes: number
   divisionWinnerSeeds: number
-}
-
-/** One division's order, winner first, and the distinct ties that set it (the title's first). */
-export interface DivisionStep {
-  divisionId: number
-  order: TeamLine[]
-  ties: Tie[]
-}
-
-/** The working behind the seeds, in the bylaws' order of steps. */
-export interface SeedingWalkthrough {
-  field: PlayoffField
-  divisions: DivisionStep[]
-  /** The division winners ranked for the byes: the first `field.divisionWinnerSeeds` take seeds 1 up. */
-  winners: Ranked[]
-  /** The race among the teams that did not win a division, place by place: the first `spots` are in. */
-  wildCards: { spots: number; places: MergePlace[] }
-  /** The other division winner(s) and the wild cards, seeded place by place from `firstSeed`. */
-  seeding: { firstSeed: number; places: MergePlace[] }
 }
 
 type TieMap = ReadonlyMap<string, Tie>
@@ -136,75 +116,32 @@ function guaranteedWinners(
 ): Set<string> {
   if (winners.length === 0) return new Set()
   const ids = new Set(winners.map((w) => w.memberId))
-  const race = mergeAcrossDivisions([...winners, ...others], context.divisions, context.results).ranked
+  const race = rankAcrossDivisions([...winners, ...others], context.divisions, context.results)
   return new Set(race.slice(Math.max(spots, 0)).flatMap((r) => (ids.has(r.line.memberId) ? [r.line.memberId] : [])))
 }
 
-/** Ties shared by several teams, each once (a tie's teams list is shared by everyone in it). */
-function distinctTies(ties: Iterable<Tie>): Tie[] {
-  const byGroup = new Map<readonly unknown[], Tie>()
-  for (const tie of ties) if (!byGroup.has(tie.teams)) byGroup.set(tie.teams, tie)
-  return [...byGroup.values()]
-}
-
-interface Plan {
-  placement: Placement
-  /** Absent without divisions: there are no steps to walk through. */
-  walkthrough?: SeedingWalkthrough
-}
-
-function withDivisions(lines: TeamLine[], divisions: DivisionStanding[], results: readonly SeedingResult[], field: PlayoffField): Required<Plan> {
+function withDivisions(lines: TeamLine[], divisions: DivisionStanding[], results: readonly SeedingResult[], field: PlayoffField): Placement {
   const winners = rankByRecord(divisions.map((d) => d.order[0]!), results)
   const top = winners.slice(0, field.divisionWinnerSeeds)
   const lockedIn = winners.slice(field.divisionWinnerSeeds).map((r) => r.line)
   const winnerIds = new Set(winners.map((r) => r.line.memberId))
   const others = lines.filter((l) => !winnerIds.has(l.memberId))
-  const race = mergeAcrossDivisions(others, divisions, results)
+  const wildCards = rankAcrossDivisions(others, divisions, results)
   const spots = Math.max(field.teams - top.length - lockedIn.length, 0)
   // The wild cards keep, among themselves, the order the race gave them.
-  const seeded = mergeAcrossDivisions([...lockedIn, ...race.ranked.slice(0, spots).map((r) => r.line)], divisions, results, tieMap(race.ranked))
-  const placement: Placement = {
-    order: [...top, ...seeded.ranked, ...race.ranked.slice(spots)].map((r) => r.line),
+  const seeded = rankAcrossDivisions([...lockedIn, ...wildCards.slice(0, spots).map((r) => r.line)], divisions, results, tieMap(wildCards))
+  return {
+    order: [...top, ...seeded, ...wildCards.slice(spots)].map((r) => r.line),
     ties: {
       division: mergeMaps(divisions.map((d) => d.titleTies)),
       divisionRivals: mergeMaps(divisions.map((d) => d.rivalTies)),
       divisionWinners: tieMap(winners),
-      wildCard: tieMap(race.ranked),
-      field: tieMap(seeded.ranked),
+      wildCard: tieMap(wildCards),
+      field: tieMap(seeded),
     },
     winnerIds,
     guaranteed: guaranteedWinners(lockedIn, others, field.teams - top.length, { divisions, results }),
     divisionRank: new Map(divisions.flatMap((d) => d.order.map((l, i) => [l.memberId, i + 1] as const))),
-  }
-  const walkthrough: SeedingWalkthrough = {
-    field,
-    divisions: divisions.map((d) => ({
-      divisionId: d.order[0]!.divisionId!,
-      order: d.order,
-      ties: distinctTies([...d.titleTies.values(), ...d.rivalTies.values()]),
-    })),
-    winners,
-    wildCards: { spots, places: race.places },
-    seeding: { firstSeed: top.length + 1, places: seeded.places },
-  }
-  return { placement, walkthrough }
-}
-
-/** The seeding and its working. */
-function plan(teams: readonly SeedingTeam[], results: readonly SeedingResult[], field: PlayoffField): Plan {
-  const lines = tallyLines(teams, results)
-  const divisions = divisionStandings(lines, results)
-  if (divisions.length > 0) return withDivisions(lines, divisions, results, field)
-  const ranked = rankByRecord(lines, results)
-  const none = new Map<string, Tie>()
-  return {
-    placement: {
-      order: ranked.map((r) => r.line),
-      ties: { division: none, divisionRivals: none, divisionWinners: none, wildCard: none, field: tieMap(ranked) },
-      winnerIds: new Set(),
-      guaranteed: new Set(),
-      divisionRank: new Map(),
-    },
   }
 }
 
@@ -214,14 +151,19 @@ export function playoffSeeding(
   results: readonly SeedingResult[],
   field: PlayoffField = PLAYOFF_FIELD,
 ): SeedRow[] {
-  return toRows(plan(teams, results, field).placement, field)
-}
-
-/** How the seeds were set, step by step; undefined for a league without divisions. */
-export function seedingWalkthrough(
-  teams: readonly SeedingTeam[],
-  results: readonly SeedingResult[],
-  field: PlayoffField = PLAYOFF_FIELD,
-): SeedingWalkthrough | undefined {
-  return plan(teams, results, field).walkthrough
+  const lines = tallyLines(teams, results)
+  const divisions = divisionStandings(lines, results)
+  if (divisions.length > 0) return toRows(withDivisions(lines, divisions, results, field), field)
+  const ranked = rankByRecord(lines, results)
+  const none = new Map<string, Tie>()
+  return toRows(
+    {
+      order: ranked.map((r) => r.line),
+      ties: { division: none, divisionRivals: none, divisionWinners: none, wildCard: none, field: tieMap(ranked) },
+      winnerIds: new Set(),
+      guaranteed: new Set(),
+      divisionRank: new Map(),
+    },
+    field,
+  )
 }

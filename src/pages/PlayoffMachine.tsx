@@ -3,14 +3,13 @@ import { LIVE_LEAGUE_IDS, tiersForYear, type Tier } from '@/config'
 import type { SeasonData } from '@/data'
 import { useDraft, useSeason } from '@/hooks/useLeagueData'
 import { useUrlState } from '@/hooks/useUrlState'
-import { machineWeeks, projectedClinches, projectedSeeding, projectedWalkthrough, togglePick, type DraftSlots, type MachinePicks } from '@/selectors'
+import { machineWeeks, projectedClinches, projectedSeeding, togglePick, type DraftSlots, type MachinePicks } from '@/selectors'
 import { segButton } from '@/components/controls'
 import { SeasonLeaguePicker } from '@/components/SeasonLeaguePicker'
 import { MachineStandings, type StandingsView } from '@/components/playoffs/MachineStandings'
 import { MachineGames } from '@/components/playoffs/MachineGames'
 import { PlayoffFieldStrip } from '@/components/playoffs/PlayoffFieldStrip'
-import { SeedingWalkthrough } from '@/components/playoffs/SeedingWalkthrough'
-import { stepId, type WalkStep } from '@/components/playoffs/seedingShared'
+import { SeedingRules } from '@/components/playoffs/SeedingRules'
 import { LoadingSpinner } from '@/components/LoadingSpinner'
 import { ErrorMessage } from '@/components/ErrorMessage'
 
@@ -47,18 +46,10 @@ function MachineContent({ season, draftSlots, picks, onPick, onClear }: {
   const weeks = useMemo(() => machineWeeks(season), [season])
   const rows = useMemo(() => projectedSeeding(season, picks, draftSlots), [season, picks, draftSlots])
   const clinches = useMemo(() => projectedClinches(season, picks, draftSlots), [season, picks, draftSlots])
-  const walkthrough = useMemo(() => projectedWalkthrough(season, picks, draftSlots), [season, picks, draftSlots])
-  const divisionNames = useMemo(() => new Map((season.divisions ?? []).map((d) => [d.id, d.name])), [season])
-  const divisionOf = useMemo(
-    () => new Map(season.teams.flatMap((t) => (t.divisionId === undefined ? [] : [[t.memberId, divisionNames.get(t.divisionId) ?? ''] as const]))),
-    [season, divisionNames],
-  )
-  // The team whose tie chip was pressed, picked out in the table and the walkthrough.
-  const [focusId, setFocusId] = useState<string>()
-  const explain = (memberId: string, step: WalkStep) => {
-    setFocusId(memberId)
-    document.getElementById(stepId(step))?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
+  const divisionOf = useMemo(() => {
+    const names = new Map((season.divisions ?? []).map((d) => [d.id, d.name]))
+    return new Map(season.teams.flatMap((t) => (t.divisionId === undefined ? [] : [[t.memberId, names.get(t.divisionId) ?? ''] as const])))
+  }, [season])
   const [view, setView] = useUrlState('view', 'seeds')
   // On a phone, which panel shows; from lg up both always do. With no games left, only the seeds.
   const [panel, setPanel] = useState<Panel>('games')
@@ -83,9 +74,8 @@ function MachineContent({ season, draftSlots, picks, onPick, onClear }: {
             view={view === 'divisions' ? 'divisions' : 'seeds'}
             onView={(v: StandingsView) => setView(v)}
             withPicks={pickedCount > 0}
-            focusId={focusId}
-            onExplain={explain}
           />
+          <SeedingRules />
         </div>
         {weeks.length > 0 && (
           <div className={shown === 'games' ? '' : 'max-lg:hidden'}>
@@ -101,12 +91,6 @@ function MachineContent({ season, draftSlots, picks, onPick, onClear }: {
           </div>
         )}
       </div>
-      {walkthrough && (
-        // Under both columns, not in the sticky seeds column: a column taller than the window can't stick.
-        <div className={shown === 'seeds' ? '' : 'max-lg:hidden'}>
-          <SeedingWalkthrough walkthrough={walkthrough} ctx={{ year: season.year, divisionName: (id) => (id === undefined ? undefined : divisionNames.get(id)), focusId }} />
-        </div>
-      )}
     </div>
   )
 }

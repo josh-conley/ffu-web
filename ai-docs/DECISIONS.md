@@ -5,7 +5,7 @@ re-litigated. Newest first. Keep each entry to what was decided, why, and what i
 
 ---
 
-## 2026-12-08 — The seeding spec is the league's passed amendment; the machine explains it step by step
+## 2026-12-08 — The seeding spec is the league's passed amendment; the popover leads with the verdict
 
 **Decision (Josh).** The bylaws' tiebreak paragraph is the text of an amendment the league passed
 ("Yes = division winners should retain higher seeds"): tiebreakers within each division first, to
@@ -13,10 +13,10 @@ completion, then across divisions. That is what `playoffSeeding.ts` already does
 2026-12-06), so the logic stays. An "all at once, regardless of division" reading is what the
 amendment replaced. The amendment's examples 1 and 2 match the code. Its example 3 does not follow
 its own rule: it ends B above A though A beat B 2-0 in the same division. The rule and the tl;dr win.
-The machine now shows its working as a walkthrough under the seeds (division standings, byes, wild
-cards place by place, seeds 3–6, consolation), from the same pass that seeds the table
-(`seedingWalkthrough`). It replaces the per-team tiebreak popover, which could show a team's own
-ties but never the comparisons around them.
+
+The tiebreak popover answers "why seed N?" in one sentence (who it was level with, for what, and
+what decided it), then that tie's table, then one "Earlier:" line per earlier tie. A full step-by-step
+walkthrough of the seeding under the table was tried and rejected the same day as too much to read.
 
 ---
 

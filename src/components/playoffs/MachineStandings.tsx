@@ -2,7 +2,7 @@ import type { Division } from '@/data'
 import type { ClinchStatus, SeedRow } from '@/selectors'
 import { segButton } from '../controls'
 import { CLINCH } from './clinchMarks'
-import { PlayoffSeedTable, type OnExplain } from './PlayoffSeedTable'
+import { PlayoffSeedTable } from './PlayoffSeedTable'
 
 // The machine's standings: the seeds in one table ("Overall", as Standings names it), or each division's race on its own (ordered by
 // place in the division, the seed alongside). The clinch legend sits under either.
@@ -19,23 +19,13 @@ function ClinchLegend({ withPicks }: { withPicks: boolean }) {
       ))}
       <span className="block pt-1">
         {withPicks ? 'Clinches count your picks as played. ' : ''}Marks are certain: tiebreakers never count toward one, so a
-        clinch can show a game late. Press H2H, PF or Draft to see how a tie was broken, in the steps below.
+        clinch can show a game late. Press H2H or PF to see how a tie was broken.
       </span>
     </p>
   )
 }
 
-interface TableProps {
-  rows: SeedRow[]
-  year: string
-  divisions: readonly Division[]
-  clinches: ReadonlyMap<string, ClinchStatus>
-  focusId: string | undefined
-  onExplain: OnExplain
-}
-
-function ByDivision({ rows, ...shared }: TableProps) {
-  const { divisions } = shared
+function ByDivision({ rows, year, divisions, clinches }: { rows: SeedRow[]; year: string; divisions: readonly Division[]; clinches: ReadonlyMap<string, ClinchStatus> }) {
   return (
     <div className="space-y-4">
       {divisions.map((division) => {
@@ -46,7 +36,7 @@ function ByDivision({ rows, ...shared }: TableProps) {
               <span className="inline-block h-3.5 w-1 bg-accent" aria-hidden />
               {division.name}
             </h3>
-            <PlayoffSeedTable rows={members} {...shared} caption={`${division.name} division, in division order`} cutLine={false} />
+            <PlayoffSeedTable rows={members} year={year} divisions={divisions} clinches={clinches} caption={`${division.name} division, in division order`} cutLine={false} />
           </section>
         )
       })}
@@ -54,13 +44,16 @@ function ByDivision({ rows, ...shared }: TableProps) {
   )
 }
 
-export function MachineStandings({ heading, view, onView, withPicks, ...table }: TableProps & {
+export function MachineStandings({ rows, year, divisions, clinches, heading, view, onView, withPicks }: {
+  rows: SeedRow[]
+  year: string
+  divisions: readonly Division[]
+  clinches: ReadonlyMap<string, ClinchStatus>
   heading: string
   view: StandingsView
   onView: (view: StandingsView) => void
   withPicks: boolean
 }) {
-  const { divisions } = table
   const byDivision = view === 'divisions' && divisions.length > 0
   return (
     <section aria-labelledby="machine-seeds" className="space-y-2">
@@ -80,9 +73,9 @@ export function MachineStandings({ heading, view, onView, withPicks, ...table }:
         )}
       </div>
       {byDivision ? (
-        <ByDivision {...table} />
+        <ByDivision rows={rows} year={year} divisions={divisions} clinches={clinches} />
       ) : (
-        <PlayoffSeedTable {...table} caption="Projected playoff seeds; the line marks the last team in" />
+        <PlayoffSeedTable rows={rows} year={year} divisions={divisions} clinches={clinches} caption="Projected playoff seeds; the line marks the last team in" />
       )}
       <ClinchLegend withPicks={withPicks} />
     </section>
