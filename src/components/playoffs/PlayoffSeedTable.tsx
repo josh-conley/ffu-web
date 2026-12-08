@@ -37,11 +37,15 @@ function ClinchMark({ status }: { status: ClinchStatus | undefined }) {
 }
 
 /** The tiebreak chip: the step of the last tie applied to the team (its seed, else the wild cards, the byes or its division). */
-function TiebreakChip({ row, year, divisionName }: { row: SeedRow; year: string; divisionName?: string }) {
+/** A division's name from its id, for any team in the league (the popover names every team in a tie). */
+type DivisionNames = ReadonlyMap<number, string>
+
+function TiebreakChip({ row, year, divisionNames }: { row: SeedRow; year: string; divisionNames: DivisionNames }) {
   if (row.tiebreaks.length === 0) return null
   const main = row.tiebreaks.at(-1)!
   return (
     <InfoPopover
+      width={420}
       label={`How ${nameForYear(row.memberId, year) ?? row.memberId}'s tie was broken`}
       triggerClassName={`${CHIP} cursor-pointer border-border text-muted hover:bg-surface-2 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent`}
       trigger={
@@ -51,12 +55,12 @@ function TiebreakChip({ row, year, divisionName }: { row: SeedRow; year: string;
         </>
       }
     >
-      <TiebreakDetail row={row} year={year} {...(divisionName === undefined ? {} : { divisionName })} />
+      <TiebreakDetail row={row} year={year} divisionName={(id) => (id === undefined ? undefined : divisionNames.get(id))} />
     </InfoPopover>
   )
 }
 
-function Notes({ row, year, divisionName }: { row: SeedRow; year: string; divisionName?: string }) {
+function Notes({ row, year, divisionNames }: { row: SeedRow; year: string; divisionNames: DivisionNames }) {
   return (
     <span className="flex flex-wrap items-center gap-1">
       {row.bye && <span className={`${CHIP} border-positive text-positive`}>Bye</span>}
@@ -66,7 +70,7 @@ function Notes({ row, year, divisionName }: { row: SeedRow; year: string; divisi
           Guaranteed
         </span>
       )}
-      <TiebreakChip row={row} year={year} {...(divisionName === undefined ? {} : { divisionName })} />
+      <TiebreakChip row={row} year={year} divisionNames={divisionNames} />
     </span>
   )
 }
@@ -75,12 +79,12 @@ interface LineProps {
   row: SeedRow
   year: string
   divisionName?: string
+  divisionNames: DivisionNames
   clinch: ClinchStatus | undefined
   lastIn: boolean
 }
 
-function SeedLine({ row, year, divisionName, clinch, lastIn }: LineProps) {
-  const named = divisionName === undefined ? {} : { divisionName }
+function SeedLine({ row, year, divisionName, divisionNames, clinch, lastIn }: LineProps) {
   return (
     <tr className={`${lastIn ? 'border-b-2 border-b-accent' : 'border-b border-border'} ${row.inPlayoffs ? '' : 'text-muted'}`}>
       <td className={`${TD} text-right font-bold tabular-nums`}>{row.seed}</td>
@@ -100,7 +104,7 @@ function SeedLine({ row, year, divisionName, clinch, lastIn }: LineProps) {
       <td className={`${TD} whitespace-nowrap tabular-nums`}>{recordLabel(row)}</td>
       <td className={`${TD} text-right tabular-nums`}>{formatPoints(row.pointsFor)}</td>
       <td className={TD}>
-        <Notes row={row} year={year} {...named} />
+        <Notes row={row} year={year} divisionNames={divisionNames} />
       </td>
     </tr>
   )
@@ -144,6 +148,7 @@ export function PlayoffSeedTable({ rows, year, divisions, clinches, caption, cut
                 year={year}
                 clinch={clinches.get(row.memberId)}
                 lastIn={row.seed === lastIn}
+                divisionNames={divisionName}
                 {...(name === undefined ? {} : { divisionName: name })}
               />
             )

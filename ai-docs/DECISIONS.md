@@ -5,7 +5,7 @@ re-litigated. Newest first. Keep each entry to what was decided, why, and what i
 
 ---
 
-## 2026-12-08 — The seeding spec is the league's passed amendment; the popover leads with the verdict
+## 2026-12-08 — The seeding spec is the league's passed amendment; the popover shows the whole tie
 
 **Decision (Josh).** The bylaws' tiebreak paragraph is the text of an amendment the league passed
 ("Yes = division winners should retain higher seeds"): tiebreakers within each division first, to
@@ -14,9 +14,13 @@ completion, then across divisions. That is what `playoffSeeding.ts` already does
 amendment replaced. The amendment's examples 1 and 2 match the code. Its example 3 does not follow
 its own rule: it ends B above A though A beat B 2-0 in the same division. The rule and the tl;dr win.
 
-The tiebreak popover answers "why seed N?" in one sentence (who it was level with, for what, and
-what decided it), then that tie's table, then one "Earlier:" line per earlier tie. A full step-by-step
-walkthrough of the seeding under the table was tried and rejected the same day as too much to read.
+The tiebreak popover shows the WHOLE tie: every team on the record (seed, division, record
+against the rest of the group, points for), then each step that ordered them, in order: a
+division's tie, then each wild card or seed decided across divisions. Under the amended rule a
+four-way 7-7 is settled in several pieces, so showing only a team's last pair (the old popover) hid
+most of it. The steps come from the seeding itself (`SeedRow.level`, `playoffLevelGroups.ts`), so
+they can't disagree with the seeds. A step-by-step walkthrough of the whole seeding under the table
+was tried and rejected the same day as too much to read.
 
 ---
 

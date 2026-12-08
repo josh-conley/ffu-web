@@ -354,9 +354,9 @@ describe('levelOnHeadToHead', () => {
       step: 'points' as const,
       record: { wins: 3, losses: 3, ties: 0 },
       teams: [
-        { memberId: 'A', headToHead: { wins: 2, losses: 1, ties: 0 }, pointsFor: 900 },
-        { memberId: 'B', headToHead: { wins: 2, losses: 1, ties: 0 }, pointsFor: 800 },
-        { memberId: 'C', headToHead: { wins: 1, losses: 3, ties: 0 }, pointsFor: 950 },
+        { memberId: 'A', step: 'points' as const, headToHead: { wins: 2, losses: 1, ties: 0 }, pointsFor: 900 },
+        { memberId: 'B', step: 'points' as const, headToHead: { wins: 2, losses: 1, ties: 0 }, pointsFor: 800 },
+        { memberId: 'C', step: 'h2h' as const, headToHead: { wins: 1, losses: 3, ties: 0 }, pointsFor: 950 },
       ],
     }
     expect(levelOnHeadToHead(tie, 'A')).toEqual(['B'])

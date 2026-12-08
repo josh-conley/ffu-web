@@ -45,19 +45,36 @@ export function divisionStandings(lines: readonly TeamLine[], results: readonly 
 /** Index of the head that was picked, so its division's queue can move on. */
 const queueOf = (queues: TeamLine[][], memberId: string) => queues.findIndex((q) => q[0]?.memberId === memberId)
 
+/** A place across divisions that went to a tie: the teams level for it, and what ordered them. */
+export interface PlaceTie {
+  /** 1 = the first place this comparison decided. */
+  place: number
+  tie: Tie
+  /** The teams level for the place, in the order placed (the best remaining of their divisions). */
+  level: string[]
+  /** They kept the order `tie`, broken for an earlier place, gave them: no new tie was broken. */
+  carried: boolean
+}
+
+export interface Merge {
+  /** The pool in order. A team's tie is the last one it was part of when a place was decided. */
+  ranked: Ranked[]
+  /** Every place that went to a tie, in order. */
+  ties: PlaceTie[]
+}
+
 /**
  * Orders `pool` across divisions: the best remaining team of each division is compared (record,
  * then the tiebreakers among those level), the best of them takes the next place, and the
- * comparison starts again. A team's tie is the last one it was part of when a place was decided.
- * Teams still level from a tie that decided an earlier place (or from `earlier`, a previous pass
- * over the same teams) keep that tie's order rather than breaking it again.
+ * comparison starts again. Teams still level from a tie that decided an earlier place (or from
+ * `earlier`, a previous pass over the same teams) keep that tie's order rather than breaking it again.
  */
-export function rankAcrossDivisions(
+export function mergeAcrossDivisions(
   pool: readonly TeamLine[],
   divisions: readonly DivisionStanding[],
   results: readonly SeedingResult[],
   earlier: BrokenTies = new Map(),
-): Ranked[] {
+): Merge {
   const inPool = new Set(pool.map((l) => l.memberId))
   const ordered = new Set(divisions.flatMap((d) => d.order.map((l) => l.memberId)))
   const queues = [
@@ -66,20 +83,26 @@ export function rankAcrossDivisions(
   ]
   const lastTie = new Map<string, Tie>()
   const broken = new Map(earlier)
-  const placed: Ranked[] = []
+  const merge: Merge = { ranked: [], ties: [] }
+  // Ties already broken (a tie's `teams` list is shared by everyone in it), to tell a kept order from a new tie.
+  const seen = new Set([...earlier.values()].map((t) => t.teams))
   for (let heads = queues.flatMap((q) => q.slice(0, 1)); heads.length > 0; heads = queues.flatMap((q) => q.slice(0, 1))) {
-    const ranked = rankByRecord(heads, results, broken)
-    const first = ranked[0]!
+    const compared = rankByRecord(heads, results, broken)
+    const first = compared[0]!
     // Everyone in the tie that decided this place keeps it (shared `teams` marks the same tie group),
     // and keeps its order in it for the places still to decide.
-    for (const r of ranked) {
-      if (r.tie === undefined || r.tie.teams !== first.tie?.teams) continue
-      lastTie.set(r.line.memberId, r.tie)
-      broken.set(r.line.memberId, r.tie)
+    const level = compared.filter((r) => r.tie !== undefined && r.tie.teams === first.tie?.teams)
+    for (const r of level) {
+      lastTie.set(r.line.memberId, r.tie!)
+      broken.set(r.line.memberId, r.tie!)
+    }
+    if (first.tie !== undefined) {
+      merge.ties.push({ place: merge.ranked.length + 1, tie: first.tie, level: level.map((r) => r.line.memberId), carried: seen.has(first.tie.teams) })
+      seen.add(first.tie.teams)
     }
     const tie = lastTie.get(first.line.memberId)
-    placed.push(tie === undefined ? { line: first.line } : { line: first.line, tie })
+    merge.ranked.push(tie === undefined ? { line: first.line } : { line: first.line, tie })
     queues[queueOf(queues, first.line.memberId)]!.shift()
   }
-  return placed
+  return merge
 }

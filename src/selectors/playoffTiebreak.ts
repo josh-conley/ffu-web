@@ -46,9 +46,11 @@ export interface TeamLine extends WinLossTie {
 /** What placed a team among others level on its record: head to head, points for once that was level, then the draft. */
 export type TiebreakStep = 'h2h' | 'points' | 'draft'
 
-/** A tied team's working: its record against the other tied teams, and its points. */
+/** A tied team's working: its record against the other tied teams, its points, and what placed it. */
 export interface TieTeam {
   memberId: string
+  /** What decided this team's place in the group. */
+  step: TiebreakStep
   headToHead: WinLossTie
   pointsFor: number
   draftSlot?: number
@@ -116,7 +118,7 @@ function groupDescending<T>(items: readonly T[], key: (item: T) => number): T[][
 }
 
 /** A team's record in the games against members of `group` only. */
-function headToHead(memberId: string, group: ReadonlySet<string>, results: readonly SeedingResult[]): WinLossTie {
+export function recordAgainst(memberId: string, group: ReadonlySet<string>, results: readonly SeedingResult[]): WinLossTie {
   const record = { wins: 0, losses: 0, ties: 0 }
   for (const { memberIds, winnerId } of results) {
     const [a, b] = memberIds
@@ -130,7 +132,7 @@ function headToHead(memberId: string, group: ReadonlySet<string>, results: reado
 }
 
 /** A team that has met none of the others yet sits at .500: neutral, not below one that played and lost. */
-function headToHeadPct(record: WinLossTie): number {
+export function headToHeadPct(record: WinLossTie): number {
   return record.wins + record.losses + record.ties === 0 ? 0.5 : winPctOf(record)
 }
 
@@ -152,13 +154,14 @@ function byPointsThenDraft(tier: readonly TeamLine[]): { line: TeamLine; step: T
 /** Orders a group level on record: head to head over the whole group, then points for, then the draft. */
 function breakTie(group: readonly TeamLine[], results: readonly SeedingResult[]): Ranked[] {
   const ids = new Set(group.map((l) => l.memberId))
-  const records = new Map(group.map((l) => [l.memberId, headToHead(l.memberId, ids, results)]))
+  const records = new Map(group.map((l) => [l.memberId, recordAgainst(l.memberId, ids, results)]))
   const tiers = groupDescending(group, (l) => pctKey(headToHeadPct(records.get(l.memberId)!)))
   const placed = tiers.flatMap((tier) => (tier.length === 1 ? [{ line: tier[0]!, step: 'h2h' as TiebreakStep }] : byPointsThenDraft(tier)))
   const first = group[0]!
   const record = { wins: first.wins, losses: first.losses, ties: first.ties }
-  const teams = placed.map(({ line }) => ({
+  const teams = placed.map(({ line, step }) => ({
     memberId: line.memberId,
+    step,
     headToHead: records.get(line.memberId)!,
     pointsFor: line.pointsFor,
     ...(line.draftSlot === undefined ? {} : { draftSlot: line.draftSlot }),

@@ -1,54 +1,50 @@
 import { render, screen, within } from '@testing-library/react'
-import type { SeedRow, SeedTie } from '@/selectors'
+import { playoffSeeding, type TieStep } from '@/selectors'
+import { fourWay } from '@/test/playoffTies'
 import { TiebreakDetail } from './TiebreakDetail'
+import { stepHow } from './tieStory'
 
-// Unknown ids show as themselves, so the sentences read with A, B, C.
-const rec = (wins: number, losses: number) => ({ wins, losses, ties: 0 })
+// Unknown ids show as themselves, so the text reads with J, H, M, R.
+const DIVISIONS = new Map([[1, 'Diamond'], [2, 'Platinum'], [3, 'Gold']])
+const divisionName = (id: number | undefined) => (id === undefined ? undefined : DIVISIONS.get(id))
 
-const divisionTie: SeedTie = {
-  context: 'divisionRivals',
-  step: 'h2h',
-  record: rec(7, 6),
-  teams: [
-    { memberId: 'A', headToHead: rec(1, 0), pointsFor: 1400 },
-    { memberId: 'P', headToHead: rec(0, 1), pointsFor: 1500 },
-  ],
-}
-const wildCardTie: SeedTie = {
-  context: 'wildCard',
-  step: 'h2h',
-  record: rec(7, 6),
-  teams: [
-    { memberId: 'A', headToHead: rec(2, 0), pointsFor: 1402.1 },
-    { memberId: 'B', headToHead: rec(1, 1), pointsFor: 1455 },
-    { memberId: 'C', headToHead: rec(0, 2), pointsFor: 1390.4 },
-  ],
-}
-const row = (tiebreaks: SeedTie[]): SeedRow => ({
-  memberId: 'A', divisionId: 1, wins: 7, losses: 6, ties: 0, pointsFor: 1402.1, winPct: 7 / 13,
-  seed: 6, divisionRank: 2, divisionWinner: false, guaranteedSpot: false, inPlayoffs: true, bye: false, tiebreaks,
+it('shows the whole tie and every step that ordered it', () => {
+  const rows = playoffSeeding(fourWay.teams, fourWay.results, fourWay.field)
+  render(<TiebreakDetail row={rows.find((r) => r.memberId === 'M')!} year="2026" divisionName={divisionName} />)
+  expect(screen.getByText('Why seed 5?')).toBeInTheDocument()
+  expect(screen.getByText(/^Four teams finished 3-3\./)).toBeInTheDocument()
+  const table = screen.getByRole('table')
+  expect(within(table).getAllByRole('row').slice(1).map((r) => r.textContent)).toEqual([
+    expect.stringMatching(/^3J\s*Gold \(won\)3-0/),
+    expect.stringMatching(/^4HDiamond1-1/),
+    expect.stringMatching(/^5MGold1-2/),
+    expect.stringMatching(/^6RGold0-2/),
+  ])
+  const steps = screen.getAllByRole('listitem').map((li) => li.textContent)
+  expect(steps).toEqual([
+    '1.Gold title: J, M and R. Head to head: J 2-0, M 1-1, R 0-2.',
+    '2.Wild card 1: H v M. Head to head: H 1-0, M 0-1.',
+    '3.Seed 3: J v H. Head to head: J 1-0, H 0-1.',
+  ])
 })
 
-it('leads with the verdict on the tie that set the seed, then a line per earlier tie', () => {
-  render(<TiebreakDetail row={row([divisionTie, wildCardTie])} year="2026" divisionName="Diamond" />)
-  expect(screen.getByText('Why seed 6?')).toBeInTheDocument()
-  expect(
-    screen.getByText('Level at 7-6 with B and C for the wild cards. Head to head decided it: A went 2-0 against them.'),
-  ).toBeInTheDocument()
-  expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(4)
-  expect(screen.getByText('2nd in Diamond, level at 7-6 with P; head to head decided it (1-0).')).toBeInTheDocument()
-})
-
-it('names the draft slot when the draft decided', () => {
-  const tie: SeedTie = {
-    ...wildCardTie,
-    step: 'draft',
-    teams: [
-      { memberId: 'A', headToHead: rec(1, 1), pointsFor: 1400, draftSlot: 9 },
-      { memberId: 'B', headToHead: rec(1, 1), pointsFor: 1400, draftSlot: 3 },
-    ],
+it('says which tiebreak settled teams level on head to head', () => {
+  const step: TieStep = {
+    stage: { kind: 'wildCard', n: 2 },
+    level: ['A', 'B', 'C'],
+    carried: false,
+    tie: {
+      step: 'h2h',
+      record: { wins: 7, losses: 7, ties: 0 },
+      teams: [
+        { memberId: 'A', step: 'h2h', headToHead: { wins: 2, losses: 0, ties: 0 }, pointsFor: 1400 },
+        { memberId: 'B', step: 'points', headToHead: { wins: 1, losses: 1, ties: 0 }, pointsFor: 1500 },
+        { memberId: 'C', step: 'points', headToHead: { wins: 1, losses: 1, ties: 0 }, pointsFor: 1300.5 },
+      ],
+    },
   }
-  render(<TiebreakDetail row={row([tie])} year="2026" />)
-  expect(screen.getByText(/so the later first-round pick decided it \(A picked 9th\)\.$/)).toBeInTheDocument()
-  expect(screen.getByRole('columnheader', { name: 'Pick' })).toBeInTheDocument()
+  expect(stepHow(step, [step], (id) => id)).toBe(
+    'Head to head: A 2-0, B 1-1, C 1-1. B and C level on it, so points for ordered them (B 1,500.00; C 1,300.50).',
+  )
+  expect(stepHow({ ...step, carried: true }, [step, { ...step, carried: true }], (id) => id)).toBe('Still level from step 1, so that order holds.')
 })

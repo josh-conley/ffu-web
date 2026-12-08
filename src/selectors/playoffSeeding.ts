@@ -1,5 +1,6 @@
 import { PLAYOFF_FIELD } from '@/config'
-import { divisionStandings, rankAcrossDivisions, type DivisionStanding } from './playoffDivisions'
+import { divisionStandings, mergeAcrossDivisions, type DivisionStanding } from './playoffDivisions'
+import { divisionSteps, levelGroups, placeSteps, rankedSteps, type LevelGroup, type TieStep } from './playoffLevelGroups'
 import { rankByRecord, tallyLines, type Ranked, type SeedingResult, type SeedingTeam, type TeamLine, type Tie } from './playoffTiebreak'
 
 // Playoff SEEDING for a Sleeper-era league, as the bylaws set it (DECISIONS 2026-12-01):
@@ -47,6 +48,8 @@ export interface SeedRow extends TeamLine {
    * record set it apart each time.
    */
   tiebreaks: SeedTie[]
+  /** Everyone level with this team on record, and every tie that ordered them; absent when it's alone on its record. */
+  level?: LevelGroup
 }
 
 export interface PlayoffField {
@@ -75,6 +78,8 @@ const mergeMaps = (maps: readonly TieMap[]): TieMap => new Map(maps.flatMap((m) 
 interface Placement {
   order: TeamLine[]
   ties: Ties
+  /** Every tie broken, in the order applied. */
+  steps: TieStep[]
   winnerIds: ReadonlySet<string>
   guaranteed: ReadonlySet<string>
   divisionRank: ReadonlyMap<string, number>
@@ -94,7 +99,8 @@ function tiesFor(memberId: string, ties: Ties): SeedTie[] {
   })
 }
 
-function toRows({ order, ties, winnerIds, guaranteed, divisionRank }: Placement, field: PlayoffField): SeedRow[] {
+function toRows({ order, ties, steps, winnerIds, guaranteed, divisionRank }: Placement, field: PlayoffField, results: readonly SeedingResult[]): SeedRow[] {
+  const groups = levelGroups(order, steps, { results, winnerIds })
   return order.map((line, i) => ({
     ...line,
     seed: i + 1,
@@ -104,6 +110,7 @@ function toRows({ order, ties, winnerIds, guaranteed, divisionRank }: Placement,
     inPlayoffs: i < field.teams,
     bye: i < field.byes,
     tiebreaks: tiesFor(line.memberId, ties),
+    ...(groups.has(line.memberId) ? { level: groups.get(line.memberId)! } : {}),
   }))
 }
 
@@ -116,7 +123,7 @@ function guaranteedWinners(
 ): Set<string> {
   if (winners.length === 0) return new Set()
   const ids = new Set(winners.map((w) => w.memberId))
-  const race = rankAcrossDivisions([...winners, ...others], context.divisions, context.results)
+  const race = mergeAcrossDivisions([...winners, ...others], context.divisions, context.results).ranked
   return new Set(race.slice(Math.max(spots, 0)).flatMap((r) => (ids.has(r.line.memberId) ? [r.line.memberId] : [])))
 }
 
@@ -126,12 +133,22 @@ function withDivisions(lines: TeamLine[], divisions: DivisionStanding[], results
   const lockedIn = winners.slice(field.divisionWinnerSeeds).map((r) => r.line)
   const winnerIds = new Set(winners.map((r) => r.line.memberId))
   const others = lines.filter((l) => !winnerIds.has(l.memberId))
-  const wildCards = rankAcrossDivisions(others, divisions, results)
+  const race = mergeAcrossDivisions(others, divisions, results)
+  const wildCards = race.ranked
   const spots = Math.max(field.teams - top.length - lockedIn.length, 0)
   // The wild cards keep, among themselves, the order the race gave them.
-  const seeded = rankAcrossDivisions([...lockedIn, ...wildCards.slice(0, spots).map((r) => r.line)], divisions, results, tieMap(wildCards))
+  const seeding = mergeAcrossDivisions([...lockedIn, ...wildCards.slice(0, spots).map((r) => r.line)], divisions, results, tieMap(wildCards))
+  const seeded = seeding.ranked
+  // Seeds after the playoff field follow the race: its place p beyond the wild cards is seed (winners + p).
+  const afterField = top.length + lockedIn.length
   return {
     order: [...top, ...seeded, ...wildCards.slice(spots)].map((r) => r.line),
+    steps: [
+      ...divisionSteps(divisions),
+      ...rankedSteps(winners, () => ({ kind: 'byes' })),
+      ...placeSteps(race.ties, (p) => (p <= spots ? { kind: 'wildCard', n: p } : { kind: 'seed', n: afterField + p })),
+      ...placeSteps(seeding.ties, (p) => ({ kind: 'seed', n: top.length + p })),
+    ],
     ties: {
       division: mergeMaps(divisions.map((d) => d.titleTies)),
       divisionRivals: mergeMaps(divisions.map((d) => d.rivalTies)),
@@ -153,17 +170,19 @@ export function playoffSeeding(
 ): SeedRow[] {
   const lines = tallyLines(teams, results)
   const divisions = divisionStandings(lines, results)
-  if (divisions.length > 0) return toRows(withDivisions(lines, divisions, results, field), field)
+  if (divisions.length > 0) return toRows(withDivisions(lines, divisions, results, field), field, results)
   const ranked = rankByRecord(lines, results)
   const none = new Map<string, Tie>()
   return toRows(
     {
       order: ranked.map((r) => r.line),
       ties: { division: none, divisionRivals: none, divisionWinners: none, wildCard: none, field: tieMap(ranked) },
+      steps: rankedSteps(ranked, (n) => ({ kind: 'seed', n })),
       winnerIds: new Set(),
       guaranteed: new Set(),
       divisionRank: new Map(),
     },
     field,
+    results,
   )
 }
