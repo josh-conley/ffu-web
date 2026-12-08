@@ -2,7 +2,7 @@ import { regularSeasonWeeks } from '@/config'
 import type { ScheduledGame, SeasonData } from '@/data'
 import { upcomingFixtures, winnerOf } from './games'
 import { clinchStatuses, type ClinchStatus } from './playoffClinch'
-import { playoffSeeding, type SeedRow } from './playoffSeeding'
+import { playoffSeeding, seedingWalkthrough, type SeedingWalkthrough, type SeedRow } from './playoffSeeding'
 import { tallyLines, type SeedingResult, type SeedingTeam } from './playoffTiebreak'
 
 // The playoff machine: the season's remaining regular-season fixtures, a winner picked for any of
@@ -77,6 +77,11 @@ export function seedingTeams(season: SeasonData, draftSlots: DraftSlots = {}): S
 /** The seeding as it stands, plus every picked result. With no picks: the current seeding. */
 export function projectedSeeding(season: SeasonData, picks: MachinePicks, draftSlots: DraftSlots = {}): SeedRow[] {
   return playoffSeeding(seedingTeams(season, draftSlots), resultsWithPicks(season, picks))
+}
+
+/** How the projected seeds were set, step by step (undefined for a league without divisions). */
+export function projectedWalkthrough(season: SeasonData, picks: MachinePicks, draftSlots: DraftSlots = {}): SeedingWalkthrough | undefined {
+  return seedingWalkthrough(seedingTeams(season, draftSlots), resultsWithPicks(season, picks))
 }
 
 /** The status each team's FINAL seed gives it: exact, since there is nothing left to decide. */

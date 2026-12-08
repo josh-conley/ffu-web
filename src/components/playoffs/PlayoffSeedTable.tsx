@@ -1,13 +1,12 @@
-import { FaCircleInfo } from 'react-icons/fa6'
+import { FaArrowDown } from 'react-icons/fa6'
 import type { Division } from '@/data'
-import type { ClinchStatus, SeedRow, TiebreakStep } from '@/selectors'
+import type { ClinchStatus, SeedRow } from '@/selectors'
 import { nameForYear } from '@/config'
-import { InfoPopover } from '../InfoPopover'
 import { TeamLink } from '../TeamLink'
 import { TD_BASE, TH_BASE } from '../tableShared'
 import { formatPoints, recordLabel } from '../format'
-import { TiebreakDetail } from './TiebreakDetail'
 import { CLINCH } from './clinchMarks'
+import { STEP_FOR, STEP_LABEL, type WalkStep } from './seedingShared'
 
 // The projected seeds, with the playoff line drawn under the last seed in. A plain table rather
 // than DataTable: the order IS the content (re-sorting by points would hide the seeding), and it
@@ -16,8 +15,6 @@ import { CLINCH } from './clinchMarks'
 //
 // On a phone the Div column folds into a line under the team name and the cells tighten, so the
 // table needs little or no sideways scroll; it stays a table (a pinned layout, not cards).
-
-const STEP_LABEL: Record<TiebreakStep, string> = { h2h: 'H2H', points: 'PF', draft: 'Draft' }
 
 /** A cell: the shared padding from sm up, tighter on a phone. */
 const TD = `${TD_BASE} max-sm:px-1.5`
@@ -36,27 +33,27 @@ function ClinchMark({ status }: { status: ClinchStatus | undefined }) {
   )
 }
 
+/** Jump to the walkthrough step that explains a team's tie, the team picked out there. */
+export type OnExplain = (memberId: string, step: WalkStep) => void
+
 /** The tiebreak chip: the step of the last tie applied to the team (its seed, else the wild cards, the byes or its division). */
-function TiebreakChip({ row, year, divisionName }: { row: SeedRow; year: string; divisionName?: string }) {
-  if (row.tiebreaks.length === 0) return null
-  const main = row.tiebreaks.at(-1)!
+function TiebreakChip({ row, year, onExplain }: { row: SeedRow; year: string; onExplain: OnExplain }) {
+  const main = row.tiebreaks.at(-1)
+  if (main === undefined) return null
   return (
-    <InfoPopover
-      label={`How ${nameForYear(row.memberId, year) ?? row.memberId}'s tie was broken`}
-      triggerClassName={`${CHIP} cursor-pointer border-border text-muted hover:bg-surface-2 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent`}
-      trigger={
-        <>
-          {STEP_LABEL[main.step]}
-          <FaCircleInfo aria-hidden className="h-2.5 w-2.5" />
-        </>
-      }
+    <button
+      type="button"
+      onClick={() => onExplain(row.memberId, STEP_FOR[main.context])}
+      aria-label={`How ${nameForYear(row.memberId, year) ?? row.memberId}'s tie was broken`}
+      className={`${CHIP} cursor-pointer border-border text-muted hover:bg-surface-2 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent`}
     >
-      <TiebreakDetail ties={row.tiebreaks} memberId={row.memberId} year={year} {...(divisionName === undefined ? {} : { divisionName })} />
-    </InfoPopover>
+      {STEP_LABEL[main.step]}
+      <FaArrowDown aria-hidden className="h-2.5 w-2.5" />
+    </button>
   )
 }
 
-function Notes({ row, year, divisionName }: { row: SeedRow; year: string; divisionName?: string }) {
+function Notes({ row, year, onExplain }: { row: SeedRow; year: string; onExplain: OnExplain }) {
   return (
     <span className="flex flex-wrap items-center gap-1">
       {row.bye && <span className={`${CHIP} border-positive text-positive`}>Bye</span>}
@@ -66,7 +63,7 @@ function Notes({ row, year, divisionName }: { row: SeedRow; year: string; divisi
           Guaranteed
         </span>
       )}
-      <TiebreakChip row={row} year={year} {...(divisionName === undefined ? {} : { divisionName })} />
+      <TiebreakChip row={row} year={year} onExplain={onExplain} />
     </span>
   )
 }
@@ -77,12 +74,13 @@ interface LineProps {
   divisionName?: string
   clinch: ClinchStatus | undefined
   lastIn: boolean
+  focused: boolean
+  onExplain: OnExplain
 }
 
-function SeedLine({ row, year, divisionName, clinch, lastIn }: LineProps) {
-  const named = divisionName === undefined ? {} : { divisionName }
+function SeedLine({ row, year, divisionName, clinch, lastIn, focused, onExplain }: LineProps) {
   return (
-    <tr className={`${lastIn ? 'border-b-2 border-b-accent' : 'border-b border-border'} ${row.inPlayoffs ? '' : 'text-muted'}`}>
+    <tr className={`${lastIn ? 'border-b-2 border-b-accent' : 'border-b border-border'} ${row.inPlayoffs ? '' : 'text-muted'} ${focused ? 'bg-pick' : ''}`}>
       <td className={`${TD} text-right font-bold tabular-nums`}>{row.seed}</td>
       <td className={`${TD} relative`}>
         <span className="flex items-center gap-1.5">
@@ -100,18 +98,21 @@ function SeedLine({ row, year, divisionName, clinch, lastIn }: LineProps) {
       <td className={`${TD} whitespace-nowrap tabular-nums`}>{recordLabel(row)}</td>
       <td className={`${TD} text-right tabular-nums`}>{formatPoints(row.pointsFor)}</td>
       <td className={TD}>
-        <Notes row={row} year={year} {...named} />
+        <Notes row={row} year={year} onExplain={onExplain} />
       </td>
     </tr>
   )
 }
 
-export function PlayoffSeedTable({ rows, year, divisions, clinches, caption, cutLine = true }: {
+export function PlayoffSeedTable({ rows, year, divisions, clinches, caption, cutLine = true, focusId, onExplain }: {
   rows: SeedRow[]
   year: string
   divisions: readonly Division[]
   clinches: ReadonlyMap<string, ClinchStatus>
   caption: string
+  /** The team whose tie is being explained, picked out in the table too. */
+  focusId: string | undefined
+  onExplain: OnExplain
   /** Draw the line under the last playoff seed (the seeds view; off for a division's table). */
   cutLine?: boolean
 }) {
@@ -144,6 +145,8 @@ export function PlayoffSeedTable({ rows, year, divisions, clinches, caption, cut
                 year={year}
                 clinch={clinches.get(row.memberId)}
                 lastIn={row.seed === lastIn}
+                focused={row.memberId === focusId}
+                onExplain={onExplain}
                 {...(name === undefined ? {} : { divisionName: name })}
               />
             )
