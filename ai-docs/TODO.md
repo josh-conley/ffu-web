@@ -12,6 +12,19 @@ this section is unread by me until you say so, so it's safe to leave half-formed
 
 - [ ] _(empty)_
 
+## Playoff seeding rules — talk to the commissioner
+
+Shipped 2026-12-08 as Josh's reading of the amendment (DECISIONS 2026-12-08), "for now". Josh
+wants to go over the murky scenarios with the commissioner before calling it settled:
+- [ ] Circular ties going to points for (example 3): it can put a non-winner above a division rival
+      that beat it in the division's own tiebreak (2026 Premier: Raging over Minutemen; Masters: He
+      Hate Me over Odin's Herr), and drops a team with a good record against the group (El Guapo, 3-2)
+      to last.
+- [ ] The third division winner counts in the wild-card comparison: reverses the 2026-12-01 call
+      (HCAG/Shton/Raging: now Raging, not Shton).
+- [ ] Possibly a bylaw rewrite with worked examples, so the commissioner can apply it the same way
+      every year. Whatever's settled, update `playoffSeeding.ts` + DECISIONS to match.
+
 ## 2026 season — ready for Week 1
 
 - [x] Get 2026 Sleeper league IDs (Premier/Masters/National) from the commissioner/Sleeper app
