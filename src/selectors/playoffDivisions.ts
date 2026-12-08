@@ -1,18 +1,15 @@
-import { rankByRecord, type BrokenTies, type Ranked, type SeedingResult, type TeamLine, type Tie } from './playoffTiebreak'
+import { rankByRecord, type Ranked, type SeedingResult, type TeamLine, type Tie } from './playoffTiebreak'
 
 // The divisional half of the bylaws' tiebreak procedure: "Tiebreakers are first applied
 // intra-divisionally to determine each division winner [...]. Tiebreakers are then applied among the
 // remaining divisional rivals to determine seeding (exhausting all tiebreakers before comparing
-// inter-divisionally). Finally, teams are compared inter-divisionally."
+// inter-divisionally)."
 //
 // So each division is put in order on its own first, its winner and then the rest ranked among
-// themselves. Teams from different divisions are then compared one place at a time, and only the
-// best remaining team of each division is ever in the comparison: a team never passes a division
-// rival that finished above it.
+// themselves. That order then holds in every later comparison (playoffDivisionOrder.ts).
 //
 // A tie is broken once (playoffTiebreak.ts): if the title went to a three-way tie, the two it left
-// keep the order that tie gave them, and the same goes for a tie that decided one place in the
-// cross-division comparison when its other teams come up for the next.
+// keep the order that tie gave them.
 
 export interface DivisionStanding {
   /** The division in order: its winner first, then the rest ranked among themselves. */
@@ -40,46 +37,4 @@ export function divisionStandings(lines: readonly TeamLine[], results: readonly 
       rivalTies: tiesOf(rivals),
     }
   })
-}
-
-/** Index of the head that was picked, so its division's queue can move on. */
-const queueOf = (queues: TeamLine[][], memberId: string) => queues.findIndex((q) => q[0]?.memberId === memberId)
-
-/**
- * Orders `pool` across divisions: the best remaining team of each division is compared (record,
- * then the tiebreakers among those level), the best of them takes the next place, and the
- * comparison starts again. A team's tie is the last one it was part of when a place was decided.
- * Teams still level from a tie that decided an earlier place (or from `earlier`, a previous pass
- * over the same teams) keep that tie's order rather than breaking it again.
- */
-export function rankAcrossDivisions(
-  pool: readonly TeamLine[],
-  divisions: readonly DivisionStanding[],
-  results: readonly SeedingResult[],
-  earlier: BrokenTies = new Map(),
-): Ranked[] {
-  const inPool = new Set(pool.map((l) => l.memberId))
-  const ordered = new Set(divisions.flatMap((d) => d.order.map((l) => l.memberId)))
-  const queues = [
-    ...divisions.map((d) => d.order.filter((l) => inPool.has(l.memberId))),
-    ...pool.filter((l) => !ordered.has(l.memberId)).map((l) => [l]),
-  ]
-  const lastTie = new Map<string, Tie>()
-  const broken = new Map(earlier)
-  const placed: Ranked[] = []
-  for (let heads = queues.flatMap((q) => q.slice(0, 1)); heads.length > 0; heads = queues.flatMap((q) => q.slice(0, 1))) {
-    const ranked = rankByRecord(heads, results, broken)
-    const first = ranked[0]!
-    // Everyone in the tie that decided this place keeps it (shared `teams` marks the same tie group),
-    // and keeps its order in it for the places still to decide.
-    for (const r of ranked) {
-      if (r.tie === undefined || r.tie.teams !== first.tie?.teams) continue
-      lastTie.set(r.line.memberId, r.tie)
-      broken.set(r.line.memberId, r.tie)
-    }
-    const tie = lastTie.get(first.line.memberId)
-    placed.push(tie === undefined ? { line: first.line } : { line: first.line, tie })
-    queues[queueOf(queues, first.line.memberId)]!.shift()
-  }
-  return placed
 }

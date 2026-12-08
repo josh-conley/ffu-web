@@ -19,15 +19,14 @@ export function SeedingRules() {
           their division (the wild cards), whatever their division.
         </li>
         <li>
-          Seeds {divisionWinnerSeeds + 1}–{teams} rank those teams by record. A team never seeds above a division rival
-          that finished ahead of it.
+          Seeds {divisionWinnerSeeds + 1}–{teams} rank those teams by record, then everyone else follows.
         </li>
         <li>
-          A tie on record goes to head to head, as a record against all the tied teams (<b>H2H</b>). If that is level, the
-          tie goes to points for (<b>PF</b>), then to whoever picked later in the first round of the draft (<b>Draft</b>).
-          Ties are broken within each division first, then between divisions, one seed at a time. A tie is broken
-          once: when it places one team, the teams left keep the order it gave them (a three-way tie that went to
-          points for is not reopened as a head-to-head between the last two).
+          Teams level on record are compared all at once: head to head as a record against all the tied teams (<b>H2H</b>),
+          then points for (<b>PF</b>), then whoever picked later in the first round of the draft (<b>Draft</b>). Each
+          division's own standings are settled first, the same way. If the all-at-once order contradicts them, the
+          comparison is circular, and the whole group goes to points for instead, each division winner kept above
+          its division mates (<b>Div</b>).
         </li>
       </ol>
       <p className="mt-3 text-xs text-muted">

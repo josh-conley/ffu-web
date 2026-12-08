@@ -5,7 +5,43 @@ re-litigated. Newest first. Keep each entry to what was decided, why, and what i
 
 ---
 
-## 2026-12-06 — A tie is broken once: the teams it leaves keep its order
+## 2026-12-08 — Seeding: one list, ties all at once; a circular tie goes to points for
+
+**Decision (Josh).** Supersedes the seeding rules of 2026-12-01 and 2026-12-06. The spec is the
+league's passed amendment (VII.C.4 / VIII, "Yes = division winners should retain higher seeds"),
+including its third example, as Josh read it on 2026-12-08:
+1. Each division is ordered on its own first, every tiebreaker used (head to head among the tied
+   division mates only, then points for, then the later first-round pick). Its top team wins it.
+2. Seeds 1–2: the two best division winners, compared with each other.
+3. Everyone else is one list by record. Teams level on record are compared all at once, as equals
+   (head to head against the whole tied group, then points for, then the draft). The third division
+   winner is part of that comparison when it shares the record ("all 4 teams compared as equals").
+4. If that order contradicts a division's own order from step 1, the comparisons are circular, and
+   the whole group goes to points for (then the draft), as the amendment's example 3 says, except
+   that a division winner stays above its own division mates. Otherwise the all-at-once order stands.
+5. The field is the third division winner plus the best non-winners on the list. Seeds 3 onward
+   follow the list, the field first.
+
+This replaces the one-place-at-a-time comparison across divisions (the NFL-style merge). Effect on
+the 2026 cases that prompted it: the Masters six-way 7-7 (Sha'Dynasty ahead of Odin's Herr and He
+Hate Me, both ahead of Bucky Badgers, who finished above Sha'Dynasty in North) goes to points for.
+The Premier four-way (Jacamart, Raging, Minutemen, HCAG) does too, with Jacamart kept on top as
+Gold's winner. The 2026-12-01 HCAG/Shton/Raging answer no longer holds: the Diamond winner's results
+now count in the comparison.
+
+**History.** 12 of the 14 Sleeper-era seasons reproduce (2021 National and 2023 Premier don't); the
+old rules got 11 of 15. They're kept as the regression test.
+
+**The popover** answers "why seed N?" in the order the rules apply. First each division's own
+tiebreak between tied division mates (head to head among them only). Then the tie the seed came from,
+in full: every team on the record, its record against the group, points for, and what placed it.
+When the comparison was circular, it says which division order it contradicted and that the group
+went to points for. A division tie of exactly the same teams is shown once. A step-by-step
+walkthrough of the whole seeding under the table was tried and rejected the same day as too much to read.
+
+---
+
+## 2026-12-06 — A tie is broken once: the teams it leaves keep its order (superseded 2026-12-08)
 
 **Decision (Josh).** Amends 2026-12-01. Once a tie between three or more teams has been broken, the
 teams still level from it keep the order it gave them, by the same criteria. They are not
@@ -32,7 +68,7 @@ on head to head (3-1), and the hand seeding put CamDelphia (1-3 in the tie) ahea
 
 ---
 
-## 2026-12-01 — Playoff seeding follows the bylaws: divisions first, the third winner out of the wild-card race, the draft last
+## 2026-12-01 — Playoff seeding follows the bylaws: divisions first, the third winner out of the wild-card race, the draft last (superseded 2026-12-08)
 
 **Decision (Josh).** Supersedes the seeding rules of 2026-11-16 (its clinch-mark and history notes
 still stand). The bylaws are the spec. `selectors/playoffSeeding.ts` (with `playoffDivisions.ts`

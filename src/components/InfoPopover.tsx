@@ -18,21 +18,27 @@ interface Position {
   left: number
 }
 
-/** Below the trigger, right edges aligned, kept on screen; above it when there's no room below. */
-function place(trigger: DOMRect, panelHeight: number): Position {
-  const width = Math.min(WIDTH, window.innerWidth - EDGE * 2)
+/**
+ * Below the trigger, right edges aligned, kept on screen; above it when there's no room below.
+ * When it fits neither side (a tall panel: it is capped at the window's height and scrolls), it
+ * sits as low as it can while staying fully on screen.
+ */
+function place(trigger: DOMRect, panelHeight: number, maxWidth: number): Position {
+  const width = Math.min(maxWidth, window.innerWidth - EDGE * 2)
   const left = Math.min(Math.max(trigger.right - width, EDGE), window.innerWidth - width - EDGE)
   const below = trigger.bottom + GAP
-  const fitsBelow = below + panelHeight <= window.innerHeight - EDGE
-  return { left, top: fitsBelow || trigger.top < panelHeight ? below : trigger.top - GAP - panelHeight }
+  const above = trigger.top - GAP - panelHeight
+  if (below + panelHeight <= window.innerHeight - EDGE) return { left, top: below }
+  if (above >= EDGE) return { left, top: above }
+  return { left, top: Math.max(EDGE, window.innerHeight - EDGE - panelHeight) }
 }
 
-function usePanelPosition(open: boolean, triggerRef: React.RefObject<HTMLElement | null>, panelRef: React.RefObject<HTMLElement | null>) {
+function usePanelPosition(open: boolean, triggerRef: React.RefObject<HTMLElement | null>, panelRef: React.RefObject<HTMLElement | null>, width: number) {
   const [position, setPosition] = useState<Position | null>(null)
   const update = useCallback(() => {
     const trigger = triggerRef.current?.getBoundingClientRect()
-    if (trigger) setPosition(place(trigger, panelRef.current?.offsetHeight ?? 0))
-  }, [triggerRef, panelRef])
+    if (trigger) setPosition(place(trigger, panelRef.current?.offsetHeight ?? 0, width))
+  }, [triggerRef, panelRef, width])
   useLayoutEffect(() => {
     if (!open) return
     update()
@@ -65,9 +71,11 @@ function useDismiss(open: boolean, refs: React.RefObject<HTMLElement | null>[], 
   }, [open, refs, close])
 }
 
-export function InfoPopover({ label, trigger, triggerClassName, children }: {
+export function InfoPopover({ label, trigger, triggerClassName, width = WIDTH, children }: {
   /** The trigger's accessible name, e.g. "How the tie was broken". */
   label: string
+  /** The panel's width in px, at most (it never overflows the window). */
+  width?: number
   trigger: ReactNode
   triggerClassName: string
   children: ReactNode
@@ -78,7 +86,7 @@ export function InfoPopover({ label, trigger, triggerClassName, children }: {
   const [refs] = useState(() => [triggerRef, panelRef])
   const hoverTimer = useRef<number | undefined>(undefined)
   const id = useId()
-  const position = usePanelPosition(open, triggerRef, panelRef)
+  const position = usePanelPosition(open, triggerRef, panelRef, width)
 
   const close = useCallback((refocus: boolean) => {
     setOpen(false)
@@ -116,8 +124,14 @@ export function InfoPopover({ label, trigger, triggerClassName, children }: {
             id={id}
             onPointerEnter={hover(true)}
             onPointerLeave={hover(false)}
-            style={{ position: 'fixed', top: position?.top ?? -9999, left: position?.left ?? -9999, width: Math.min(WIDTH, window.innerWidth - EDGE * 2) }}
-            className="z-50 border border-border bg-surface p-3 text-left text-sm font-normal normal-case tracking-normal text-text shadow-lg"
+            style={{
+              position: 'fixed',
+              top: position?.top ?? -9999,
+              left: position?.left ?? -9999,
+              width: Math.min(width, window.innerWidth - EDGE * 2),
+              maxHeight: window.innerHeight - EDGE * 2,
+            }}
+            className="z-50 overflow-y-auto overscroll-contain border border-border bg-surface p-3 text-left text-sm font-normal normal-case tracking-normal text-text shadow-lg"
           >
             {children}
           </div>,
