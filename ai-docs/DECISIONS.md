@@ -5,39 +5,40 @@ re-litigated. Newest first. Keep each entry to what was decided, why, and what i
 
 ---
 
-## 2026-12-08 — Seeding: one list, ties all at once; a circular tie goes to points for
+## 2026-12-08 — Seeding: divisions pick the winners; everyone else is a wild card
 
-**Decision (Josh).** Supersedes the seeding rules of 2026-12-01 and 2026-12-06. The spec is the
-league's passed amendment (VII.C.4 / VIII, "Yes = division winners should retain higher seeds"),
-including its third example, as Josh read it on 2026-12-08:
-1. Each division is ordered on its own first, every tiebreaker used (head to head among the tied
-   division mates only, then points for, then the later first-round pick). Its top team wins it.
+**Decision (Josh, after clarifying with the commissioner).** Supersedes 2026-12-01 and 2026-12-06,
+and the same day's earlier "division order kept / circular ties to points for" version.
+1. Divisions decide their winners and nothing else. A tie for a title goes to head to head among the
+   tied division mates, then points for, then the later first-round pick.
 2. Seeds 1–2: the two best division winners, compared with each other.
-3. Everyone else is one list by record. Teams level on record are compared all at once, as equals
-   (head to head against the whole tied group, then points for, then the draft). The third division
-   winner is part of that comparison when it shares the record ("all 4 teams compared as equals").
-4. If that order contradicts a division's own order from step 1, the comparisons are circular, and
-   the whole group goes to points for (then the draft), as the amendment's example 3 says, except
-   that a division winner stays above its own division mates. Otherwise the all-at-once order stands.
-5. The field is the third division winner plus the best non-winners on the list. Seeds 3 onward
-   follow the list, the field first.
+3. Everyone else is a wild card, in ONE list by record, whatever the division. Teams level on record
+   are compared all at once: head to head as a record against the whole tied group, then points
+   for, then the draft. The third division winner is ranked on that list too, so its results count.
+4. The third division winner is guaranteed a spot, and protected: no team from its own division is
+   seeded above it (a lift, only ever inside a tie).
+5. The field is that winner plus the best others on the list; seeds 3 onward follow the list.
 
-This replaces the one-place-at-a-time comparison across divisions (the NFL-style merge). Effect on
-the 2026 cases that prompted it: the Masters six-way 7-7 (Sha'Dynasty ahead of Odin's Herr and He
-Hate Me, both ahead of Bucky Badgers, who finished above Sha'Dynasty in North) goes to points for.
-The Premier four-way (Jacamart, Raging, Minutemen, HCAG) does too, with Jacamart kept on top as
-Gold's winner. The 2026-12-01 HCAG/Shton/Raging answer no longer holds: the Diamond winner's results
-now count in the comparison.
+**Why.** Every attempt to keep a division's internal order for its non-winners (one place at a time
+across divisions; a division filling the places it earned; circular ties to points for) left some
+team ranked against its own results. The 2026 Masters six-way 7-7 showed it: Sha'Dynasty, 3-3
+against the group, below Odin's Herr and He Hate Me (3-4) because Bucky Badgers (2-4) finished
+above it in North on points. Second place in a division wins nothing, so its order doesn't matter.
+With no division order to keep, a tie can't go circular.
 
-**History.** 12 of the 14 Sleeper-era seasons reproduce (2021 National and 2023 Premier don't); the
-old rules got 11 of 15. They're kept as the regression test.
+**2026 cases.** Masters: FFUcked Up, El Guapo, Sha'Dynasty (in), He Hate Me, Odin's Herr, Bucky.
+Premier four-way: Jacamart, Raging (wild card), Minutemen, HCAG. HCAG/Shton/Raging (2026-12-01):
+Raging, since the Diamond winner's results count.
 
-**The popover** answers "why seed N?" in the order the rules apply. First each division's own
-tiebreak between tied division mates (head to head among them only). Then the tie the seed came from,
-in full: every team on the record, its record against the group, points for, and what placed it.
-When the comparison was circular, it says which division order it contradicted and that the group
-went to points for. A division tie of exactly the same teams is shown once. A step-by-step
-walkthrough of the whole seeding under the table was tried and rejected the same day as too much to read.
+**History.** 10 of the 14 Sleeper-era seasons reproduce. 2021 National and 2023 Premier miss as
+before; 2023 Masters and 2024 Premier have the right six in a different order. Past brackets were
+seeded by hand, so a miss isn't a bug to chase.
+
+**The popover** answers "why seed N?" in the order the rules apply: any division title tie among the
+teams (head to head among the tied division mates only), then the tie the seed came from, in full:
+every team on the record, its record against the group, points for, and what placed it (**Div** for
+a protected division winner). A title tie of exactly the same teams is shown once. A step-by-step
+walkthrough of the whole seeding under the table was tried and rejected as too much to read.
 
 ---
 

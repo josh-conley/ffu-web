@@ -14,16 +14,11 @@ this section is unread by me until you say so, so it's safe to leave half-formed
 
 ## Playoff seeding rules — talk to the commissioner
 
-Shipped 2026-12-08 as Josh's reading of the amendment (DECISIONS 2026-12-08), "for now". Josh
-wants to go over the murky scenarios with the commissioner before calling it settled:
-- [ ] Circular ties going to points for (example 3): it can put a non-winner above a division rival
-      that beat it in the division's own tiebreak (2026 Premier: Raging over Minutemen; Masters: He
-      Hate Me over Odin's Herr), and drops a team with a good record against the group (El Guapo, 3-2)
-      to last.
-- [ ] The third division winner counts in the wild-card comparison: reverses the 2026-12-01 call
-      (HCAG/Shton/Raging: now Raging, not Shton).
-- [ ] Possibly a bylaw rewrite with worked examples, so the commissioner can apply it the same way
-      every year. Whatever's settled, update `playoffSeeding.ts` + DECISIONS to match.
+- [x] Settled 2026-12-08 after talking it through: divisions only pick the winners, everyone else
+      is a wild card, the third winner guaranteed a spot and protected from its division mates
+      (DECISIONS 2026-12-08).
+- [ ] Maybe: rewrite the bylaw text to match (the amendment's "remaining divisional rivals" sentence
+      no longer applies), with worked examples, so it's applied the same way every year.
 
 ## 2026 season — ready for Week 1
 
