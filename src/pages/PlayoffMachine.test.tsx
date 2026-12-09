@@ -111,7 +111,7 @@ it('explains a tiebreak in a popup naming the tied teams', async () => {
   expect(chip).toHaveTextContent('PF')
   await user.click(chip)
   expect(chip).toHaveAttribute('aria-expanded', 'true')
-  const diamond = screen.getByRole('region', { name: 'Diamond tiebreaker' })
+  const diamond = screen.getByRole('region', { name: /^Diamond title/ })
   expect(within(diamond).getByText(/^Two Diamond teams finished 1-1/)).toBeInTheDocument()
   expect(within(diamond).getByText(/were level on head to head \(1-1\), so points for put them in that order\.$/)).toBeInTheDocument()
   await user.keyboard('{Escape}')

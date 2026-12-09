@@ -15,18 +15,17 @@ export function SeedingRules() {
           {byes === divisionWinnerSeeds ? '' : ` (the top ${byes} seeds have byes)`}.
         </li>
         <li>
-          The other division winner is in. The remaining spots go to the best teams that did not win
-          their division (the wild cards), whatever their division.
+          The other division winner is guaranteed a spot. The remaining spots go to the best of everyone else (the wild
+          cards), whatever their division. Divisions only decide the winners.
         </li>
         <li>
-          Seeds {divisionWinnerSeeds + 1}–{teams} rank those teams by record, then everyone else follows.
+          Seeds {divisionWinnerSeeds + 1}–{teams} rank the other division winner and the wild cards by record, then everyone else
+          follows. No team is seeded above its own division's winner (<b>Div</b>).
         </li>
         <li>
           Teams level on record are compared all at once: head to head as a record against all the tied teams (<b>H2H</b>),
-          then points for (<b>PF</b>), then whoever picked later in the first round of the draft (<b>Draft</b>). Each
-          division's own standings are settled first, the same way. If the all-at-once order contradicts them, the
-          comparison is circular, and the whole group goes to points for instead, each division winner kept above
-          its division mates (<b>Div</b>).
+          then points for (<b>PF</b>), then whoever picked later in the first round of the draft (<b>Draft</b>). A tie for a
+          division title is broken the same way, among the division's tied teams.
         </li>
       </ol>
       <p className="mt-3 text-xs text-muted">

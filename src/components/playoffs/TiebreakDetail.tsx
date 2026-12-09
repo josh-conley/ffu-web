@@ -3,15 +3,15 @@ import { nameForYear } from '@/config'
 import type { DivisionTie, SeedRow, SeedTie, SeedTieTeam, TieTeam } from '@/selectors'
 import { formatPoints, ordinal, recordLabel } from '../format'
 import { STEP_LABEL } from './tiebreakLabels'
-import { circularLines, divisionIntro, levelLines, sharedIntro, tieIntro } from './tieStory'
+import { divisionIntro, levelLines, protectionLines, sharedIntro, tieIntro } from './tieStory'
 
-// The tiebreak popover, in the order the bylaws apply them. First each division's own tiebreak
-// between division mates level on record (head to head among them only), which sets the division
-// order. Then the tie its seed came from (the wild cards and seeds, or the byes): everyone level with
-// it on record, in seed order, with their record against the rest of the group, points for, and
-// what placed each (head to head, points for, the draft, or a division winner kept on top). A tie
-// whose comparison contradicted a division's order says so, and that it went to points for. When a division's tie
-// is exactly the seeding tie's teams, the two are the same breakdown, so it shows once.
+// The tiebreak popover, in the order the bylaws apply them. First any division title tie among the
+// teams (head to head among the tied division mates only), which decided who won the division.
+// Then the tie its seed came from (the wild cards and seeds, or the byes): everyone level with it on
+// record, in seed order, with their record against the rest of the group, points for, and what
+// placed each (head to head, points for, the draft, or Div: a division winner protected from its
+// own division mates). A title tie of exactly the seeding tie's teams is the same breakdown, so it
+// shows once.
 
 type Name = (id: string) => string
 type DivisionName = (divisionId: number | undefined) => string | undefined
@@ -41,7 +41,7 @@ function TieTable({ teams, memberId, name, division, h2hTitle }: {
           <th scope="col" className={TH} title={h2hTitle}>H2H</th>
           <th scope="col" className={TH} title="Points for">PF</th>
           {draft && <th scope="col" className={TH} title="First-round draft slot">Pick</th>}
-          <th scope="col" className={`${TH} text-left`} title="What placed it: head to head, points for, the draft, or (Div) kept above its division mates as their division's winner">By</th>
+          <th scope="col" className={`${TH} text-left`} title="What placed it: head to head, points for, the draft, or (Div) a division winner no division mate can be seeded above">By</th>
         </tr>
       </thead>
       <tbody>
@@ -77,10 +77,10 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 const Lines = ({ lines }: { lines: readonly string[] }) => lines.map((line) => <p key={line} className="text-xs">{line}</p>)
 
-/** A division's own tiebreak between division mates level on record. */
+/** A division title tie: head to head among the tied division mates only. */
 function DivisionSection({ entry, memberId, name, division }: { entry: DivisionTie; memberId: string; name: Name; division: string }) {
   return (
-    <Section title={`${division} tiebreaker`}>
+    <Section title={`${division} title tiebreaker`}>
       <p className="text-xs text-dim">{divisionIntro(entry.tie, division)}</p>
       <TieTable teams={entry.tie.teams} memberId={memberId} name={name} h2hTitle={`Record against the other tied ${division} teams`} />
       <Lines lines={levelLines(entry.tie.teams, name)} />
@@ -99,12 +99,12 @@ const sameTeams = (entry: DivisionTie, tie: SeedTie) =>
 function SeedSection({ tie, memberId, name, divisionName, shared }: { tie: SeedTie; memberId: string; name: Name; divisionName: DivisionName; shared?: string }) {
   const compared = tie.compared.map((id) => tie.teams.find((t) => t.memberId === id)!)
   const division = (id: number) => divisionName(id) ?? 'Division'
-  const title = shared !== undefined ? `${shared} and seeding tiebreaker` : tie.stage === 'byes' ? 'Byes tiebreaker' : 'Wild-card and seeding tiebreaker'
+  const title = shared !== undefined ? `${shared} title and seeding tiebreaker` : tie.stage === 'byes' ? 'Byes tiebreaker' : 'Wild-card and seeding tiebreaker'
   return (
     <Section title={title}>
       <p className="text-xs text-dim">{shared === undefined ? tieIntro(tie) : sharedIntro(tie, shared)}</p>
       <TieTable teams={tie.teams} memberId={memberId} name={name} division={divisionName} h2hTitle="Record against the rest of the group" />
-      <Lines lines={tie.circular ? circularLines(tie, name, division) : levelLines(compared, name)} />
+      <Lines lines={[...levelLines(compared, name), ...protectionLines(tie, name, division)]} />
     </Section>
   )
 }

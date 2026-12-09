@@ -140,7 +140,7 @@ export function headToHeadPct(record: WinLossTie): number {
 const centsKey = (value: number) => Math.round(value * 100)
 
 /** Orders teams level on head to head: points for, then whoever picked later in round 1. */
-export function byPointsThenDraft(tier: readonly TeamLine[]): { line: TeamLine; step: TiebreakStep }[] {
+function byPointsThenDraft(tier: readonly TeamLine[]): { line: TeamLine; step: TiebreakStep }[] {
   return groupDescending(tier, (l) => centsKey(l.pointsFor)).flatMap((level) =>
     level.length === 1
       ? [{ line: level[0]!, step: 'points' as TiebreakStep }]
