@@ -6,6 +6,7 @@ import { useLiveProjections } from '@/hooks/useLiveProjections'
 import type { ResolvedRound } from '@/selectors'
 import { CupWeekMatchups } from './CupWeekMatchups'
 import { CurrentWeekMatchups, type OpenGame } from './CurrentWeekMatchups'
+import { LeagueJumpLinks } from './LeagueJumpLinks'
 import { LEAGUE_STYLES, TIER_PRESTIGE } from './leagues'
 import { TabPanel, Tabs, type TabDef } from './Tabs'
 
@@ -25,27 +26,6 @@ const HEADING = 'text-sm font-bold uppercase tracking-widest text-muted'
 
 /** The id each league's live block carries, so the jump links above the grid can target it. */
 const leagueAnchor = (tier: Tier) => `week-${tier.toLowerCase()}`
-
-/**
- * Jump links to each league's block. On a phone the three stack, and National starts a couple of
- * screens down; these are anchors, not a filter, so every league stays on the page. The text uses
- * the tier's readable foreground, not its solid color (Premier gold fails contrast as text).
- * Hidden from `lg` up, where the grid puts all three leagues side by side and there's nowhere to jump.
- */
-function LeagueJumpLinks({ tiers }: { tiers: Tier[] }) {
-  return (
-    <nav aria-label="Jump to league" className="flex flex-wrap gap-x-2 text-sm font-semibold lg:hidden">
-      {tiers.map((tier, i) => (
-        <span key={tier} className="flex items-center gap-2">
-          {i > 0 && <span aria-hidden className="text-muted">·</span>}
-          <a href={`#${leagueAnchor(tier)}`} className={`${LEAGUE_STYLES[tier].readableText} underline-offset-2 hover:underline`}>
-            {LEAGUE_STYLES[tier].label}
-          </a>
-        </span>
-      ))}
-    </nav>
-  )
-}
 
 function LeagueGrid({ children }: { children: ReactNode }) {
   return <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{children}</div>
@@ -92,7 +72,7 @@ export function HomeLiveSection({
     <section className="space-y-3">
       <h2 className={HEADING}>{heading}</h2>
       {weekTabs && <Tabs tabs={weekTabs.tabs} value={weekTabs.value} onChange={weekTabs.onChange} label="Which week" />}
-      {!cup && <LeagueJumpLinks tiers={tiers.map((t) => t.tier)} />}
+      {!cup && <LeagueJumpLinks tiers={tiers.map((t) => t.tier)} anchor={leagueAnchor} />}
       <MaybeTabPanel id={weekTabs?.value}>
         {cup ? (
           <CupWeekMatchups round={cup.round} seasons={cup.seasons} final={final} projected={(memberId) => projections.get(memberId)} />

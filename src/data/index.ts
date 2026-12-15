@@ -31,6 +31,7 @@ export type {
   TournamentMatchup,
   TournamentParticipant,
   LiveSeasonData,
+  TeamWeekPoints,
   LeagueRosterSummary,
   DraftSchedule,
   DraftOrderSlot,
@@ -39,7 +40,7 @@ export type {
   NflGameClock,
   PlayerProjection,
 } from './types'
-export { fetchNflState, fetchLiveSeason, fetchLiveWeeksGames, fetchLiveLineups, fetchLiveWeekLineups, fetchMissingPlayers } from './liveSleeper'
+export { fetchNflState, fetchLiveSeason, fetchLiveWeeksGames, fetchLiveTeamPoints, fetchLiveLineups, fetchLiveWeekLineups, fetchMissingPlayers } from './liveSleeper'
 export { fetchNflWeekGames, fetchWeekProjections } from './liveNfl'
 export { fetchLeagueRosters } from './liveRosters'
 export { fetchDraftSchedules, fetchDraftOrder, fetchDraftPicks } from './liveDrafts'

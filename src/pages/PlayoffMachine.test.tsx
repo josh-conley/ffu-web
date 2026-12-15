@@ -107,7 +107,8 @@ it('explains a tiebreak in a popup naming the tied teams', async () => {
   await waitFor(() => expect(screen.getByText('Seeds as it stands')).toBeInTheDocument())
   // ffu-008 wins the rematch: level with ffu-001 at 1-1 for the Diamond title, split head to head.
   await user.click(within(screen.getByRole('region', { name: 'Week 2' })).getAllByRole('button', { name: name('ffu-008') })[0]!)
-  const chip = screen.getByRole('button', { name: `How ${name('ffu-001')}'s tie was broken` })
+  // The chip is in the markup twice, CSS showing one: the Notes column, or on a phone the line under the name.
+  const chip = screen.getAllByRole('button', { name: `How ${name('ffu-001')}'s tie was broken` })[0]!
   expect(chip).toHaveTextContent('PF')
   await user.click(chip)
   expect(chip).toHaveAttribute('aria-expanded', 'true')

@@ -5,6 +5,24 @@ re-litigated. Newest first. Keep each entry to what was decided, why, and what i
 
 ---
 
+## 2026-12-15 — Playoff brackets are the bylaws', scored from each team's own week
+
+**Decision (Josh).** Once Sleeper is past week 14, the home page's live block gives way to a
+Playoffs section: Seeds (the Playoff Machine's table and rules) until the first playoff game, then
+Bracket (the playoffs and the toilet bowl). Both brackets are built from OUR seeds
+(selectors/playoffBracket.ts), never from Sleeper's winners/losers_bracket, per the bylaws: seeds
+1–6 play for the title (1–2 bye), 7–12 play the toilet bowl, where losers advance (11–12 bye, a "bad
+bye"); round two is reseeded best seed v worst; a tied game goes to regular-season points for.
+Results come from each team's own points that week (`fetchLiveTeamPoints`), whoever Sleeper paired
+it with, so a Sleeper bracket seeded differently can't move them.
+
+**Why.** "What Sleeper says the seeding is may not be accurate" (Josh). On 2026-12-15 Sleeper's own
+brackets differed from the bylaws' seeds in all three leagues; in 2024–25 the commissioner fixed the
+Sleeper brackets by hand. The bylaws are the spec, so a disagreement is for the commissioner to fix
+in Sleeper, not for the site to follow.
+
+---
+
 ## 2026-12-08 — Seeding: divisions pick the winners; everyone else is a wild card
 
 **Decision (Josh, after clarifying with the commissioner).** Supersedes 2026-12-01 and 2026-12-06,
