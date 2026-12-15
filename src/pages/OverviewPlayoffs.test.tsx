@@ -48,7 +48,7 @@ it('leads with the seeds before the first playoff game, byes marked, and the bra
   renderHome()
 
   const table = await screen.findByRole('table', { name: /^Premier playoff seeds/ })
-  expect(screen.getByRole('tab', { name: 'Seeds' })).toHaveAttribute('aria-selected', 'true')
+  expect(screen.getByRole('tab', { name: 'Standings' })).toHaveAttribute('aria-selected', 'true')
   expect(screen.getByRole('tab', { name: 'Premier' })).toHaveAttribute('aria-selected', 'true')
   expect(screen.queryByRole('table', { name: /^Masters playoff seeds/ })).not.toBeInTheDocument()
   const rows = within(table).getAllByRole('row').slice(1)

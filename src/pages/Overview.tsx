@@ -78,14 +78,14 @@ function viewContent(view: HomeWeekView, tiers: LiveTier[], seasons: readonly Li
 
 /**
  * Once the regular season is over, the playoffs take the live block's place: each league's seeds and
- * its two brackets, scored live from Sleeper. The seeds are the news until the first playoff game
- * kicks off, the bracket after (the tab is in the URL, so either stays linkable).
+ * its two brackets, scored live from Sleeper. The standings (the seeds) are the news until the first
+ * playoff game kicks off, the bracket after (the tab is in the URL, so either stays linkable).
  */
 function PlayoffBlock({ onOpen }: { onOpen: (open: OpenGame) => void }) {
   const live = useLivePlayoffs({ poll: true })
   const seeds = usePlayoffSeeds(live.scope)
   const underway = useMemo(() => playoffsUnderway(Object.values(live.weeks).flat()), [live.weeks])
-  const [view, setView] = useUrlState('playoffs', underway ? 'bracket' : 'seeds')
+  const [view, setView] = useUrlState('playoffs', underway ? 'bracket' : 'standings')
   const [tier, setTier] = useUrlState('league', 'PREMIER')
   const leagues = useMemo(
     () =>
@@ -109,7 +109,7 @@ function PlayoffBlock({ onOpen }: { onOpen: (open: OpenGame) => void }) {
     const participants = g.sides.filter(isBracketTeam).map((s) => ({ memberId: s.memberId, score: s.score ?? 0 }))
     onOpen({ leagueIds: [id, id], year: scope.year, game: { week: g.week, isPlayoff: true, participants } })
   }
-  return <HomePlayoffs year={scope.year} leagues={leagues} view={view === 'bracket' ? 'bracket' : 'seeds'} onView={setView} tier={tier as Tier} onTier={setTier} canOpen={canOpen} onOpen={open} />
+  return <HomePlayoffs year={scope.year} leagues={leagues} view={view === 'bracket' ? 'bracket' : 'standings'} onView={setView} tier={tier as Tier} onTier={setTier} canOpen={canOpen} onOpen={open} />
 }
 
 /** Last week's Around the Union panel — needs every season file, so it has its own loading state. */

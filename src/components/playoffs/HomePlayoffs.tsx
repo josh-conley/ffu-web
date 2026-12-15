@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import type { Tier } from '@/config'
 import type { Division } from '@/data'
 import type { PlayoffBracket, BracketGame, ClinchStatus, SeedRow } from '@/selectors'
+import { leagueSegButton } from '../controls'
 import { LEAGUE_STYLES } from '../leagues'
 import { TabPanel, Tabs } from '../Tabs'
 import { LeagueBracket } from './LeagueBracket'
@@ -17,10 +18,10 @@ export interface PlayoffLeague {
   brackets: { playoffs: PlayoffBracket; toilet: PlayoffBracket }
 }
 
-export type PlayoffView = 'seeds' | 'bracket'
+export type PlayoffView = 'standings' | 'bracket'
 
 const TABS = [
-  { id: 'seeds', label: 'Seeds' },
+  { id: 'standings', label: 'Standings' },
   { id: 'bracket', label: 'Bracket' },
 ] as const
 
@@ -29,11 +30,6 @@ const HEADING = 'text-sm font-bold uppercase tracking-widest text-muted'
 // The seeds are final, and the Bye / Div. winner chips already say what each team has won.
 const EMPTY_CLINCHES = new Map<string, ClinchStatus>()
 
-function LeagueHeading({ tier }: { tier: Tier }) {
-  const style = LEAGUE_STYLES[tier]
-  return <h3 className={`px-3 py-2 text-sm font-bold uppercase tracking-wide ${style.solidHeader}`}>{style.label}</h3>
-}
-
 function Seeds({ league: { tier, divisions, rows, brackets }, year }: { league: PlayoffLeague; year: string }) {
   return (
     <div className="space-y-3">
@@ -41,7 +37,6 @@ function Seeds({ league: { tier, divisions, rows, brackets }, year }: { league: 
         Final regular-season seeds, by the bylaws. Seeds 1–2 have a bye and 3–6 play the quarterfinals; 7–12 go to the
         toilet bowl, where losers advance and 11–12 skip a round. Press H2H or PF to see how a tie was broken.
       </p>
-      <LeagueHeading tier={tier} />
       <PlayoffSeedTable
         rows={rows}
         year={year}
@@ -65,7 +60,6 @@ function Brackets({ league: { tier, brackets }, year, canOpen, onOpen }: {
 }) {
   return (
     <div className="space-y-3">
-      <LeagueHeading tier={tier} />
       <div className="grid gap-6 lg:grid-cols-2">
         <LeagueBracket bracket={brackets.playoffs} tier={tier} year={year} canOpen={canOpen} onOpen={(g) => onOpen(tier, g)} />
         <LeagueBracket bracket={brackets.toilet} tier={tier} year={year} canOpen={canOpen} onOpen={(g) => onOpen(tier, g)} />
@@ -75,8 +69,8 @@ function Brackets({ league: { tier, brackets }, year, canOpen, onOpen }: {
 }
 
 /**
- * One league at a time, picked by a second row of tabs (all three at once was too much for one
- * page). Both choices live in the caller's URL state.
+ * One league at a time, picked by a second row of tabs in each league's color, which stand in for
+ * a league banner (all three at once was too much for one page). Both choices live in the URL.
  */
 export function HomePlayoffs({ year, leagues, view, onView, tier, onTier, canOpen, onOpen }: {
   year: string
@@ -99,11 +93,11 @@ export function HomePlayoffs({ year, leagues, view, onView, tier, onTier, canOpe
       </h2>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Tabs tabs={TABS} value={view} onChange={(id) => onView(id as PlayoffView)} label="Playoff views" />
-        <Tabs tabs={leagueTabs} value={league.tier} onChange={(id) => onTier(id as Tier)} label="League" />
+        <Tabs tabs={leagueTabs} value={league.tier} onChange={(id) => onTier(id as Tier)} label="League" buttonClass={(id, selected) => leagueSegButton(id as Tier, selected)} />
       </div>
       <TabPanel id={view}>
         <TabPanel id={league.tier}>
-          {view === 'seeds' ? <Seeds league={league} year={year} /> : <Brackets league={league} year={year} canOpen={canOpen} onOpen={onOpen} />}
+          {view === 'standings' ? <Seeds league={league} year={year} /> : <Brackets league={league} year={year} canOpen={canOpen} onOpen={onOpen} />}
         </TabPanel>
       </TabPanel>
     </section>

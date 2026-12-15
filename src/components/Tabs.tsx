@@ -10,12 +10,14 @@ export interface TabDef {
   label: string
 }
 
-export function Tabs({ tabs, value, onChange, label }: {
+export function Tabs({ tabs, value, onChange, label, buttonClass = (_id, selected) => segButton(selected) }: {
   tabs: readonly TabDef[]
   value: string
   onChange: (id: string) => void
   /** Accessible name for the tab strip, e.g. "Cup views". */
   label: string
+  /** A tab's classes, when they differ by tab (a league picker in each league's color). */
+  buttonClass?: (id: string, selected: boolean) => string
 }) {
   // Left/Right move between tabs, as expected of a tablist.
   function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
@@ -41,7 +43,7 @@ export function Tabs({ tabs, value, onChange, label }: {
             aria-controls={`panel-${tab.id}`}
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(tab.id)}
-            className={segButton(selected)}
+            className={buttonClass(tab.id, selected)}
           >
             {tab.label}
           </button>
