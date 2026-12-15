@@ -33,10 +33,6 @@ const EMPTY_CLINCHES = new Map<string, ClinchStatus>()
 function Seeds({ league: { tier, divisions, rows, brackets }, year }: { league: PlayoffLeague; year: string }) {
   return (
     <div className="space-y-3">
-      <p className="text-sm text-muted">
-        Final regular-season seeds, by the bylaws. Seeds 1–2 have a bye and 3–6 play the quarterfinals; 7–12 go to the
-        toilet bowl, where losers advance and 11–12 skip a round. Press H2H or PF to see how a tie was broken.
-      </p>
       <PlayoffSeedTable
         rows={rows}
         year={year}
