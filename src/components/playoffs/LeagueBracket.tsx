@@ -25,7 +25,7 @@ function Byes({ kind, teams, tier, year }: { kind: BracketKind; teams: BracketTe
       <p className={`text-[10px] font-bold uppercase tracking-wide ${good ? 'text-positive' : 'text-negative'}`}>Byes</p>
       <div className={`space-y-0.5 border border-dashed bg-surface px-1 py-1 ${good ? 'border-positive' : 'border-negative'}`}>
         {teams.map((t) => (
-          <div key={t.memberId} className="flex items-center gap-1 border-l-2 border-transparent py-px pl-1 text-xs leading-tight">
+          <div key={t.memberId} className="relative flex items-center gap-1 border-l-2 border-transparent py-px pl-1 text-xs leading-tight">
             <span className="w-3 shrink-0 text-right text-[10px] tabular-nums text-muted">
               <span className="sr-only">Seed </span>
               {t.seed}

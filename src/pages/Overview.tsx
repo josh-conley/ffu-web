@@ -86,6 +86,7 @@ function PlayoffBlock({ onOpen }: { onOpen: (open: OpenGame) => void }) {
   const seeds = usePlayoffSeeds(live.scope)
   const underway = useMemo(() => playoffsUnderway(Object.values(live.weeks).flat()), [live.weeks])
   const [view, setView] = useUrlState('playoffs', underway ? 'bracket' : 'seeds')
+  const [tier, setTier] = useUrlState('league', 'PREMIER')
   const leagues = useMemo(
     () =>
       seeds.leagues.map(({ tier, season, rows }) => ({
@@ -108,7 +109,7 @@ function PlayoffBlock({ onOpen }: { onOpen: (open: OpenGame) => void }) {
     const participants = g.sides.filter(isBracketTeam).map((s) => ({ memberId: s.memberId, score: s.score ?? 0 }))
     onOpen({ leagueIds: [id, id], year: scope.year, game: { week: g.week, isPlayoff: true, participants } })
   }
-  return <HomePlayoffs year={scope.year} leagues={leagues} view={view === 'bracket' ? 'bracket' : 'seeds'} onView={setView} canOpen={canOpen} onOpen={open} />
+  return <HomePlayoffs year={scope.year} leagues={leagues} view={view === 'bracket' ? 'bracket' : 'seeds'} onView={setView} tier={tier as Tier} onTier={setTier} canOpen={canOpen} onOpen={open} />
 }
 
 /** Last week's Around the Union panel — needs every season file, so it has its own loading state. */

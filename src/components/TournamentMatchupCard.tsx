@@ -8,7 +8,9 @@ import { formatPoints } from './format'
 // going in as a small line under its name. No logo, so the full team name fits (it wraps rather
 // than truncating when a column is narrow). The record is in the matchup modal.
 
-const ROW = 'flex items-center gap-1 border-l-2 py-px pl-1 text-xs leading-tight'
+// `relative`: a team name's profile button stretches its hit area over its nearest positioned
+// ancestor (TeamLink), which has to be the row, or it reaches across the whole bracket.
+const ROW = 'relative flex items-center gap-1 border-l-2 py-px pl-1 text-xs leading-tight'
 
 /** A slot whose team isn't known yet (a pick'em round before the picks that feed it), or, when
  *  `text` says, where its team will come from ("Lowest seed left"). */

@@ -5,12 +5,12 @@ import { LEAGUE_STYLES } from './leagues'
  * Jump links to each league's block on a page that stacks them. On a phone the three stack, and
  * National starts a couple of screens down; these are anchors, not a filter, so every league stays
  * on the page. The text uses the tier's readable foreground, not its solid color (Premier gold fails
- * contrast as text). `wideToo`: keep them from `lg` up, for a page that stacks the leagues at every
- * width (the live week puts them side by side there, so it hides them).
+ * contrast as text). Hidden from `lg` up, where the grid puts all three leagues side by side and
+ * there's nowhere to jump.
  */
-export function LeagueJumpLinks({ tiers, anchor, wideToo = false }: { tiers: Tier[]; anchor: (tier: Tier) => string; wideToo?: boolean }) {
+export function LeagueJumpLinks({ tiers, anchor }: { tiers: Tier[]; anchor: (tier: Tier) => string }) {
   return (
-    <nav aria-label="Jump to league" className={`flex flex-wrap gap-x-2 text-sm font-semibold ${wideToo ? '' : 'lg:hidden'}`}>
+    <nav aria-label="Jump to league" className="flex flex-wrap gap-x-2 text-sm font-semibold lg:hidden">
       {tiers.map((tier, i) => (
         <span key={tier} className="flex items-center gap-2">
           {i > 0 && <span aria-hidden className="text-muted">·</span>}

@@ -47,9 +47,11 @@ it('leads with the seeds before the first playoff game, byes marked, and the bra
   stubSleeper(15, {})
   renderHome()
 
-  const premier = await screen.findByRole('region', { name: 'Premier' })
+  const table = await screen.findByRole('table', { name: /^Premier playoff seeds/ })
   expect(screen.getByRole('tab', { name: 'Seeds' })).toHaveAttribute('aria-selected', 'true')
-  const rows = within(premier).getAllByRole('row').slice(1)
+  expect(screen.getByRole('tab', { name: 'Premier' })).toHaveAttribute('aria-selected', 'true')
+  expect(screen.queryByRole('table', { name: /^Masters playoff seeds/ })).not.toBeInTheDocument()
+  const rows = within(table).getAllByRole('row').slice(1)
   expect(rows).toHaveLength(12)
   expect(rows[0]).toHaveTextContent('Johnkshire Cats')
   expect(rows[0]).toHaveTextContent('Bye')
@@ -65,6 +67,11 @@ it('leads with the seeds before the first playoff game, byes marked, and the bra
   // Week 15 is the one being played, so its games open the lineups.
   expect(within(playoffs).getByRole('button', { name: /^Quarterfinal: The Stallions v Raging Rhinos/ })).toBeInTheDocument()
   expect(within(toilet).getByRole('button', { name: /^Quarterfinal: The Minutemen v Fort Wayne Banana Bread/ })).toBeInTheDocument()
+
+  // One league at a time: the league tabs swap Premier's brackets for Masters'.
+  fireEvent.click(screen.getByRole('tab', { name: 'Masters' }))
+  expect(await screen.findByRole('region', { name: 'Masters Playoffs' })).toBeInTheDocument()
+  expect(screen.queryByRole('region', { name: 'Premier Playoffs' })).not.toBeInTheDocument()
 })
 
 it('opens on the bracket once the playoffs are under way, round two reseeded from round one', async () => {
