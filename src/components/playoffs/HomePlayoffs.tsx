@@ -42,6 +42,7 @@ function Seeds({ league: { tier, divisions, rows, brackets }, year }: { league: 
         clinches={EMPTY_CLINCHES}
         caption={`${LEAGUE_STYLES[tier].label} playoff seeds; the line marks the last team in`}
         badByes={new Set(brackets.toilet.rounds[0]?.byes.map((t) => t.memberId))}
+        scroll={false}
       />
       <Link to={`/playoff-machine?tier=${tier}`} className="inline-block text-xs font-semibold text-accent underline-offset-2 hover:underline">
         Seeding rules and every tiebreak in the Playoff Machine →

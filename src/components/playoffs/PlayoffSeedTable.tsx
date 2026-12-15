@@ -123,7 +123,7 @@ function SeedLine({ row, year, divisionName, divisionNames, clinch, lastIn, badB
   )
 }
 
-export function PlayoffSeedTable({ rows, year, divisions, clinches, caption, cutLine = true, badByes }: {
+export function PlayoffSeedTable({ rows, year, divisions, clinches, caption, cutLine = true, badByes, scroll = true }: {
   rows: SeedRow[]
   year: string
   divisions: readonly Division[]
@@ -133,11 +133,15 @@ export function PlayoffSeedTable({ rows, year, divisions, clinches, caption, cut
   cutLine?: boolean
   /** The toilet bowl's bye teams, once the seeds are final (the home page's playoff seeds). */
   badByes?: ReadonlySet<string>
+  /** Scroll sideways when the screen is narrower than the table. Off on the home page, which never
+   *  scrolls sideways: the table fits a 360px phone, and a scroll box there only caught the last
+   *  row's 44px name hit area, scrolling the table by a few pixels. */
+  scroll?: boolean
 }) {
   const divisionName = new Map(divisions.map((d) => [d.id, d.name]))
   const lastIn = cutLine ? rows.filter((r) => r.inPlayoffs).at(-1)?.seed : undefined
   return (
-    <div className="overflow-x-auto border border-border bg-surface">
+    <div className={`${scroll ? 'overflow-x-auto ' : ''}border border-border bg-surface`}>
       <table className="w-full text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead className="bg-accent text-accent-fg">
