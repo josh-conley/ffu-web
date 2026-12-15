@@ -16,6 +16,7 @@ import { ErrorMessage } from '@/components/ErrorMessage'
 import { formatPoints } from '@/components/format'
 
 type Ranked<T> = T & { rank: number }
+type TeamMode = 'highest' | 'lowest' | 'highLoss' | 'highLow'
 type MatchupMode = 'blowout' | 'closest' | 'highCombined' | 'lowCombined'
 type AnyRecord = TeamGameRecord | MatchupRecord
 
@@ -28,6 +29,9 @@ const involvesMember = (r: AnyRecord, id: string): boolean =>
 const MODES = [
   { key: 'highest', label: 'Highest Scores', kind: 'team' },
   { key: 'lowest', label: 'Lowest Scores', kind: 'team' },
+  { key: 'highLoss', label: 'Highest Score in a Loss', kind: 'team' },
+  // The week's lowest score in a league, highest first (regular season; see selectors/records).
+  { key: 'highLow', label: 'Highest Weekly Lows', kind: 'team' },
   { key: 'blowout', label: 'Biggest Blowouts', kind: 'matchup' },
   { key: 'closest', label: 'Closest Games', kind: 'matchup' },
   { key: 'highCombined', label: 'Highest Combined', kind: 'matchup' },
@@ -110,7 +114,7 @@ export function Records() {
   // Stable reference to the active leaderboard's rows (book arrays are pre-sorted, full lists).
   const activeRows = useMemo<AnyRecord[]>(() => {
     if (!book) return []
-    if (active.kind === 'team') return active.key === 'highest' ? book.highestGames : book.lowestGames
+    if (active.kind === 'team') return teamRows(book, active.key as TeamMode)
     return matchupRows(book, active.key as MatchupMode)
   }, [book, active.kind, active.key])
   const { rows: filtered, values, setValue, clear, activeCount } = useFilters(filterDefs, activeRows)
@@ -151,6 +155,19 @@ export function Records() {
         ))}
     </div>
   )
+}
+
+function teamRows(book: ReturnType<typeof buildRecordBook>, mode: TeamMode): TeamGameRecord[] {
+  switch (mode) {
+    case 'highest':
+      return book.highestGames
+    case 'lowest':
+      return book.lowestGames
+    case 'highLoss':
+      return book.highestInLoss
+    case 'highLow':
+      return book.highestWeeklyLows
+  }
 }
 
 function matchupRows(book: ReturnType<typeof buildRecordBook>, mode: MatchupMode): MatchupRecord[] {

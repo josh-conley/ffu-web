@@ -35,3 +35,39 @@ it('loads all seasons and renders a records leaderboard with pagination', async 
   // pageSize 15 → 15 body rows + 1 header row.
   expect(screen.getAllByRole('row').length).toBe(16)
 })
+
+it('offers the highest score in a loss and the highest weekly lows', async () => {
+  vi.stubGlobal('fetch', (url: string) => {
+    const body = FILES[url]
+    return Promise.resolve(
+      body === undefined
+        ? ({ ok: false, status: 404, json: async () => ({}) } as Response)
+        : ({ ok: true, status: 200, json: async () => body } as Response),
+    )
+  })
+  const show = (record: string) =>
+    render(
+      <MemoryRouter initialEntries={[`/records?record=${record}`]}>
+        <Routes>
+          <Route path="records" element={<Records />} />
+        </Routes>
+      </MemoryRouter>,
+    )
+
+  const select = () => screen.getByRole('combobox', { name: 'Record type' })
+  const { unmount } = show('highLoss')
+  expect(select()).toHaveValue('highLoss')
+  await waitFor(() => expect(screen.getByText('Page 1 of', { exact: false })).toBeInTheDocument())
+  // Every row lost: the opponent's score (in brackets) beats the team's.
+  for (const row of screen.getAllByRole('row').slice(1, 6)) {
+    const cells = row.querySelectorAll('td')
+    const score = Number(cells[2]?.textContent)
+    const opp = Number(/\(([\d.]+)\)/.exec(cells[3]?.textContent ?? '')?.[1])
+    expect(opp).toBeGreaterThan(score)
+  }
+  unmount()
+
+  show('highLow')
+  expect(select()).toHaveValue('highLow')
+  await waitFor(() => expect(screen.getByText('Page 1 of', { exact: false })).toBeInTheDocument())
+})

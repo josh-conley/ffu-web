@@ -24,6 +24,29 @@ describe('buildRecordBook', () => {
     expect(book.lowestGames[0]).toMatchObject({ memberId: 'b', score: 50 })
   })
 
+  it('ranks the highest scores in a loss, a tie not counting as one', () => {
+    expect(book.highestInLoss.map((r) => [r.memberId, r.score])).toEqual([
+      ['d', 100],
+      ['b', 50],
+    ])
+  })
+
+  it("ranks each league-week's low score, highest first, regular season only", () => {
+    const twoWeeks: SeasonData = {
+      ...season,
+      games: [
+        ...season.games,
+        { week: 1, isPlayoff: false, participants: [{ memberId: 'c', score: 90 }, { memberId: 'd', score: 95 }] },
+        { week: 2, isPlayoff: false, participants: [{ memberId: 'a', score: 130 }, { memberId: 'b', score: 140 }] },
+      ],
+    }
+    // Week 1's low is b's 50, week 2's is d's 100; week 3 (the playoffs) has no low.
+    expect(buildRecordBook([twoWeeks]).highestWeeklyLows.map((r) => [r.week, r.memberId, r.score])).toEqual([
+      [2, 'd', 100],
+      [1, 'b', 50],
+    ])
+  })
+
   it('ranks biggest blowout and closest game (tie is closest)', () => {
     expect(book.biggestBlowouts[0]).toMatchObject({ margin: 150, winnerId: 'a' })
     expect(book.closestGames[0]).toMatchObject({ margin: 0, winnerId: null }) // the tie

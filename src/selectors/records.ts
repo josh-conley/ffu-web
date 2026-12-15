@@ -73,6 +73,10 @@ function matchupRecords(seasons: SeasonData[]): MatchupRecord[] {
 export interface RecordBook {
   highestGames: TeamGameRecord[]
   lowestGames: TeamGameRecord[]
+  /** Losing scores, highest first: the best a team scored and still lost (a tie isn't a loss). */
+  highestInLoss: TeamGameRecord[]
+  /** Each league-week's lowest score, highest first (see weeklyLows). */
+  highestWeeklyLows: TeamGameRecord[]
   biggestBlowouts: MatchupRecord[]
   closestGames: MatchupRecord[]
   highestCombined: MatchupRecord[]
@@ -81,13 +85,32 @@ export interface RecordBook {
 
 const cap = <T>(rows: T[], limit?: number): T[] => (limit === undefined ? rows : rows.slice(0, limit))
 
-/** The six all-time record leaderboards in one pass. `limit` caps each list (default: all). */
+/**
+ * The lowest score in each league's regular-season week (every team that shared it, on a tie). The
+ * playoffs are left out: only part of a league plays a playoff week, so its low isn't the same thing.
+ */
+function weeklyLows(teamGames: readonly TeamGameRecord[]): TeamGameRecord[] {
+  const byWeek = new Map<string, TeamGameRecord[]>()
+  for (const r of teamGames) {
+    if (r.isPlayoff) continue
+    const key = `${r.year}|${r.tier}|${r.week}`
+    byWeek.set(key, [...(byWeek.get(key) ?? []), r])
+  }
+  return [...byWeek.values()].flatMap((week) => {
+    const low = Math.min(...week.map((r) => r.score))
+    return week.filter((r) => r.score === low)
+  })
+}
+
+/** The all-time record leaderboards in one pass. `limit` caps each list (default: all). */
 export function buildRecordBook(seasons: SeasonData[], limit?: number): RecordBook {
   const teamGames = teamGameRecords(seasons)
   const matchups = matchupRecords(seasons)
   return {
     highestGames: cap([...teamGames].sort((a, b) => b.score - a.score), limit),
     lowestGames: cap([...teamGames].sort((a, b) => a.score - b.score), limit),
+    highestInLoss: cap(teamGames.filter((r) => r.score < r.opponentScore).sort((a, b) => b.score - a.score), limit),
+    highestWeeklyLows: cap(weeklyLows(teamGames).sort((a, b) => b.score - a.score), limit),
     biggestBlowouts: cap([...matchups].sort((a, b) => b.margin - a.margin), limit),
     closestGames: cap([...matchups].sort((a, b) => a.margin - b.margin), limit),
     highestCombined: cap([...matchups].sort((a, b) => b.combined - a.combined), limit),
