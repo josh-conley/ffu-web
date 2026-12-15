@@ -11,8 +11,8 @@ re-litigated. Newest first. Keep each entry to what was decided, why, and what i
 Playoffs section: Seeds (the Playoff Machine's table and rules) until the first playoff game, then
 Bracket (the playoffs and the toilet bowl). Both brackets are built from OUR seeds
 (selectors/playoffBracket.ts), never from Sleeper's winners/losers_bracket, per the bylaws: seeds
-1–6 play for the title (1–2 bye), 7–12 play the toilet bowl, where losers advance (11–12 bye, a "bad
-bye"); round two is reseeded best seed v worst; a tied game goes to regular-season points for.
+1–6 play for the title (1–2 bye), 7–12 play the toilet bowl, where losers advance (11–12 bye, shown
+in red); round two is reseeded best seed v worst; a tied game goes to regular-season points for.
 Results come from each team's own points that week (`fetchLiveTeamPoints`), whoever Sleeper paired
 it with, so a Sleeper bracket seeded differently can't move them.
 

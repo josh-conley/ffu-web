@@ -16,13 +16,13 @@ const TITLE: Record<BracketKind, { title: string; note: string }> = {
   toilet: { title: 'Toilet Bowl', note: 'Losers advance' },
 }
 
-/** The teams sitting out round one, under a label that says which kind of bye it is: a good one in
- *  the playoffs, a bad one in the toilet bowl (straight to the semifinals, where losers move on). */
+/** The teams sitting out round one: green in the playoffs, red in the toilet bowl, where a bye is
+ *  bad news (straight to the semifinals, where losers move on). */
 function Byes({ kind, teams, tier, year }: { kind: BracketKind; teams: BracketTeam[]; tier: Tier; year: string }) {
   const good = kind === 'playoffs'
   return (
     <div className="space-y-0.5">
-      <p className={`text-[10px] font-bold uppercase tracking-wide ${good ? 'text-positive' : 'text-negative'}`}>{good ? 'Byes' : 'Bad byes'}</p>
+      <p className={`text-[10px] font-bold uppercase tracking-wide ${good ? 'text-positive' : 'text-negative'}`}>Byes</p>
       <div className={`space-y-0.5 border border-dashed bg-surface px-1 py-1 ${good ? 'border-positive' : 'border-negative'}`}>
         {teams.map((t) => (
           <div key={t.memberId} className="flex items-center gap-1 border-l-2 border-transparent py-px pl-1 text-xs leading-tight">

@@ -54,14 +54,14 @@ it('leads with the seeds before the first playoff game, byes marked, and the bra
   expect(rows[0]).toHaveTextContent('Johnkshire Cats')
   expect(rows[0]).toHaveTextContent('Bye')
   expect(rows[11]).toHaveTextContent('The Tooth Tuggers')
-  expect(rows[11]).toHaveTextContent('Bad bye')
+  expect(rows[11]).toHaveTextContent('Bye')
 
   fireEvent.click(screen.getByRole('tab', { name: 'Bracket' }))
   const playoffs = await screen.findByRole('region', { name: 'Premier Playoffs' })
   expect(within(playoffs).getByText('Lowest seed left')).toBeInTheDocument()
   expect(within(playoffs).getByText('Byes').nextElementSibling).toHaveTextContent(/Johnkshire Cats.*Shton's Strikers/)
   const toilet = screen.getByRole('region', { name: 'Premier Toilet Bowl' })
-  expect(within(toilet).getByText('Bad byes').nextElementSibling).toHaveTextContent(/Circle City Phantoms.*The Tooth Tuggers/)
+  expect(within(toilet).getByText('Byes').nextElementSibling).toHaveTextContent(/Circle City Phantoms.*The Tooth Tuggers/)
   // Week 15 is the one being played, so its games open the lineups.
   expect(within(playoffs).getByRole('button', { name: /^Quarterfinal: The Stallions v Raging Rhinos/ })).toBeInTheDocument()
   expect(within(toilet).getByRole('button', { name: /^Quarterfinal: The Minutemen v Fort Wayne Banana Bread/ })).toBeInTheDocument()

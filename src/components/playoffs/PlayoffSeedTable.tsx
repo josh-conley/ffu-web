@@ -65,7 +65,7 @@ function Notes({ row, year, divisionNames, badBye }: { row: SeedRow; year: strin
       {row.bye && <span className={`${CHIP} border-positive text-positive`}>Bye</span>}
       {badBye && (
         <span className={`${CHIP} border-negative text-negative`} title="Straight to the toilet bowl semifinals, where the losers move on">
-          Bad bye
+          Bye
         </span>
       )}
       {row.divisionWinner && <span className={`${CHIP} border-border text-text`}>Div. winner</span>}
