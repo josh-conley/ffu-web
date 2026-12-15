@@ -46,7 +46,9 @@ export const formLabel = (form: TeamForm | undefined): string | undefined => for
 export const seedLabel = (seed: number | undefined): string | undefined => (seed === undefined ? undefined : `#${seed}`)
 
 /** Just the UPR, for the Cup bracket's line under a team's name; nothing before the season is rated. */
-export const uprLabel = (form: TeamForm | undefined): string | undefined => (form?.upr === undefined ? undefined : `${form.upr.toFixed(2)} UPR`)
+/** A UPR as the site writes it beside a team: "112.40 UPR". */
+export const uprText = (upr: number): string => `${upr.toFixed(2)} UPR`
+export const uprLabel = (form: TeamForm | undefined): string | undefined => (form?.upr === undefined ? undefined : uprText(form.upr))
 
 /**
  * A player's name with the first name reduced to an initial: "Christian McCaffrey" → "C. McCaffrey".

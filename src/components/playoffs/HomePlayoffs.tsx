@@ -16,6 +16,8 @@ export interface PlayoffLeague {
   divisions: readonly Division[]
   rows: SeedRow[]
   brackets: { playoffs: PlayoffBracket; toilet: PlayoffBracket }
+  /** Each team's UPR through the regular season (it doesn't move in the playoffs). */
+  upr: ReadonlyMap<string, number>
 }
 
 export type PlayoffView = 'standings' | 'bracket'
@@ -48,18 +50,16 @@ function Seeds({ league: { tier, divisions, rows, brackets }, year }: { league: 
   )
 }
 
-function Brackets({ league: { tier, brackets }, year, canOpen, onOpen }: {
+function Brackets({ league: { tier, brackets, upr }, year, canOpen, onOpen }: {
   league: PlayoffLeague
   year: string
   canOpen: (game: BracketGame) => boolean
   onOpen: (tier: Tier, game: BracketGame) => void
 }) {
   return (
-    <div className="space-y-3">
-      <div className="grid gap-6 lg:grid-cols-2">
-        <LeagueBracket bracket={brackets.playoffs} tier={tier} year={year} canOpen={canOpen} onOpen={(g) => onOpen(tier, g)} />
-        <LeagueBracket bracket={brackets.toilet} tier={tier} year={year} canOpen={canOpen} onOpen={(g) => onOpen(tier, g)} />
-      </div>
+    <div className="space-y-10">
+      <LeagueBracket bracket={brackets.playoffs} tier={tier} year={year} upr={upr} canOpen={canOpen} onOpen={(g) => onOpen(tier, g)} />
+      <LeagueBracket bracket={brackets.toilet} tier={tier} year={year} upr={upr} canOpen={canOpen} onOpen={(g) => onOpen(tier, g)} />
     </div>
   )
 }

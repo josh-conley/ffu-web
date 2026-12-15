@@ -6,7 +6,7 @@ import { useAllSeasons, useTournament } from '@/hooks/useLeagueData'
 import { useUrlState } from '@/hooks/useUrlState'
 import { useLiveWeek, type LiveWeek } from '@/hooks/useLiveWeek'
 import { useDraftSchedules } from '@/hooks/useDraftSchedules'
-import { asOfWeek, finishedWeekOnShow, isBracketTeam, leagueBrackets, LIVE_PLAYOFF_WEEKS, liveCupRounds, playoffsUnderway, unionHighlight, upcomingYear, type BracketGame } from '@/selectors'
+import { asOfWeek, finishedWeekOnShow, isBracketTeam, leagueBrackets, LIVE_PLAYOFF_WEEKS, liveCupRounds, playoffsUnderway, seasonUpr, unionHighlight, upcomingYear, type BracketGame } from '@/selectors'
 import { useLivePlayoffs } from '@/hooks/useLivePlayoffs'
 import { usePlayoffSeeds } from '@/hooks/usePlayoffSeeds'
 import { HomeUnionPanel } from '@/components/HomeUnionPanel'
@@ -94,6 +94,7 @@ function PlayoffBlock({ onOpen }: { onOpen: (open: OpenGame) => void }) {
         divisions: season.divisions ?? [],
         rows,
         brackets: leagueBrackets(rows, live.weeks[tier] ?? [], LIVE_PLAYOFF_WEEKS[0]!),
+        upr: seasonUpr(season),
       })),
     [seeds.leagues, live.weeks],
   )

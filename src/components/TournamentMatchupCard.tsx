@@ -12,10 +12,9 @@ import { formatPoints } from './format'
 // ancestor (TeamLink), which has to be the row, or it reaches across the whole bracket.
 const ROW = 'relative flex items-center gap-1 border-l-2 py-px pl-1 text-xs leading-tight'
 
-/** A slot whose team isn't known yet (a pick'em round before the picks that feed it), or, when
- *  `text` says, where its team will come from ("Lowest seed left"). */
-function OpenRow({ text = 'TBD' }: { text?: string | undefined }) {
-  return <div className={`${ROW} border-transparent italic text-muted`}>{text}</div>
+/** A slot whose team isn't known yet (a pick'em round before the picks that feed it). */
+function OpenRow() {
+  return <div className={`${ROW} border-transparent italic text-muted`}>TBD</div>
 }
 
 /** `linked`: the name opens the team's profile — not when the whole card is a button (no button in
@@ -48,7 +47,7 @@ export type CardSide = ResolvedSide | undefined
  *  matchup modal) once there is a box score to show: the week is on file, or the season is live.
  *  The pick'em draws its bracket with the same card: its `winner` is the pick, and an unknown side
  *  reads TBD. */
-export function TournamentMatchupCard({ matchup, year, onOpen, detail, winnerTone, label, openText }: {
+export function TournamentMatchupCard({ matchup, year, onOpen, detail, winnerTone, label }: {
   matchup: Pick<ResolvedMatchup, 'winner'> & { a: CardSide; b: CardSide }
   year: string
   onOpen?: () => void
@@ -57,20 +56,18 @@ export function TournamentMatchupCard({ matchup, year, onOpen, detail, winnerTon
   winnerTone?: string
   /** Accessible name when the card is a button. */
   label?: string
-  /** What an unknown side reads instead of TBD, by side (a league bracket's "Lowest seed left"). */
-  openText?: readonly [string | undefined, string | undefined]
 }) {
   const { a, b, winner } = matchup
-  const row = (side: CardSide, i: 0 | 1) =>
+  const row = (side: CardSide) =>
     side ? (
       <SideRow side={side} year={year} isWinner={winner === side.ffuId} dim={winner !== undefined && winner !== side.ffuId} linked={!onOpen} detail={detail?.(side.ffuId)} winnerTone={winnerTone} />
     ) : (
-      <OpenRow text={openText?.[i]} />
+      <OpenRow />
     )
   const body = (
     <div className="space-y-0.5">
-      {row(a, 0)}
-      {row(b, 1)}
+      {row(a)}
+      {row(b)}
     </div>
   )
   const base = 'block w-full border border-border bg-surface px-1 py-1 text-left'
