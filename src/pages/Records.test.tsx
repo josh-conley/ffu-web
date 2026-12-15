@@ -36,7 +36,7 @@ it('loads all seasons and renders a records leaderboard with pagination', async 
   expect(screen.getAllByRole('row').length).toBe(16)
 })
 
-it('offers the highest score in a loss and the highest weekly lows', async () => {
+it('offers the highest score in a loss and the highest low scores', async () => {
   vi.stubGlobal('fetch', (url: string) => {
     const body = FILES[url]
     return Promise.resolve(

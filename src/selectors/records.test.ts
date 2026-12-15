@@ -31,19 +31,22 @@ describe('buildRecordBook', () => {
     ])
   })
 
-  it("ranks each league-week's low score, highest first, regular season only", () => {
-    const twoWeeks: SeasonData = {
+  it("ranks each team's floor (its lowest score of a finished regular season), one per team-season", () => {
+    const weeks = Array.from({ length: 14 }, (_, i) => i + 1)
+    const full: SeasonData = {
       ...season,
-      games: [
-        ...season.games,
-        { week: 1, isPlayoff: false, participants: [{ memberId: 'c', score: 90 }, { memberId: 'd', score: 95 }] },
-        { week: 2, isPlayoff: false, participants: [{ memberId: 'a', score: 130 }, { memberId: 'b', score: 140 }] },
-      ],
+      year: '2025',
+      games: weeks.flatMap((w) => [
+        { week: w, isPlayoff: false, participants: [{ memberId: 'a', score: 100 + w }, { memberId: 'b', score: 90 }] },
+        { week: w, isPlayoff: false, participants: [{ memberId: 'c', score: 80 + w }, { memberId: 'd', score: 150 - w }] },
+      ]),
     }
-    // Week 1's low is b's 50, week 2's is d's 100; week 3 (the playoffs) has no low.
-    expect(buildRecordBook([twoWeeks]).highestWeeklyLows.map((r) => [r.week, r.memberId, r.score])).toEqual([
-      [2, 'd', 100],
-      [1, 'b', 50],
+    // `season` (2024) has only three weeks, so its floors don't count.
+    expect(buildRecordBook([season, full]).highestFloors.map((r) => [r.memberId, r.score, r.week])).toEqual([
+      ['d', 136, 14],
+      ['a', 101, 1],
+      ['b', 90, 1],
+      ['c', 81, 1],
     ])
   })
 

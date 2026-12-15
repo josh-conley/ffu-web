@@ -30,8 +30,8 @@ const MODES = [
   { key: 'highest', label: 'Highest Scores', kind: 'team' },
   { key: 'lowest', label: 'Lowest Scores', kind: 'team' },
   { key: 'highLoss', label: 'Highest Score in a Loss', kind: 'team' },
-  // The week's lowest score in a league, highest first (regular season; see selectors/records).
-  { key: 'highLow', label: 'Highest Weekly Lows', kind: 'team' },
+  // A team's floor: its lowest score of a regular season, one row per team-season (selectors/records).
+  { key: 'highLow', label: 'Highest Low Scores', kind: 'season' },
   { key: 'blowout', label: 'Biggest Blowouts', kind: 'matchup' },
   { key: 'closest', label: 'Closest Games', kind: 'matchup' },
   { key: 'highCombined', label: 'Highest Combined', kind: 'matchup' },
@@ -39,6 +39,7 @@ const MODES = [
 ] as const
 
 const TEAM_MODES = MODES.filter((m) => m.kind === 'team')
+const SEASON_MODES = MODES.filter((m) => m.kind === 'season')
 const MATCHUP_MODES = MODES.filter((m) => m.kind === 'matchup')
 
 function rank<T>(rows: T[]): Ranked<T>[] {
@@ -114,7 +115,7 @@ export function Records() {
   // Stable reference to the active leaderboard's rows (book arrays are pre-sorted, full lists).
   const activeRows = useMemo<AnyRecord[]>(() => {
     if (!book) return []
-    if (active.kind === 'team') return teamRows(book, active.key as TeamMode)
+    if (active.kind !== 'matchup') return teamRows(book, active.key as TeamMode)
     return matchupRows(book, active.key as MatchupMode)
   }, [book, active.kind, active.key])
   const { rows: filtered, values, setValue, clear, activeCount } = useFilters(filterDefs, activeRows)
@@ -129,6 +130,11 @@ export function Records() {
           <select className={`${SELECT} w-full sm:w-56`} value={active.key} onChange={(e) => setMode(e.target.value)} aria-label="Record type">
             <optgroup label="Single Game">
               {TEAM_MODES.map((m) => (
+                <option key={m.key} value={m.key}>{m.label}</option>
+              ))}
+            </optgroup>
+            <optgroup label="Season">
+              {SEASON_MODES.map((m) => (
                 <option key={m.key} value={m.key}>{m.label}</option>
               ))}
             </optgroup>
@@ -147,7 +153,7 @@ export function Records() {
       {book &&
         (filtered.length === 0 ? (
           <p className="text-muted">No records match these filters.</p>
-        ) : active.kind === 'team' ? (
+        ) : active.kind !== 'matchup' ? (
           // safe: activeRows (and so `filtered`) are team-game records in this mode
           <DataTable key={tableKey} columns={teamCols} rows={rank(filtered as TeamGameRecord[])} getRowKey={(r) => `${r.year}-${r.tier}-${r.week}-${r.memberId}`} pageSize={15} />
         ) : (
@@ -166,7 +172,7 @@ function teamRows(book: ReturnType<typeof buildRecordBook>, mode: TeamMode): Tea
     case 'highLoss':
       return book.highestInLoss
     case 'highLow':
-      return book.highestWeeklyLows
+      return book.highestFloors
   }
 }
 
