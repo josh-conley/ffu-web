@@ -290,6 +290,17 @@ export interface LiveSeasonData {
   games: Game[]
 }
 
+/**
+ * One team's points in one week, whoever Sleeper paired it with (or no one: a bye). The playoffs are
+ * paired by the bylaws' seeds, not by Sleeper's bracket (selectors/playoffBracket.ts), so a team's
+ * score is read on its own.
+ */
+export interface TeamWeekPoints {
+  week: number
+  memberId: string
+  points: number
+}
+
 /** Where one NFL game stands this week (src/data/liveNfl.ts) — what a player's live status is read from. */
 export type NflGameStatus = 'pre' | 'live' | 'final'
 

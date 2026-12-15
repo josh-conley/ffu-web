@@ -6,8 +6,9 @@ import { useAllSeasons, useTournament } from '@/hooks/useLeagueData'
 import { useUrlState } from '@/hooks/useUrlState'
 import { useLiveWeek, type LiveWeek } from '@/hooks/useLiveWeek'
 import { useDraftSchedules } from '@/hooks/useDraftSchedules'
-import { asOfWeek, cupFinalResult, finishedWeekOnShow, liveCupRounds, unionHighlight, upcomingYear } from '@/selectors'
-import { useCup } from '@/hooks/useCup'
+import { asOfWeek, finishedWeekOnShow, isBracketTeam, leagueBrackets, LIVE_PLAYOFF_WEEKS, liveCupRounds, playoffsUnderway, unionHighlight, upcomingYear, type BracketGame } from '@/selectors'
+import { useLivePlayoffs } from '@/hooks/useLivePlayoffs'
+import { usePlayoffSeeds } from '@/hooks/usePlayoffSeeds'
 import { HomeUnionPanel } from '@/components/HomeUnionPanel'
 import { ChampionsByLeague } from '@/components/ChampionsByLeague'
 import { LatestChampions, type LatestChampion } from '@/components/LatestChampions'
@@ -15,7 +16,7 @@ import type { OpenGame } from '@/components/CurrentWeekMatchups'
 import { HomeLiveSection, HomeLiveSectionPlaceholder, type LiveTier } from '@/components/HomeLiveSection'
 import { homeWeekViews, type HomeWeekView } from '@/components/homeWeekViews'
 import { LiveLineupModal } from '@/components/LiveLineupModal'
-import { CupBanner } from '@/components/CupBanner'
+import { HomePlayoffs, HomePlayoffsPlaceholder } from '@/components/playoffs/HomePlayoffs'
 import { UpcomingDrafts } from '@/components/UpcomingDrafts'
 import { TIER_PRESTIGE } from '@/components/leagues'
 import { LoadingSpinner } from '@/components/LoadingSpinner'
@@ -75,13 +76,40 @@ function viewContent(view: HomeWeekView, tiers: LiveTier[], seasons: readonly Li
   return { tiers: view.final ? tiers.map((t) => ({ ...t, data: asOfWeek(t.data, view.week) })) : tiers }
 }
 
-/** The Cup banner, crowning the champion once the final is decided. While the Cup is loading it
- *  holds the champion card's height, so the live matchups under it don't jump when it lands. */
-function CupDoor() {
-  const { resolved, loading } = useCup(CUP_YEAR)
-  const result = useMemo(() => cupFinalResult(resolved), [resolved])
-  if (loading) return <div className="h-[74px] border border-border" aria-hidden />
-  return <CupBanner result={result} />
+/**
+ * Once the regular season is over, the playoffs take the live block's place: each league's seeds and
+ * its two brackets, scored live from Sleeper. The standings (the seeds) are the news until the first
+ * playoff game kicks off, the bracket after (the tab is in the URL, so either stays linkable).
+ */
+function PlayoffBlock({ onOpen }: { onOpen: (open: OpenGame) => void }) {
+  const live = useLivePlayoffs({ poll: true })
+  const seeds = usePlayoffSeeds(live.scope)
+  const underway = useMemo(() => playoffsUnderway(Object.values(live.weeks).flat()), [live.weeks])
+  const [view, setView] = useUrlState('playoffs', underway ? 'bracket' : 'standings')
+  const [tier, setTier] = useUrlState('league', 'PREMIER')
+  const leagues = useMemo(
+    () =>
+      seeds.leagues.map(({ tier, season, rows }) => ({
+        tier,
+        divisions: season.divisions ?? [],
+        rows,
+        brackets: leagueBrackets(rows, live.weeks[tier] ?? [], LIVE_PLAYOFF_WEEKS[0]!),
+      })),
+    [seeds.leagues, live.weeks],
+  )
+  const { scope } = live
+  if (!scope) return null
+  if (seeds.error) return <ErrorMessage error={seeds.error} />
+  if (live.loading || seeds.loading || leagues.length === 0) return <HomePlayoffsPlaceholder />
+  // A game's lineups are there once its week has come round: the one being played, or one before it.
+  const lastWeek = scope.current ?? scope.done.at(-1)
+  const canOpen = (g: BracketGame) => g.sides.every(isBracketTeam) && lastWeek !== undefined && g.week <= lastWeek
+  const open = (tier: Tier, g: BracketGame) => {
+    const id = scope.leagueIds[tier]
+    const participants = g.sides.filter(isBracketTeam).map((s) => ({ memberId: s.memberId, score: s.score ?? 0 }))
+    onOpen({ leagueIds: [id, id], year: scope.year, game: { week: g.week, isPlayoff: true, participants } })
+  }
+  return <HomePlayoffs year={scope.year} leagues={leagues} view={view === 'bracket' ? 'bracket' : 'standings'} onView={setView} tier={tier as Tier} onTier={setTier} canOpen={canOpen} onOpen={open} />
 }
 
 /** Last week's Around the Union panel — needs every season file, so it has its own loading state. */
@@ -142,8 +170,8 @@ export function Overview() {
   return (
     <div className="space-y-8">
       <h1 className="text-2xl font-extrabold uppercase tracking-tight sm:text-3xl">Fantasy Football Union</h1>
-      <CupDoor />
       <LiveBlock liveWeek={liveWeek} onOpen={setOpen} />
+      <PlayoffBlock onOpen={setOpen} />
       {historyFailed ? (
         <ErrorMessage error={error ?? 'No data'} />
       ) : (

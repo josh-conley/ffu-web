@@ -1,4 +1,4 @@
-import { fetchLiveLineups, fetchLiveSeason, fetchLiveWeekLineups, fetchLiveWeeksGames, fetchMissingPlayers, fetchNflState } from './liveSleeper'
+import { fetchLiveLineups, fetchLiveSeason, fetchLiveTeamPoints, fetchLiveWeekLineups, fetchLiveWeeksGames, fetchMissingPlayers, fetchNflState } from './liveSleeper'
 
 // Real ffu-001/ffu-002 sleeper owner ids from src/config/members.ts; 'owner-unmapped' deliberately
 // isn't in MEMBERS, standing in for a new member not yet added to config (the day-one-of-2026 case).
@@ -154,6 +154,18 @@ describe('shared Sleeper reads', () => {
     const matchupReads = fetchMock.mock.calls.map(([url]) => url).filter((url) => url.includes('/matchups/1'))
     expect(matchupReads).toHaveLength(1)
     expect(matchupReads[0]).toMatch(/\?_=\d+$/)
+  })
+})
+
+describe('fetchLiveTeamPoints', () => {
+  it("reads every mapped team's points, a team on a bye included", async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const bye = [{ roster_id: 1, matchup_id: null, points: 88.4 }, ...WEEK_1_MATCHUPS.slice(1)]
+    vi.stubGlobal('fetch', vi.fn((url: string) => (url.includes('/matchups/') ? Promise.resolve({ ok: true, status: 200, json: async () => bye } as Response) : mapFetch(url))))
+    expect(await fetchLiveTeamPoints('lg1', [15])).toEqual([
+      { week: 15, memberId: 'ffu-001', points: 88.4 },
+      { week: 15, memberId: 'ffu-002', points: 90.25 },
+    ])
   })
 })
 

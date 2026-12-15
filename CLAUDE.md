@@ -118,7 +118,9 @@ Christmas are the default for their week of games, Wednesday through the followi
 box scores, fetched client-side from Sleeper via `src/data/liveSleeper.ts` — deliberately a separate
 path from `LeagueDataProvider`, see its header comment). It is on whenever
 `src/config/liveSeason.ts` `LIVE_LEAGUE_IDS` has entries for the year Sleeper reports (2026 does);
-empty = zero cost, section hidden. Regular season only (wks 1–14); playoffs deferred.
+empty = zero cost, section hidden. Regular season only (wks 1–14). From week 15 a **Playoffs**
+section takes its place: each league's seeds (Playoff Machine rules) and its playoff + toilet bowl
+brackets, built from our seeds rather than Sleeper's bracket (DECISIONS 2026-12-15).
 
 **Conventions (enforced):** ESLint caps `max-lines` 300 / `max-lines-per-function` 80 / `complexity` 12 +
 `no-explicit-any`. Gates before any commit: `npm run typecheck && npm run lint && npm test`. **Commit AND
@@ -190,8 +192,7 @@ its own `preview-<name>.ffu-web-preview.pages.dev` (see Who pushes where). `new.
 `ai-docs/DEPLOY.md`.
 
 **Next / open:** optional UPR-progression line chart (All-Time horserace + Members view);
-confirm ffu-035/ffu-048 (in the registry but never appear in data) belong. Deferred unless asked: H2H matrix, draft fun-facts, live playoff
-weeks (15–17). 2026-readiness checklist lives in `ai-docs/TODO.md`.
+confirm ffu-035/ffu-048 (in the registry but never appear in data) belong. Deferred unless asked: H2H matrix, draft fun-facts. 2026-readiness checklist lives in `ai-docs/TODO.md`.
 
 **Weekly data refresh:** `.github/workflows/refresh-season.yml` (Tuesdays, Sep–Dec) runs
 refresh-season → backfill-drafts → backfill-lineups for the live year, gates it, commits and

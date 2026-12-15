@@ -1,6 +1,6 @@
 import type { Tier } from '@/config/types'
 import { memberBySleeperId } from '@/config'
-import type { Game, GameParticipant, LineupPlayer, LiveSeasonData, PlayerMap, PlayerProjection, TeamLineup } from './types'
+import type { Game, GameParticipant, LineupPlayer, LiveSeasonData, PlayerMap, PlayerProjection, TeamLineup, TeamWeekPoints } from './types'
 import { assertGame } from './validate'
 import { fetchWeekProjections } from './liveNfl'
 import { sleeperGet } from './sleeperApi'
@@ -143,6 +143,26 @@ export async function fetchLiveWeeksGames(leagueId: string, weeks: readonly numb
   const rosterMap = await fetchRosterMap(leagueId)
   const games = await Promise.all(weeks.map((week) => fetchWeekGames(leagueId, week, rosterMap, options)))
   return games.flat()
+}
+
+/**
+ * Every team's points in each of `weeks`, paired or not: what the playoff brackets are scored from,
+ * since they pair teams by the bylaws' seeds rather than by Sleeper's bracket. A team on a bye still
+ * has its week's points; they just don't count for anything. `fresh` as for fetchLiveWeeksGames.
+ */
+export async function fetchLiveTeamPoints(leagueId: string, weeks: readonly number[], { fresh }: ReadOptions = {}): Promise<TeamWeekPoints[]> {
+  const rosterMap = await fetchRosterMap(leagueId)
+  const perWeek = await Promise.all(
+    weeks.map(async (week) => {
+      const entries = await sleeperGet<SleeperMatchupEntry[]>(`/league/${leagueId}/matchups/${week}`, { fresh })
+      if (!Array.isArray(entries)) throw new Error(`Sleeper league/${leagueId}/matchups/${week}: not an array`)
+      return entries.flatMap((e) => {
+        const memberId = rosterMap.get(e.roster_id)
+        return memberId === undefined ? [] : [{ week, memberId, points: e.points ?? 0 }]
+      })
+    }),
+  )
+  return perWeek.flat()
 }
 
 // ── Live box score (fetched lazily, only when a matchup card is clicked) ───────────────────────

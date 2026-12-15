@@ -1,3 +1,6 @@
+import type { Tier } from '@/config'
+import { LEAGUE_STYLES } from './leagues'
+
 // Shared form-control styling (Charter DRY — selects + segmented toggles were styled ad-hoc on
 // every page). Sharp corners to match the table/broadcast aesthetic; tokens for light+dark.
 
@@ -9,12 +12,22 @@ export const SELECT =
  * Segmented / toggle button. Active = solid FFU red; both states are bordered so toggling
  * doesn't shift layout by a pixel. 44px tap target on mobile, denser on >=md.
  */
+const SEG_BASE =
+  'inline-flex min-h-11 items-center border px-3 py-1.5 text-sm font-bold uppercase tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:min-h-0'
+
 export function segButton(active: boolean): string {
-  const base =
-    'inline-flex min-h-11 items-center border px-3 py-1.5 text-sm font-bold uppercase tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:min-h-0'
   return active
-    ? `${base} border-accent bg-accent text-accent-fg`
-    : `${base} border-border bg-surface text-muted hover:bg-surface-2 hover:text-text`
+    ? `${SEG_BASE} border-accent bg-accent text-accent-fg`
+    : `${SEG_BASE} border-border bg-surface text-muted hover:bg-surface-2 hover:text-text`
+}
+
+/** A segmented toggle for picking a league, in that league's color: filled when picked, its
+ *  readable tint otherwise, so the choice doubles as the league's banner. */
+export function leagueSegButton(tier: Tier, active: boolean): string {
+  const style = LEAGUE_STYLES[tier]
+  return active
+    ? `${SEG_BASE} ${style.border} ${style.solidHeader}`
+    : `${SEG_BASE} border-border bg-surface ${style.readableText} hover:bg-surface-2`
 }
 
 /**

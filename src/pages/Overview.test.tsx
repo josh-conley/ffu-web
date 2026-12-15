@@ -26,8 +26,8 @@ it('renders champions grouped by league', async () => {
   await waitFor(() => expect(screen.getByText('2025 Champions')).toBeInTheDocument())
   // 2024 Premier champion (ffu-009) shows its current name.
   expect(screen.getAllByText('Fort Wayne Banana Bread').length).toBeGreaterThan(0)
-  // The front-door promo points at the Cup; Upcoming Drafts announcement is present (TBD per league).
-  expect(screen.getByRole('link', { name: /FFU Cup/i })).toHaveAttribute('href', '/cup')
+  // The Cup's banner came down with the 2026 playoffs; Upcoming Drafts is present (TBD per league).
+  expect(screen.queryByRole('link', { name: /FFU Cup/i })).not.toBeInTheDocument()
   expect(screen.getByText(/Draft Season Is Coming/i)).toBeInTheDocument()
   expect(screen.getAllByText(/TBD/).length).toBe(3)
 })
@@ -71,19 +71,4 @@ it('heads the champions section with the last DECIDED season, not the one being 
   expect(screen.getByText('2025 Champions')).toBeInTheDocument()
   expect(screen.queryByText('2026 Champions')).not.toBeInTheDocument()
   expect(screen.queryByRole('link', { name: /^2026$/ })).not.toBeInTheDocument()
-})
-
-// 2026's final (week 12): Johnkshire Cats (ffu-030, Premier #8) beat Odin's Herr (ffu-038, Masters #36).
-it('crowns the decided Cup champion in the banner at the top of the page', async () => {
-  vi.stubGlobal('fetch', (url: string) => (FILES[url] === undefined ? notFound() : ok(FILES[url])))
-
-  render(
-    <MemoryRouter>
-      <Overview />
-    </MemoryRouter>,
-  )
-  const banner = await screen.findByRole('link', { name: /2026 FFU Cup Champion/i })
-  expect(banner).toHaveAttribute('href', '/cup')
-  expect(banner).toHaveTextContent('Johnkshire Cats')
-  expect(banner).toHaveTextContent("Premier #8 · Beat Odin's Herr (Masters #36) 150.05–89.15 in the final")
 })

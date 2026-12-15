@@ -15,8 +15,8 @@ import { CLINCH } from './clinchMarks'
 // needs the cut line, which DataTable has no notion of. The by-division view reuses it per
 // division, ordered by place in the division and without the line.
 //
-// On a phone the Div column folds into a line under the team name and the cells tighten, so the
-// table needs little or no sideways scroll; it stays a table (a pinned layout, not cards).
+// On a phone the Div and Notes columns fold into a line under the team name and the cells tighten,
+// so the table fits a 360px screen (the home page never scrolls sideways); it stays a table (a pinned layout, not cards).
 
 /** A cell: the shared padding from sm up, tighter on a phone. */
 const TD = `${TD_BASE} max-sm:px-1.5`
@@ -59,10 +59,15 @@ function TiebreakChip({ row, year, divisionNames }: { row: SeedRow; year: string
   )
 }
 
-function Notes({ row, year, divisionNames }: { row: SeedRow; year: string; divisionNames: DivisionNames }) {
+function Notes({ row, year, divisionNames, badBye }: { row: SeedRow; year: string; divisionNames: DivisionNames; badBye: boolean }) {
   return (
     <span className="flex flex-wrap items-center gap-1">
       {row.bye && <span className={`${CHIP} border-positive text-positive`}>Bye</span>}
+      {badBye && (
+        <span className={`${CHIP} border-negative text-negative`} title="Straight to the toilet bowl semifinals, where the losers move on">
+          Bye
+        </span>
+      )}
       {row.divisionWinner && <span className={`${CHIP} border-border text-text`}>Div. winner</span>}
       {row.guaranteedSpot && (
         <span className={`${CHIP} border-notable text-notable`} title="Division winner: in the playoffs for winning its division, though the wild-card race would have left it out">
@@ -81,19 +86,28 @@ interface LineProps {
   divisionNames: DivisionNames
   clinch: ClinchStatus | undefined
   lastIn: boolean
+  badBye: boolean
+  /** The table shows clinch marks (a column's worth of space, kept even for a team without one). */
+  marks: boolean
 }
 
-function SeedLine({ row, year, divisionName, divisionNames, clinch, lastIn }: LineProps) {
+function SeedLine({ row, year, divisionName, divisionNames, clinch, lastIn, badBye, marks }: LineProps) {
   return (
     <tr className={`${lastIn ? 'border-b-2 border-b-accent' : 'border-b border-border'} ${row.inPlayoffs ? '' : 'text-muted'}`}>
       <td className={`${TD} text-right font-bold tabular-nums`}>{row.seed}</td>
       <td className={`${TD} relative`}>
         <span className="flex items-center gap-1.5">
-          <ClinchMark status={clinch} />
+          {marks && <ClinchMark status={clinch} />}
           <TeamLink
             ffuId={row.memberId}
             className="gap-2 font-semibold"
-            detail={divisionName === undefined ? undefined : <span className="text-[11px] font-normal text-muted sm:hidden">{divisionName}</span>}
+            detail={
+              // On a phone the Div and Notes columns fold into this line, so the table fits the screen.
+              <span className="flex flex-wrap items-center gap-1 pt-0.5 text-[11px] font-normal text-muted sm:hidden">
+                {divisionName}
+                <Notes row={row} year={year} divisionNames={divisionNames} badBye={badBye} />
+              </span>
+            }
           >
             <span className="max-sm:max-w-32 max-sm:truncate sm:whitespace-nowrap">{nameForYear(row.memberId, year) ?? row.memberId}</span>
           </TeamLink>
@@ -102,14 +116,14 @@ function SeedLine({ row, year, divisionName, divisionNames, clinch, lastIn }: Li
       <td className={`${TD} whitespace-nowrap max-sm:hidden`}>{divisionName ?? '—'}</td>
       <td className={`${TD} whitespace-nowrap tabular-nums`}>{recordLabel(row)}</td>
       <td className={`${TD} text-right tabular-nums`}>{formatPoints(row.pointsFor)}</td>
-      <td className={TD}>
-        <Notes row={row} year={year} divisionNames={divisionNames} />
+      <td className={`${TD} max-sm:hidden`}>
+        <Notes row={row} year={year} divisionNames={divisionNames} badBye={badBye} />
       </td>
     </tr>
   )
 }
 
-export function PlayoffSeedTable({ rows, year, divisions, clinches, caption, cutLine = true }: {
+export function PlayoffSeedTable({ rows, year, divisions, clinches, caption, cutLine = true, badByes }: {
   rows: SeedRow[]
   year: string
   divisions: readonly Division[]
@@ -117,6 +131,8 @@ export function PlayoffSeedTable({ rows, year, divisions, clinches, caption, cut
   caption: string
   /** Draw the line under the last playoff seed (the seeds view; off for a division's table). */
   cutLine?: boolean
+  /** The toilet bowl's bye teams, once the seeds are final (the home page's playoff seeds). */
+  badByes?: ReadonlySet<string>
 }) {
   const divisionName = new Map(divisions.map((d) => [d.id, d.name]))
   const lastIn = cutLine ? rows.filter((r) => r.inPlayoffs).at(-1)?.seed : undefined
@@ -134,7 +150,7 @@ export function PlayoffSeedTable({ rows, year, divisions, clinches, caption, cut
               <span className="max-sm:sr-only">Record</span>
             </th>
             <th scope="col" className={`${TH} text-right`} title="Points for, from games played">PF</th>
-            <th scope="col" className={`${TH} text-left`}>Notes</th>
+            <th scope="col" className={`${TH} text-left max-sm:hidden`}>Notes</th>
           </tr>
         </thead>
         <tbody>
@@ -147,6 +163,8 @@ export function PlayoffSeedTable({ rows, year, divisions, clinches, caption, cut
                 year={year}
                 clinch={clinches.get(row.memberId)}
                 lastIn={row.seed === lastIn}
+                badBye={badByes?.has(row.memberId) ?? false}
+                marks={clinches.size > 0}
                 divisionNames={divisionName}
                 {...(name === undefined ? {} : { divisionName: name })}
               />
