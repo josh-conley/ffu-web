@@ -43,23 +43,14 @@ const renderHome = () =>
     </MemoryRouter>,
   )
 
-it('leads with the seeds before the first playoff game, byes marked, and the bracket a tab away', async () => {
+it('leads with the brackets, byes marked, and the standings a tab away', async () => {
   stubSleeper(15, {})
   renderHome()
 
-  const table = await screen.findByRole('table', { name: /^Premier playoff seeds/ })
-  expect(screen.getByRole('tab', { name: 'Standings' })).toHaveAttribute('aria-selected', 'true')
-  expect(screen.getByRole('tab', { name: 'Premier' })).toHaveAttribute('aria-selected', 'true')
-  expect(screen.queryByRole('table', { name: /^Masters playoff seeds/ })).not.toBeInTheDocument()
-  const rows = within(table).getAllByRole('row').slice(1)
-  expect(rows).toHaveLength(12)
-  expect(rows[0]).toHaveTextContent('Johnkshire Cats')
-  expect(rows[0]).toHaveTextContent('Bye')
-  expect(rows[11]).toHaveTextContent('The Tooth Tuggers')
-  expect(rows[11]).toHaveTextContent('Bye')
-
-  fireEvent.click(screen.getByRole('tab', { name: 'Bracket' }))
   const playoffs = await screen.findByRole('region', { name: 'Premier Playoffs' })
+  expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Playoffs', 'Standings', 'Premier', 'Masters', 'National'])
+  expect(screen.getByRole('tab', { name: 'Playoffs' })).toHaveAttribute('aria-selected', 'true')
+  expect(screen.getByRole('tab', { name: 'Premier' })).toHaveAttribute('aria-selected', 'true')
   expect(within(playoffs).getByText('Lowest seed left')).toBeInTheDocument()
   expect(within(playoffs).getByText('Byes').nextElementSibling).toHaveTextContent(/Johnkshire Cats.*Shton's Strikers/)
   const toilet = screen.getByRole('region', { name: 'Premier Toilet Bowl' })
@@ -68,19 +59,28 @@ it('leads with the seeds before the first playoff game, byes marked, and the bra
   expect(within(playoffs).getByRole('button', { name: /^Quarterfinal: The Stallions v Raging Rhinos/ })).toBeInTheDocument()
   expect(within(toilet).getByRole('button', { name: /^Quarterfinal: The Minutemen v Fort Wayne Banana Bread/ })).toBeInTheDocument()
 
-  // One league at a time: the league tabs swap Premier's brackets for Masters'.
+  fireEvent.click(screen.getByRole('tab', { name: 'Standings' }))
+  const table = await screen.findByRole('table', { name: /^Premier playoff seeds/ })
+  expect(screen.queryByRole('table', { name: /^Masters playoff seeds/ })).not.toBeInTheDocument()
+  const rows = within(table).getAllByRole('row').slice(1)
+  expect(rows).toHaveLength(12)
+  expect(rows[0]).toHaveTextContent('Johnkshire Cats')
+  expect(rows[0]).toHaveTextContent('Bye')
+  expect(rows[11]).toHaveTextContent('The Tooth Tuggers')
+  expect(rows[11]).toHaveTextContent('Bye')
+
+  // One league at a time: the league tabs swap Premier's seeds for Masters'.
   fireEvent.click(screen.getByRole('tab', { name: 'Masters' }))
-  expect(await screen.findByRole('region', { name: 'Masters Playoffs' })).toBeInTheDocument()
-  expect(screen.queryByRole('region', { name: 'Premier Playoffs' })).not.toBeInTheDocument()
+  expect(await screen.findByRole('table', { name: /^Masters playoff seeds/ })).toBeInTheDocument()
+  expect(screen.queryByRole('table', { name: /^Premier playoff seeds/ })).not.toBeInTheDocument()
 })
 
-it('opens on the bracket once the playoffs are under way, round two reseeded from round one', async () => {
+it('reseeds round two from round one', async () => {
   // Week 15 is over: 6 beat 3 and 4 beat 5, so seed 1 meets the lowest seed left (6) and 2 meets 4.
   stubSleeper(16, { 3: 100, 6: 120, 4: 130, 5: 90 })
   renderHome()
 
   const playoffs = await screen.findByRole('region', { name: 'Premier Playoffs' })
-  expect(screen.getByRole('tab', { name: 'Bracket' })).toHaveAttribute('aria-selected', 'true')
   expect(within(playoffs).getByRole('button', { name: /^Semifinal: Johnkshire Cats v Raging Rhinos/ })).toBeInTheDocument()
   expect(within(playoffs).getByRole('button', { name: /^Semifinal: Shton's Strikers v Frank's Little Beauties/ })).toBeInTheDocument()
   expect(within(playoffs).getByRole('button', { name: /^5th Place: The Stallions v Team Jacamart/ })).toBeInTheDocument()

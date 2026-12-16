@@ -1,4 +1,4 @@
-import { isBracketTeam, leagueBrackets, playoffsUnderway, type BracketGame, type BracketSide, type PlayoffWeek } from './playoffBracket'
+import { isBracketTeam, leagueBrackets, type BracketGame, type BracketSide, type PlayoffWeek } from './playoffBracket'
 import type { SeedRow } from './playoffSeeding'
 
 // Twelve seeds, team `t<seed>`; regular-season points fall with the seed unless a test says otherwise.
@@ -107,14 +107,5 @@ describe('leagueBrackets results', () => {
     expect(game!.winnerId).toBeUndefined()
     expect(game!.sides.map((s) => (isBracketTeam(s) ? s.score : undefined))).toEqual([40.5, 12])
     expect(other!.status).toBe('upcoming')
-  })
-})
-
-describe('playoffsUnderway', () => {
-  it('is false until a playoff score is on the board', () => {
-    expect(playoffsUnderway([])).toBe(false)
-    expect(playoffsUnderway([week(15, { 3: 0, 6: 0 }, false)])).toBe(false)
-    expect(playoffsUnderway([week(15, { 3: 4.2 }, false)])).toBe(true)
-    expect(playoffsUnderway([week(15, {}, true)])).toBe(true)
   })
 })

@@ -23,8 +23,9 @@ export interface PlayoffLeague {
 export type PlayoffView = 'standings' | 'bracket'
 
 const TABS = [
+  // The bracket's id stays 'bracket' (`?playoffs=bracket`) so links shared before the rename still work.
+  { id: 'bracket', label: 'Playoffs' },
   { id: 'standings', label: 'Standings' },
-  { id: 'bracket', label: 'Bracket' },
 ] as const
 
 const HEADING = 'text-sm font-bold uppercase tracking-widest text-muted'

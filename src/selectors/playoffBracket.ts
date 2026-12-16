@@ -198,7 +198,3 @@ export function leagueBrackets(rows: readonly SeedRow[], weeks: readonly Playoff
     toilet: bracketOf('toilet', seeded.slice(PLAYOFF_FIELD.teams), byWeek, firstWeek),
   }
 }
-
-/** Has any playoff game begun? Before then the seeds are the news; after, the bracket. */
-export const playoffsUnderway = (weeks: readonly PlayoffWeek[]): boolean =>
-  weeks.some((w) => w.final || [...w.points.values()].some((p) => p > 0))
