@@ -28,6 +28,7 @@ const Players = lazy(() => import('@/pages/Players').then((m) => ({ default: m.P
 const UprExplorer = lazy(() => import('@/pages/UprExplorer').then((m) => ({ default: m.UprExplorer })))
 const PlayoffMachine = lazy(() => import('@/pages/PlayoffMachine').then((m) => ({ default: m.PlayoffMachine })))
 const PlayoffOdds = lazy(() => import('@/pages/PlayoffOdds').then((m) => ({ default: m.PlayoffOdds })))
+const MedianRecords = lazy(() => import('@/pages/MedianRecords').then((m) => ({ default: m.MedianRecords })))
 const CupDraw = lazy(() => import('@/pages/CupDraw').then((m) => ({ default: m.CupDraw })))
 
 /** A lazy page's element, showing the same spinner the pages use while their data loads. */
@@ -65,6 +66,8 @@ export default function App() {
           <Route path="players" element={page(Players)} />
           {/* Earlier path for this page; redirect stale bookmarks to the current /builds. */}
           <Route path="draft-analysis" element={<Navigate to="/builds" replace />} />
+          {/* Unlisted what-if (no nav link): records with a weekly game against the league median. */}
+          <Route path="median" element={page(MedianRecords)} />
           <Route path="cup" element={<Cup />} />
           {/* Earlier path for this page; redirect stale bookmarks to the current /cup. */}
           <Route path="tournament" element={<Navigate to="/cup" replace />} />
