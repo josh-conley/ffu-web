@@ -10,6 +10,6 @@ export { pickLabel, isTraded, draftManager, draftTitle, drafterOf, teamAtDraft }
 export { transactionEntries, appliesSecondChance, TRANSACTION_TYPE_LABEL, type TransactionEntry } from './transactions'
 export { lineupFor, benchByPoints, lineupPlayerIds } from './boxScore'
 export { seasonDiscrepancies } from './consistency'
-export { draftBoard, shortPlayerName, draftPositions, type DraftBoardLayout } from './draftBoard'
+export { draftBoard, shortPlayerName, draftPositions, orderedPositions, type DraftBoardLayout } from './draftBoard'
 export { seeds, consolationFormat, byRecord, type ConsolationFormat } from './seeds'
 export { pickValue, type PickValue } from './pickValue'

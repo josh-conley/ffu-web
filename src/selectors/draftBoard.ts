@@ -34,8 +34,11 @@ export function shortPlayerName(player: DraftPlayer): string {
 
 const POS_ORDER = ['QB', 'RB', 'WR', 'TE', 'K', 'DEF']
 
-/** The positions drafted, in the usual order, then anything else alphabetically. */
-export function draftPositions(draft: Draft): string[] {
-  const rank = (p: string) => (POS_ORDER.includes(p) ? POS_ORDER.indexOf(p) : Infinity)
-  return [...new Set(draft.picks.map((p) => p.player.position))].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
+/** Positions in the usual order, then anything else alphabetically (a second-chance PICK last). */
+export function orderedPositions(positions: Iterable<string>): string[] {
+  const rank = (p: string) => (POS_ORDER.includes(p) ? POS_ORDER.indexOf(p) : p === 'PICK' ? Infinity : POS_ORDER.length)
+  return [...new Set(positions)].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
 }
+
+/** The positions a draft took. */
+export const draftPositions = (draft: Draft): string[] => orderedPositions(draft.picks.map((p) => p.player.position))

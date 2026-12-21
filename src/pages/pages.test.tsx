@@ -85,8 +85,11 @@ describe('Drafts', () => {
   it("shows the season's second-chance draft, by round", async () => {
     at('/drafts?year=2025')
     await userEvent.click(await screen.findByRole('button', { name: 'Second-chance draft' }))
-    expect(await screen.findByText('Pooled Star')).toBeInTheDocument()
+    // The same nameplates as a Sleeper draft's board, tagged by round (the order within one isn't known).
+    const star = await screen.findByRole('button', { name: /Rd 1.*P\. Star/ })
     expect(screen.getByText('2025 First Round')).toBeInTheDocument()
+    await userEvent.click(star)
+    expect(star).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByText(/applied in Sleeper on Mar 31, 2025/)).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'List' }))
     expect(within(screen.getByRole('table')).getByText('Pooled Back')).toBeInTheDocument()

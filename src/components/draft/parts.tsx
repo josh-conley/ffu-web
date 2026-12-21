@@ -1,5 +1,3 @@
-import type { Draft } from '@/data'
-import { draftPositions } from '@/selectors'
 import { posClass } from '../positions'
 
 /** The board's top-left corner ("Rd"), pinned on horizontal scroll. */
@@ -41,10 +39,10 @@ export function RoundLabel({ round, snake }: { round: number; snake: boolean }) 
 }
 
 /** The position color key, so the board's colors read at a glance. */
-export function PositionLegend({ draft }: { draft: Draft }) {
+export function PositionLegend({ positions }: { positions: readonly string[] }) {
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      {draftPositions(draft).map((p) => (
+      {positions.map((p) => (
         <span key={p} className={`px-1.5 py-0.5 text-[10px] font-bold ${posClass(p)}`}>
           {p}
         </span>

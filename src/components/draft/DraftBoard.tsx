@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Draft, SeasonData } from '@/data'
-import { draftBoard, drafterOf, sleeperName, teamAtDraft } from '@/selectors'
+import { draftBoard, draftPositions, drafterOf, sleeperName, teamAtDraft } from '@/selectors'
 import { BoardFrame } from './BoardFrame'
 import { PickCell } from './PickCell'
 import { PositionLegend, RoundLabel, RoundRailCorner, TeamHeader } from './parts'
@@ -51,7 +51,7 @@ export function DraftBoard({ season, draft }: { season: SeasonData; draft: Draft
   ))
   return (
     <div className="space-y-3">
-      <PositionLegend draft={draft} />
+      <PositionLegend positions={draftPositions(draft)} />
       <BoardFrame columns={board.columns.length} head={head} body={body} />
     </div>
   )
