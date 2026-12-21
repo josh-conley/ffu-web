@@ -18,7 +18,9 @@ export function TeamHeader({ name, username, selected, dimmed, onToggle }: { nam
         <span className="max-w-full truncate text-[11px] font-extrabold uppercase leading-tight tracking-tight" title={name}>
           {name}
         </span>
-        {username && <span className="max-w-full truncate text-[10px] font-medium normal-case text-muted">{username}</span>}
+        {/* The username line is always there (blank when the team's name already is the username),
+            so every header, on every board, is the same height. */}
+        <span className="max-w-full truncate text-[10px] font-medium normal-case text-muted">{username ?? '\u00a0'}</span>
       </button>
     </th>
   )

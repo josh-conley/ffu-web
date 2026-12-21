@@ -74,7 +74,7 @@ export function SecondChanceBoard({ season, draft }: { season: SeasonData; draft
   return (
     <div className="space-y-3">
       <PositionLegend positions={orderedPositions(draft.selections.map(positionOf))} />
-      <BoardFrame columns={draft.teams.length} head={head} body={body} minWidth={draft.teams.length * 9} />
+      <BoardFrame columns={draft.teams.length} of={season.teams.length} head={head} body={body} />
     </div>
   )
 }

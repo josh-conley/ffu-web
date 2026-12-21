@@ -10,6 +10,8 @@ const POS_COLOR: Record<string, string> = {
   DEF: 'bg-[#e8d6bd] text-[#5b4636] dark:bg-[#5b4636]/40 dark:text-[#d4b48c]',
   FLEX: 'bg-purple-100 text-purple-700 dark:bg-purple-500/15 dark:text-purple-300',
   SUPER_FLEX: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300',
+  // Defensive backs (Sleeper lists a two-way player like Travis Hunter as DB): pink, clear of QB's red.
+  DB: 'bg-pink-100 text-pink-700 dark:bg-pink-500/15 dark:text-pink-300',
 }
 
 const POS_BAR: Record<string, string> = {
@@ -19,6 +21,7 @@ const POS_BAR: Record<string, string> = {
   TE: 'bg-yellow-300 text-slate-900 dark:bg-yellow-700 dark:text-white',
   K: 'bg-purple-300 text-slate-900 dark:bg-purple-700 dark:text-white',
   DEF: 'bg-[#d4b48c] text-slate-900 dark:bg-[#5b4636] dark:text-white',
+  DB: 'bg-pink-300 text-slate-900 dark:bg-pink-700 dark:text-white',
 }
 
 const POS_TINT: Record<string, string> = {
@@ -28,6 +31,7 @@ const POS_TINT: Record<string, string> = {
   TE: 'bg-yellow-50 dark:bg-yellow-500/10',
   K: 'bg-purple-50 dark:bg-purple-500/10',
   DEF: 'bg-[#f2e9db] dark:bg-[#5b4636]/20',
+  DB: 'bg-pink-50 dark:bg-pink-500/10',
 }
 
 export const posClass = (p: string) => POS_COLOR[p] ?? 'bg-surface-2 text-muted'
