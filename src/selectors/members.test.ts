@@ -1,7 +1,7 @@
 import { fourTeamSeason, game, team } from '@/test/seasonFixture'
 import { headToHead } from './headToHead'
 import { franchiseLineages, managerCareers } from './members'
-import { displayName, managerName, rosterName, seasonTeamName, sleeperName } from './names'
+import { displayName, managerName, rosterName, seasonTeamName, sleeperName, teamLabel } from './names'
 
 // Two seasons: in 2025 manager "e" takes over roster 4 from "d", and "a" wins again.
 const y2024 = fourTeamSeason()
@@ -80,10 +80,16 @@ describe('names', () => {
     expect(managerName(null)).toBe('Vacant')
   })
 
-  it('names a roster by its manager that season', () => {
-    const s = fourTeamSeason({ teams: [team(1, 'joshc94', { teamName: 'Ham Steamers' })] })
-    expect(rosterName(s, 1)).toBe('Josh')
+  it("names a team by its name that season, else its manager's Sleeper name, as Sleeper does", () => {
+    const s = fourTeamSeason({ year: '2019', teams: [team(1, 'joshc94', { teamName: 'Ham Steamers' }), team(2, 'jacamart', { teamName: null }), team(7, 'dakoons86', { teamName: null }), team(8, null, { teamName: null })] })
+    expect(rosterName(s, 1)).toBe('Ham Steamers')
+    expect(rosterName(s, 2)).toBe('Jacamart')
+    // Lost from Sleeper, supplied by the league.
+    expect(rosterName(s, 7)).toBe('Professional Fun Raisers')
+    expect(rosterName(s, 8)).toBe('Vacant')
     expect(rosterName(s, 9)).toBe('Roster 9')
+    // A draft made before the team changed hands names it by the drafter.
+    expect(teamLabel('2019', s.teams[1]!, 'cartermcc')).toBe('CarterMcC')
   })
 
   it("takes Sleeper's team name, else the league's, else none", () => {

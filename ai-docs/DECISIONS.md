@@ -2,19 +2,24 @@
 
 Short notes on choices that aren't obvious from the code. Newest first.
 
-## 2026-12-21: One name per person
+## 2026-12-21: Team names across the board
 
-Josh: seeing a team name on some pages and a username on others was confusing. Team names change
-from season to season (and Sleeper lacks some), so **a team is named by its manager everywhere**:
-cards, box scores, brackets, drafts, transactions, champions, lineage. The manager's name is their
-first name from ffu-web's owners.ts (matched by Sleeper account), with the last initial only when
-two Empire managers share a first name (the two Tylers), as ffu-web does. No first name known yet
-→ their Sleeper name. The selector `managerName` is the one place this rule lives.
+Josh: seeing a team name on some pages and a username on others was confusing; use team names
+across the board. (Earlier the same day it briefly went the other way, everything by manager; he
+reversed that.) So:
 
-A season's **team name** survives only where a page is explicitly about seasons: the "Team name"
-columns in Standings and a member's season-by-season table. Sleeper's name wins; else
-config/teamNames.ts, names the league supplies for what Sleeper lost (2019 departures) or never had.
-Sleeper display names show on member pages, since members know each other by them too.
+- **A team is named by its team name that season**, everywhere a team appears: cards, box scores,
+  brackets, standings, drafts, transactions, champions. That season's, not the franchise's latest,
+  so history reads as it was ("Belichick Breakfast Club" in 2019, "Ham Steamers" from 2021).
+- **No team name** (the manager never set one, or Sleeper lost it when they left): config/teamNames.ts
+  if the league supplied one, else the manager's Sleeper name, which is exactly what Sleeper shows
+  for such a team. In a draft, the Sleeper name of whoever ran the team at the draft.
+- **People stay people**: the Members list, member pages, head-to-head opponents and franchise
+  lineage name the person (`managerName`: first name from ffu-web's owners.ts, last initial only
+  when two share a first name, else their Sleeper name). A person has had several team names, so
+  none can stand for them. Standings and Drafts carry a Manager column beside Team.
+
+`teamLabel` / `rosterName` (selectors/names.ts) are the one place the team rule lives.
 
 ## 2026-12-21: Founding decisions
 

@@ -1,10 +1,10 @@
 import { LEAGUE_TEAM_NAMES, MANAGERS, getManager, type Manager } from '@/config'
 import type { SeasonData, SeasonTeam } from '@/data/types'
 
-// How the site names people and teams. One rule everywhere (DECISIONS 2026-12-21, "One name per
-// person"): a team is named by its manager, because team names change from season to season and a
-// mix of the two across pages read as different teams. A season's team name is shown only where a
-// page is explicitly about that season (the Team name columns).
+// How the site names people and teams (DECISIONS 2026-12-21, "Team names across the board"). A
+// team is named by its team name THAT season, everywhere a team appears; one that had none goes by
+// its manager's Sleeper name, as Sleeper itself shows it. People (the member pages, head-to-head,
+// lineage) are named by `managerName`: a person has had several team names, so none can stand for them.
 
 /** First names more than one manager shares; those get their last initial. */
 const SHARED_FIRST_NAMES = (() => {
@@ -38,13 +38,22 @@ export function teamOf(season: SeasonData, rosterId: number): SeasonTeam {
   return team
 }
 
-/** A roster in a season, named the one way the site names a team: by who ran it. */
-export function rosterName(season: SeasonData, rosterId: number): string {
-  const team = season.teams.find((t) => t.rosterId === rosterId)
-  return team ? managerName(team.managerId, team) : `Roster ${rosterId}`
-}
-
 /** What the team was called that season: Sleeper's name, else one the league supplied, else null. */
 export function seasonTeamName(year: string, team: Pick<SeasonTeam, 'rosterId' | 'teamName'>): string | null {
   return team.teamName ?? LEAGUE_TEAM_NAMES[year]?.[team.rosterId] ?? null
+}
+
+/**
+ * A team as the site names it: its name that season, else (no name set, or lost) its manager's
+ * Sleeper name, which is what Sleeper shows for such a team. `managerId` overrides who that is, for
+ * a draft made before a team changed hands.
+ */
+export function teamLabel(year: string, team: SeasonTeam, managerId: string | null = team.managerId): string {
+  return seasonTeamName(year, team) ?? (managerId ? sleeperName(managerId) : undefined) ?? team.ownerName ?? 'Vacant'
+}
+
+/** A roster's team label in a season. */
+export function rosterName(season: SeasonData, rosterId: number): string {
+  const team = season.teams.find((t) => t.rosterId === rosterId)
+  return team ? teamLabel(season.year, team) : `Roster ${rosterId}`
 }

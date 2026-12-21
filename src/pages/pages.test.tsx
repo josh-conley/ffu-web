@@ -21,8 +21,8 @@ describe('Home', () => {
     const champions = await screen.findByRole('heading', { name: 'Champions' })
     const list = within(champions.closest('section')!).getByRole('list')
     expect(within(list).getByText('2025')).toBeInTheDocument()
-    expect(within(list).getByRole('link', { name: 'Josh' })).toBeInTheDocument()
-    expect(within(list).getByText('def. Jonathan')).toBeInTheDocument()
+    expect(within(list).getByRole('link', { name: 'Ham Steamers' })).toBeInTheDocument()
+    expect(within(list).getByText('def. TheMurdockle')).toBeInTheDocument()
   })
 })
 
@@ -31,7 +31,7 @@ describe('Matchups', () => {
     at('/matchups?year=2025&week=3')
     expect(await screen.findByText('Championship')).toBeInTheDocument()
     expect(screen.getByText('3rd place')).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: /Josh vs Jonathan/ }))
+    await userEvent.click(screen.getByRole('button', { name: /Ham Steamers vs TheMurdockle/ }))
     const dialog = await screen.findByRole('dialog', { name: /Box score/ })
     expect(await within(dialog).findByText('Player 101')).toBeInTheDocument()
     expect(within(dialog).getAllByText('Empty')).toHaveLength(2)
@@ -50,9 +50,9 @@ describe('Standings', () => {
     const rows = within(table).getAllByRole('row').slice(1)
     expect(within(rows[0]!).getByText('Champion')).toBeInTheDocument()
     expect(within(table).getByRole('columnheader', { name: 'Median' })).toBeInTheDocument()
-    // Teams are named by manager; the season's team name has its own column.
-    expect(within(rows[0]!).getByRole('link', { name: 'Josh' })).toBeInTheDocument()
+    // Teams go by their team name; the manager has their own column.
     expect(within(rows[0]!).getByText('Ham Steamers')).toBeInTheDocument()
+    expect(within(rows[0]!).getByRole('link', { name: 'Josh' })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Playoffs' })).toBeInTheDocument()
   })
 })
@@ -62,7 +62,7 @@ describe('Drafts', () => {
     at('/drafts?year=2025')
     expect(await screen.findByText('Rookie Runner')).toBeInTheDocument()
     expect(screen.getByText('1.01')).toBeInTheDocument()
-    expect(screen.getByText('via Jensen')).toBeInTheDocument()
+    expect(screen.getByText('via Yensen')).toBeInTheDocument()
   })
 })
 
@@ -87,8 +87,9 @@ describe('Members', () => {
 describe('Transactions', () => {
   it('describes trades and waiver claims', async () => {
     at('/transactions?year=2025')
-    expect(await screen.findByText('Trade')).toBeInTheDocument()
-    expect(screen.getByText(/2027 round 1 pick/)).toBeInTheDocument()
+    // Wait on the log itself: "Trade" is also an option in the type filter, which renders first.
+    expect(await screen.findByText(/2027 round 1 pick/)).toBeInTheDocument()
+    expect(screen.getByText(/Ham Steamers/, { selector: 'span.font-semibold' })).toBeInTheDocument()
     expect(screen.getByText(/\(\$12\)/)).toBeInTheDocument()
   })
 })

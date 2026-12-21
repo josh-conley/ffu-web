@@ -11,8 +11,9 @@
 - [ ] After the 2026 final: `npm run sync`, then `LIVE_YEAR = null` in config/seasons.ts.
 
 - [ ] **Names to fill in** (config/managers.ts, config/teamNames.ts):
-      - First names for arcorey15, BauerS and CarterMcC (none in ffu-web; they show by Sleeper name).
-      - Team names Sleeper lacks: 2019 rosters 6 (Dmandre161), 8 (TCoolDaGoat), 12 (CarterMcC);
+      - First names for arcorey15, BauerS and CarterMcC (none in ffu-web; on the member pages they
+        show by Sleeper name).
+      - Team names Sleeper lacks (these teams show as the manager's Sleeper name until then): 2019 rosters 6 (Dmandre161), 8 (TCoolDaGoat), 12 (CarterMcC);
         and seasons where the manager never set one (Jacamart 2020–26, CamDelphia 2021–25, Jamauro
         2020–22, BauerS 2020–21, arcorey15/dylanhallaback/JoshC94 2020, ExtremeSolution and
         mitchreeves1887 2022, Pressthecot 2026), if they had one in the league's memory.

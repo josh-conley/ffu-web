@@ -1,18 +1,18 @@
 import type { Draft, DraftPick, SeasonData } from '@/data'
-import { draftManager, isTraded, managerName, pickLabel, rosterName, teamOf } from '@/selectors'
+import { draftManager, isTraded, pickLabel, teamLabel, teamOf } from '@/selectors'
 import { PosBadge } from './positions'
 import { ManagerLink } from './ManagerLink'
 
 const TH = 'px-3 py-2 text-left text-xs font-bold uppercase tracking-wide'
 const TD = 'px-3 py-2 whitespace-nowrap'
 
-/**
- * Who made a team's picks: whoever ran it at the time of the draft (in 2019 two managers swapped
- * teams after the startup), else that season's manager.
- */
-function drafter(season: SeasonData, draft: Draft, rosterId: number): string {
-  const managerId = draftManager(draft, rosterId)
-  return managerId ? managerName(managerId) : rosterName(season, rosterId)
+/** Who ran a team at the draft: whoever made most of its picks (in 2019 two managers swapped teams after the startup), else that season's manager. */
+const drafterOf = (season: SeasonData, draft: Draft, rosterId: number) => draftManager(draft, rosterId) ?? teamOf(season, rosterId).managerId
+
+/** A team as of the draft: its name that season, else its drafter's Sleeper name. */
+function teamAtDraft(season: SeasonData, draft: Draft, rosterId: number): string {
+  if (!season.teams.some((t) => t.rosterId === rosterId)) return `Roster ${rosterId}`
+  return teamLabel(season.year, teamOf(season, rosterId), drafterOf(season, draft, rosterId))
 }
 
 function PickRow({ season, draft, pick }: { season: SeasonData; draft: Draft; pick: DraftPick }) {
@@ -26,8 +26,11 @@ function PickRow({ season, draft, pick }: { season: SeasonData; draft: Draft; pi
       </td>
       <td className={`${TD} text-muted`}>{pick.player.nflTeam ?? '—'}</td>
       <td className={TD}>
-        <ManagerLink managerId={draftManager(draft, pick.rosterId) ?? teamOf(season, pick.rosterId).managerId} />
-        {isTraded(pick) && <span className="ml-2 text-xs text-accent-text">via {drafter(season, draft, pick.originalRosterId)}</span>}
+        {teamAtDraft(season, draft, pick.rosterId)}
+        {isTraded(pick) && <span className="ml-2 text-xs text-accent-text">via {teamAtDraft(season, draft, pick.originalRosterId)}</span>}
+      </td>
+      <td className={TD}>
+        <ManagerLink managerId={drafterOf(season, draft, pick.rosterId)} />
       </td>
     </tr>
   )
@@ -48,6 +51,7 @@ export function DraftTable({ season, draft, picks }: { season: SeasonData; draft
             <th className={TH}>Player</th>
             <th className={TH}>Pos</th>
             <th className={TH}>NFL</th>
+            <th className={TH}>Team</th>
             <th className={TH}>Manager</th>
           </tr>
         </thead>

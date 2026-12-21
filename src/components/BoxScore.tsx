@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import type { LineupPlayer, PlayerMap, SeasonData, SeasonTeam, TeamLineup } from '@/data'
 import { formatPoints } from '@/lib/format'
-import { benchByPoints, managerName } from '@/selectors'
+import { benchByPoints, teamLabel } from '@/selectors'
 import { PosBadge } from './positions'
 
 // The head-to-head box score: the two lineups slot by slot (name | pts | slot | pts | name), then
@@ -45,15 +45,15 @@ function Line({ left, right, players, middle }: { left?: LineupPlayer; right?: L
   )
 }
 
-function Heads({ sides }: { sides: readonly [BoxSide, BoxSide] }) {
+function Heads({ season, sides }: { season: SeasonData; sides: readonly [BoxSide, BoxSide] }) {
   const [a, b] = sides
   return (
     <div className={`${COLS} border-b-2 border-border bg-surface-2 px-2 py-2 sm:px-3`}>
-      <span className="truncate font-bold">{managerName(a.team.managerId, a.team)}</span>
+      <span className="truncate font-bold">{teamLabel(season.year, a.team)}</span>
       <span className="text-right font-mono font-bold tabular-nums">{formatPoints(a.points)}</span>
       <span />
       <span className="font-mono font-bold tabular-nums">{formatPoints(b.points)}</span>
-      <span className="truncate text-right font-bold">{managerName(b.team.managerId, b.team)}</span>
+      <span className="truncate text-right font-bold">{teamLabel(season.year, b.team)}</span>
     </div>
   )
 }
@@ -64,7 +64,7 @@ export function BoxScore({ season, sides, players }: { season: SeasonData; sides
   const benchB = benchByPoints(b.lineup)
   return (
     <div>
-      <Heads sides={sides} />
+      <Heads season={season} sides={sides} />
       {season.starterSlots.map((slot, i) => (
         <Line key={i} left={a.lineup.starters[i]} right={b.lineup.starters[i]} players={players} middle={<PosBadge pos={slot} />} />
       ))}
