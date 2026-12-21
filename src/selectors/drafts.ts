@@ -1,4 +1,5 @@
-import type { Draft, DraftPick } from '@/data/types'
+import type { Draft, DraftPick, SeasonData } from '@/data/types'
+import { teamLabel, teamOf } from './names'
 
 /** "1.04": round and pick in the round, as dynasty leagues write picks. */
 export function pickLabel(pick: Pick<DraftPick, 'round' | 'pickInRound'>): string {
@@ -14,3 +15,14 @@ export function draftManager(draft: Draft, rosterId: number): string | null {
 
 /** "Startup draft" or "Rookie draft". */
 export const draftTitle = (draft: Draft) => (draft.kind === 'startup' ? 'Startup draft' : 'Rookie draft')
+
+/** Who ran a team at the draft: whoever made most of its picks (in 2019 two managers swapped teams after the startup), else that season's manager. */
+export function drafterOf(season: SeasonData, draft: Draft, rosterId: number): string | null {
+  return draftManager(draft, rosterId) ?? season.teams.find((t) => t.rosterId === rosterId)?.managerId ?? null
+}
+
+/** A team as of the draft, as text: its name that season, else its drafter's Sleeper name. */
+export function teamAtDraft(season: SeasonData, draft: Draft, rosterId: number): string {
+  if (!season.teams.some((t) => t.rosterId === rosterId)) return `Roster ${rosterId}`
+  return teamLabel(season.year, teamOf(season, rosterId), drafterOf(season, draft, rosterId))
+}

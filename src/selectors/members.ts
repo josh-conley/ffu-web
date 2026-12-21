@@ -1,7 +1,7 @@
 import { MANAGERS } from '@/config'
 import type { SeasonData, SeasonTeam, TeamRecord } from '@/data/types'
 import { addRecords } from './records'
-import { managerName, sleeperName } from './names'
+import { managerName, seasonTeamName, sleeperName } from './names'
 import { standings } from './standings'
 
 /** One season of a manager's career, with what the season's data derives for their team. */
@@ -38,6 +38,18 @@ export interface ManagerCareer {
   bestFinish: number | null
   /** The rosters they've run, in order of first season. */
   rosterIds: number[]
+  /** Every team name they've used, in order of first use, with its seasons. */
+  teamNames: { name: string; years: string[] }[]
+}
+
+/** A manager's team names, each with the seasons it was used (seasons with no name are skipped). */
+function teamNamesOf(list: readonly ManagerSeason[]): ManagerCareer['teamNames'] {
+  const byName = new Map<string, string[]>()
+  for (const s of list) {
+    const name = seasonTeamName(s.year, s.team)
+    if (name) byName.set(name, [...(byName.get(name) ?? []), s.year])
+  }
+  return [...byName].map(([name, years]) => ({ name, years }))
 }
 
 const ZERO: TeamRecord = { wins: 0, losses: 0, ties: 0 }
@@ -75,6 +87,7 @@ function career(managerId: string, list: ManagerSeason[], latestYear: string): M
     playoffApps: list.filter((s) => s.playoffs).length,
     bestFinish: places.length > 0 ? Math.min(...places) : null,
     rosterIds: [...new Set(list.map((s) => s.team.rosterId))],
+    teamNames: teamNamesOf(list),
   }
 }
 

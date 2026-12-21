@@ -1,6 +1,7 @@
 import type { PickMove, PlayerMap, SeasonData, Transaction } from '@/data'
 import { formatDate } from '@/lib/format'
-import { TRANSACTION_TYPE_LABEL, rosterName as name, type TransactionEntry } from '@/selectors'
+import { TRANSACTION_TYPE_LABEL, rosterName as name, teamOf, type TransactionEntry } from '@/selectors'
+import { TeamName } from './TeamName'
 const player = (players: PlayerMap, id: string) => players[id]?.name ?? `Player ${id}`
 
 function pickText(season: SeasonData, p: PickMove): string {
@@ -18,7 +19,7 @@ function TeamSide({ season, t, rosterId, players }: { season: SeasonData; t: Tra
   const drops = t.type === 'trade' ? [] : t.players.filter((m) => m.from === rosterId && m.to === null).map((m) => player(players, m.playerId))
   return (
     <div className="text-sm">
-      <span className="font-semibold">{name(season, rosterId)}</span>
+      {season.teams.some((x) => x.rosterId === rosterId) ? <TeamName season={season} team={teamOf(season, rosterId)} /> : <span className="font-semibold">{name(season, rosterId)}</span>}
       {gets.length > 0 && (
         <span>
           {' '}

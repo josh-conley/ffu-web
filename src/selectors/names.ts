@@ -52,6 +52,21 @@ export function teamLabel(year: string, team: SeasonTeam, managerId: string | nu
   return seasonTeamName(year, team) ?? (managerId ? sleeperName(managerId) : undefined) ?? team.ownerName ?? 'Vacant'
 }
 
+/**
+ * The username to show beside a team's name: its manager's Sleeper name, unless the label already
+ * is that (a team with no name of its own). Null for a vacant or unregistered team.
+ */
+export function teamUsername(year: string, team: SeasonTeam, managerId: string | null = team.managerId): string | null {
+  const username = managerId ? sleeperName(managerId) : undefined
+  return username && username !== teamLabel(year, team, managerId) ? username : null
+}
+
+/** "Ham Steamers (JoshC94)": a team as plain text, for places that can't hold markup (a select's options). */
+export function teamWithUsername(year: string, team: SeasonTeam): string {
+  const username = teamUsername(year, team)
+  return username ? `${teamLabel(year, team)} (${username})` : teamLabel(year, team)
+}
+
 /** A roster's team label in a season. */
 export function rosterName(season: SeasonData, rosterId: number): string {
   const team = season.teams.find((t) => t.rosterId === rosterId)

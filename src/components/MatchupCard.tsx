@@ -1,6 +1,7 @@
 import type { Game, GameSide, SeasonData } from '@/data'
 import { formatPoints } from '@/lib/format'
-import { gameLabel, rosterName, type WeekStatus } from '@/selectors'
+import { gameLabel, rosterName, teamOf, type WeekStatus } from '@/selectors'
+import { TeamName } from './TeamName'
 
 /** The winner of a decided game, or null for a tie (and for a game still being played). */
 function winnerOf(game: Game, status: WeekStatus): number | null {
@@ -13,7 +14,9 @@ function Row({ season, side, tone, leading }: { season: SeasonData; side: GameSi
   const toneClass = tone === 'won' ? 'border-accent font-semibold' : tone === 'lost' ? 'border-transparent text-muted' : 'border-transparent'
   return (
     <div className={`flex items-center justify-between gap-3 border-l-2 pl-2 ${toneClass}`}>
-      <span className="min-w-0 truncate">{rosterName(season, side.rosterId)}</span>
+      <span className="min-w-0 truncate">
+        <TeamName season={season} team={teamOf(season, side.rosterId)} hover={false} bold={false} />
+      </span>
       <span className={`shrink-0 font-mono tabular-nums ${leading ? 'font-semibold' : ''}`}>{formatPoints(side.points)}</span>
     </div>
   )

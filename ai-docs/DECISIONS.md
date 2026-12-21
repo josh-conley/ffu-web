@@ -21,6 +21,14 @@ reversed that.) So:
 
 `teamLabel` / `rosterName` (selectors/names.ts) are the one place the team rule lives.
 
+Then (same day): **the manager's Sleeper username goes beside a team's name**, "Ham Steamers
+(JoshC94)" (`TeamName`), except where the label already is the username. Hovering or focusing it
+opens a card about the person (years, record, titles, every team name they've used, franchises).
+It's a tooltip (portalled, fixed, nothing focusable inside); the username itself is the link to the
+member page. Inside a matchup card (a button) and in the box-score dialog (the modal's top layer
+sits above any portal) the username is plain text: no link in a button, no card under a modal.
+Standings and Drafts lost their Manager column to it.
+
 ## 2026-12-21: Founding decisions
 
 **One Sleeper mapping, two transports.** `src/data/sleeper` turns Sleeper's responses into the

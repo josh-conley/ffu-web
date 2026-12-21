@@ -1,8 +1,8 @@
 import { FaTrophy } from 'react-icons/fa'
 import type { SeasonData } from '@/data'
 import { formatPoints, ordinal, recordLabel } from '@/lib/format'
-import { standings, teamLabel, type StandingsOrder } from '@/selectors'
-import { ManagerLink } from './ManagerLink'
+import { standings, type StandingsOrder } from '@/selectors'
+import { TeamName } from './TeamName'
 
 const TH = 'px-3 py-2 text-left text-xs font-bold uppercase tracking-wide'
 const TD = 'px-3 py-2 whitespace-nowrap'
@@ -24,7 +24,6 @@ export function StandingsTable({ season, order, compact = false }: { season: Sea
           <tr>
             <th className={`${TH} text-right`}>#</th>
             <th className={TH}>Team</th>
-            {!compact && <th className={TH}>Manager</th>}
             <th className={`${TH} text-right`}>W-L</th>
             {showSplit && <th className={`${TH} text-right`}>H2H</th>}
             {showSplit && <th className={`${TH} text-right`}>Median</th>}
@@ -38,12 +37,9 @@ export function StandingsTable({ season, order, compact = false }: { season: Sea
           {rows.map((r, i) => (
             <tr key={r.team.rosterId} className={r.playoffs ? '' : 'bg-surface-2/40'}>
               <td className={`${TD} text-right font-mono text-muted`}>{i + 1}</td>
-              <td className={`${TD} max-w-[16rem] truncate font-semibold`}>{teamLabel(season.year, r.team)}</td>
-              {!compact && (
-                <td className={TD}>
-                  <ManagerLink managerId={r.team.managerId} team={r.team} />
-                </td>
-              )}
+              <td className={TD}>
+                <TeamName season={season} team={r.team} />
+              </td>
               <td className={NUM}>{recordLabel(r.team.record)}</td>
               {showSplit && <td className={`${NUM} text-muted`}>{recordLabel(r.results.h2h)}</td>}
               {showSplit && <td className={`${NUM} text-muted`}>{recordLabel(r.results.median)}</td>}

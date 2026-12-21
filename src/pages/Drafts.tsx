@@ -8,7 +8,7 @@ import { both, failed } from '@/hooks/useAsyncData'
 import { useDrafts, useSeason } from '@/hooks/useData'
 import { useUpdateUrlParams, useUrlState } from '@/hooks/useUrlState'
 import { useYearParam } from '@/hooks/useYearParam'
-import { draftTitle, teamLabel } from '@/selectors'
+import { draftTitle, teamWithUsername } from '@/selectors'
 import { formatDate } from '@/lib/format'
 
 function DraftPicker({ drafts, value, onChange }: { drafts: Draft[]; value: string; onChange: (id: string) => void }) {
@@ -32,7 +32,7 @@ function TeamFilter({ season, value, onChange }: { season: SeasonData; value: st
         <option value="">All teams</option>
         {season.teams.map((t) => (
           <option key={t.rosterId} value={String(t.rosterId)}>
-            {teamLabel(season.year, t)}
+            {teamWithUsername(season.year, t)}
           </option>
         ))}
       </select>

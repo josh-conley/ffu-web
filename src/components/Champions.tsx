@@ -1,9 +1,9 @@
 import { FaTrophy } from 'react-icons/fa'
 import type { SeasonData } from '@/data'
-import { Link } from 'react-router-dom'
 import { championOf, rosterName, runnerUpOf, teamOf } from '@/selectors'
+import { TeamName } from './TeamName'
 
-/** Every season's champion and the team it beat in the final, newest first. Each champion links to its manager's page. */
+/** Every season's champion and the team it beat in the final, newest first. */
 export function Champions({ seasons }: { seasons: readonly SeasonData[] }) {
   const decided = [...seasons].filter((s) => championOf(s) !== null).sort((a, b) => b.year.localeCompare(a.year))
   return (
@@ -16,13 +16,7 @@ export function Champions({ seasons }: { seasons: readonly SeasonData[] }) {
             <span className="w-12 shrink-0 font-mono font-bold">{s.year}</span>
             <FaTrophy aria-hidden className="shrink-0 text-notable" />
             <span className="min-w-0 flex-1 truncate">
-              {champion.managerId ? (
-                <Link to={`/members/${champion.managerId}`} className="font-semibold hover:text-accent-text hover:underline">
-                  {rosterName(s, champion.rosterId)}
-                </Link>
-              ) : (
-                <span className="font-semibold">{rosterName(s, champion.rosterId)}</span>
-              )}
+              <TeamName season={s} team={champion} />
               {runnerUp !== null && <span className="ml-2 text-sm text-muted">def. {rosterName(s, runnerUp)}</span>}
             </span>
           </li>

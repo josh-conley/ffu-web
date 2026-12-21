@@ -21,7 +21,8 @@ describe('Home', () => {
     const champions = await screen.findByRole('heading', { name: 'Champions' })
     const list = within(champions.closest('section')!).getByRole('list')
     expect(within(list).getByText('2025')).toBeInTheDocument()
-    expect(within(list).getByRole('link', { name: 'Ham Steamers' })).toBeInTheDocument()
+    expect(within(list).getByText('Ham Steamers')).toBeInTheDocument()
+    expect(within(list).getByRole('link', { name: '(JoshC94)' })).toBeInTheDocument()
     expect(within(list).getByText('def. TheMurdockle')).toBeInTheDocument()
   })
 })
@@ -50,9 +51,11 @@ describe('Standings', () => {
     const rows = within(table).getAllByRole('row').slice(1)
     expect(within(rows[0]!).getByText('Champion')).toBeInTheDocument()
     expect(within(table).getByRole('columnheader', { name: 'Median' })).toBeInTheDocument()
-    // Teams go by their team name; the manager has their own column.
+    // Teams go by their team name, their manager's username beside it.
     expect(within(rows[0]!).getByText('Ham Steamers')).toBeInTheDocument()
-    expect(within(rows[0]!).getByRole('link', { name: 'Josh' })).toBeInTheDocument()
+    expect(within(rows[0]!).getByRole('link', { name: '(JoshC94)' })).toBeInTheDocument()
+    // A team with no name already shows the username, so it isn't repeated.
+    expect(within(rows[1]!).getAllByText(/TheMurdockle/)).toHaveLength(1)
     expect(screen.getByRole('region', { name: 'Playoffs' })).toBeInTheDocument()
   })
 })
@@ -91,5 +94,22 @@ describe('Transactions', () => {
     expect(await screen.findByText(/2027 round 1 pick/)).toBeInTheDocument()
     expect(screen.getByText(/Ham Steamers/, { selector: 'span.font-semibold' })).toBeInTheDocument()
     expect(screen.getByText(/\(\$12\)/)).toBeInTheDocument()
+  })
+})
+
+describe('manager hover card', () => {
+  it("shows who a team's manager is on hover, and their team names over time", async () => {
+    at('/standings?year=2025')
+    // In the table and again in the bracket; the table's is first.
+    const [user] = await screen.findAllByRole('link', { name: '(JoshC94)' })
+    if (!user) throw new Error('no username link')
+    await userEvent.hover(user)
+    const card = await screen.findByRole('tooltip')
+    expect(user).toHaveAttribute('aria-describedby', card.id)
+    expect(within(card).getByText('Josh')).toBeInTheDocument()
+    expect(await within(card).findByText(/2025–26 · 2 seasons · current member/)).toBeInTheDocument()
+    expect(within(card).getByText('Ham Steamers')).toBeInTheDocument()
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
   })
 })

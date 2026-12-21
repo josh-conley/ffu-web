@@ -1,6 +1,7 @@
 import type { BracketMatch, BracketSource, Game, SeasonData } from '@/data'
 import { formatPoints, ordinal } from '@/lib/format'
-import { gameLabel, playoffTeams, rosterName } from '@/selectors'
+import { gameLabel, playoffTeams, teamOf } from '@/selectors'
+import { TeamName } from './TeamName'
 
 /** The game a bracket match was played as, once it has been. */
 function gameFor(season: SeasonData, kind: Game['kind'], m: BracketMatch): Game | undefined {
@@ -13,7 +14,7 @@ function Slot({ season, rosterId, source, points, won }: { season: SeasonData; r
   const tone = won === true ? 'border-accent font-semibold' : won === false ? 'border-transparent text-muted' : 'border-transparent'
   return (
     <div className={`flex items-center justify-between gap-2 border-l-2 pl-2 ${tone}`}>
-      <span className="min-w-0 truncate">{rosterId === null ? <span className="italic text-muted">{sourceText(source)}</span> : rosterName(season, rosterId)}</span>
+      <span className="min-w-0 truncate">{rosterId === null ? <span className="italic text-muted">{sourceText(source)}</span> : <TeamName season={season} team={teamOf(season, rosterId)} bold={false} />}</span>
       {points !== undefined && <span className="shrink-0 font-mono tabular-nums">{formatPoints(points)}</span>}
     </div>
   )
