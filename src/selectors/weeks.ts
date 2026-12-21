@@ -1,5 +1,6 @@
 import type { Game, SeasonData } from '@/data/types'
 import { playoffTeams } from './placements'
+import { consolationFormat } from './seeds'
 import { ordinal } from '@/lib/format'
 
 export type WeekStatus = 'final' | 'live' | 'upcoming'
@@ -37,15 +38,25 @@ function winnersRoundName(rounds: number, round: number): string {
 }
 
 /**
- * What a bracket game is for: "Championship", "3rd place", "Semifinal"; the consolation bracket's
- * placement games decide 7th and down. Null for a regular-season game.
+ * What a bracket match is for, played or not: "Championship", "3rd place", "Semifinal"; the losers
+ * bracket's placement matches are named for the places they decide (see consolationLabel).
  */
+export function bracketLabel(season: SeasonData, kind: 'playoff' | 'consolation', round: number, place: number | null): string {
+  if (kind === 'consolation') return consolationLabel(season, place)
+  if (place === 1) return 'Championship'
+  return place !== null ? `${ordinal(place)} place` : winnersRoundName(season.playoffWeeks.length, round)
+}
+
+/** A game's bracket label; null for a regular-season game. */
 export function gameLabel(season: SeasonData, game: Game): string | null {
-  if (!game.bracket) return null
-  const { place, round } = game.bracket
-  if (game.kind === 'playoff') {
-    if (place === 1) return 'Championship'
-    return place !== null ? `${ordinal(place)} place` : winnersRoundName(season.playoffWeeks.length, round)
+  return game.bracket && game.kind !== 'regular' ? bracketLabel(season, game.kind, game.bracket.round, game.bracket.place) : null
+}
+
+/** A losers-bracket match: named for the place it decides, the toilet bowl's final for the 12th it decides. */
+function consolationLabel(season: SeasonData, place: number | null): string {
+  if (consolationFormat(season) === 'toilet_bowl') {
+    if (place === null) return 'Toilet Bowl'
+    return place === 1 ? 'Toilet Bowl final (12th place)' : `${ordinal(season.teams.length - place)} place`
   }
   return place !== null ? `${ordinal(playoffTeams(season).size + place)} place` : 'Consolation'
 }

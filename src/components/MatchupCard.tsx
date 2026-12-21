@@ -27,11 +27,12 @@ function MedianTag({ result }: { result: MedianResult }) {
   )
 }
 
-function Row({ season, side, tone, leading, median }: { season: SeasonData; side: GameSide; tone: 'won' | 'lost' | 'even'; leading: boolean; median?: MedianResult }) {
+function Row({ season, side, tone, leading, median, seed }: { season: SeasonData; side: GameSide; tone: 'won' | 'lost' | 'even'; leading: boolean; median?: MedianResult; seed?: number }) {
   const toneClass = tone === 'won' ? 'border-accent font-semibold' : tone === 'lost' ? 'border-transparent text-muted' : 'border-transparent'
   return (
     <div className={`flex items-center justify-between gap-3 border-l-2 pl-2 ${toneClass}`}>
       <span className="min-w-0 truncate">
+        {seed !== undefined && <span className="mr-1.5 font-mono text-[11px] text-muted">#{seed}</span>}
         <TeamName season={season} team={teamOf(season, side.rosterId)} hover={false} bold={false} />
       </span>
       <span className="flex shrink-0 items-center gap-2">
@@ -55,6 +56,7 @@ export function MatchupCard({
   status,
   onOpen,
   median,
+  seeds,
 }: {
   season: SeasonData
   game: Game
@@ -62,6 +64,8 @@ export function MatchupCard({
   onOpen: () => void
   /** Each team's median-game result, for a final regular-season week. */
   median?: ReadonlyMap<number, MedianResult>
+  /** Seeds, shown on bracket games. */
+  seeds?: ReadonlyMap<number, number>
 }) {
   const winner = winnerOf(game, status)
   const [a, b] = game.sides
@@ -91,6 +95,7 @@ export function MatchupCard({
             tone={status !== 'final' ? 'even' : winner === null ? 'even' : side.rosterId === winner ? 'won' : 'lost'}
             leading={status === 'live' && side.rosterId === leader}
             median={median?.get(side.rosterId)}
+            seed={game.bracket ? seeds?.get(side.rosterId) : undefined}
           />
         ))}
       </div>

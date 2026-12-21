@@ -23,6 +23,7 @@ export function StandingsTable({ season, order, compact = false }: { season: Sea
         <thead className="bg-accent text-accent-fg">
           <tr>
             <th className={`${TH} text-right`}>#</th>
+            {!compact && <th className={`${TH} text-right`}>Seed</th>}
             <th className={TH}>Team</th>
             <th className={`${TH} text-right`}>W-L</th>
             {showSplit && <th className={`${TH} text-right`}>H2H</th>}
@@ -37,6 +38,7 @@ export function StandingsTable({ season, order, compact = false }: { season: Sea
           {rows.map((r, i) => (
             <tr key={r.team.rosterId} className={r.playoffs ? '' : 'bg-surface-2/40'}>
               <td className={`${TD} text-right font-mono text-muted`}>{i + 1}</td>
+              {!compact && <td className={`${TD} text-right font-mono`}>{r.seed}</td>}
               <td className={TD}>
                 <TeamName season={season} team={r.team} />
               </td>

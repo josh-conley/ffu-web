@@ -8,11 +8,11 @@ import { failed } from '@/hooks/useAsyncData'
 import { useSeason } from '@/hooks/useData'
 import { useUrlState } from '@/hooks/useUrlState'
 import { useYearParam } from '@/hooks/useYearParam'
-import { defaultStandingsOrder, type StandingsOrder } from '@/selectors'
+import { consolationFormat, defaultStandingsOrder, type StandingsOrder } from '@/selectors'
 
 const ORDERS: { id: StandingsOrder; label: string }[] = [
   { id: 'finish', label: 'Final' },
-  { id: 'record', label: 'Regular season' },
+  { id: 'record', label: 'Seeds' },
 ]
 
 function SeasonStandings({ season, seasons, setYear }: { season: SeasonData; seasons: SeasonSummary[]; setYear: (y: string) => void }) {
@@ -32,11 +32,12 @@ function SeasonStandings({ season, seasons, setYear }: { season: SeasonData; sea
       </div>
       <StandingsTable season={season} order={order} />
       <p className="text-xs text-muted">
-        W-L counts the weekly game against the league median, as Sleeper does. Regular-season order is by record, then points, which is Sleeper&apos;s own standings order; the
-        playoff field also takes in every division winner, so it can differ.
+        W-L counts the weekly game against the league median, as Sleeper does. Seeds follow the bylaws: the top two division champions are 1 and 2, the other division
+        champion and the best three remaining records are 3–6, and everyone else follows by record (ties on points). Before the regular season ends, that&apos;s the
+        seeding if it ended today.
       </p>
       <Bracket season={season} kind="playoff" title="Playoffs" />
-      <Bracket season={season} kind="consolation" title="Consolation bracket (7th–12th)" />
+      <Bracket season={season} kind="consolation" title={consolationFormat(season) === 'toilet_bowl' ? 'Toilet Bowl (7th–12th, losers advance)' : 'Consolation bracket (7th–12th)'} />
     </div>
   )
 }

@@ -1,6 +1,6 @@
 import type { BracketMatch, BracketSource, Game, SeasonData } from '@/data'
-import { formatPoints, ordinal } from '@/lib/format'
-import { gameLabel, playoffTeams, teamOf } from '@/selectors'
+import { formatPoints } from '@/lib/format'
+import { bracketLabel, consolationFormat, seeds, teamOf } from '@/selectors'
 import { TeamName } from './TeamName'
 
 /** The game a bracket match was played as, once it has been. */
@@ -8,37 +8,69 @@ function gameFor(season: SeasonData, kind: Game['kind'], m: BracketMatch): Game 
   return season.games.find((g) => g.kind === kind && g.bracket?.round === m.round && g.bracket.match === m.match)
 }
 
-const sourceText = (s: BracketSource | null) => (s ? `${s.outcome === 'winner' ? 'Winner' : 'Loser'} of match ${s.match}` : 'TBD')
+/**
+ * Where an undecided slot's team comes from. Sleeper's "winner" of a match is the team that moves
+ * on, which in a toilet bowl is the one that LOST the game, so it's named for the game's result.
+ */
+function sourceText(s: BracketSource | null, toilet: boolean): string {
+  if (!s) return 'TBD'
+  const advanced = s.outcome === 'winner'
+  return `${advanced !== toilet ? 'Winner' : 'Loser'} of match ${s.match}`
+}
 
-function Slot({ season, rosterId, source, points, won }: { season: SeasonData; rosterId: number | null; source: BracketSource | null; points?: number; won: boolean | null }) {
+interface SlotProps {
+  season: SeasonData
+  rosterId: number | null
+  source: BracketSource | null
+  toilet: boolean
+  points?: number
+  won: boolean | null
+  seed?: number
+}
+
+function Slot({ season, rosterId, source, toilet, points, won, seed }: SlotProps) {
   const tone = won === true ? 'border-accent font-semibold' : won === false ? 'border-transparent text-muted' : 'border-transparent'
   return (
     <div className={`flex items-center justify-between gap-2 border-l-2 pl-2 ${tone}`}>
-      <span className="min-w-0 truncate">{rosterId === null ? <span className="italic text-muted">{sourceText(source)}</span> : <TeamName season={season} team={teamOf(season, rosterId)} bold={false} />}</span>
+      <span className="min-w-0 truncate">
+        {seed !== undefined && <span className="mr-1.5 font-mono text-[11px] text-muted">#{seed}</span>}
+        {rosterId === null ? <span className="italic text-muted">{sourceText(source, toilet)}</span> : <TeamName season={season} team={teamOf(season, rosterId)} bold={false} />}
+      </span>
       {points !== undefined && <span className="shrink-0 font-mono tabular-nums">{formatPoints(points)}</span>}
     </div>
   )
 }
 
-function matchTitle(season: SeasonData, kind: Game['kind'], m: BracketMatch, game: Game | undefined): string {
-  if (game) return gameLabel(season, game) ?? ''
-  const offset = kind === 'playoff' ? 0 : playoffTeams(season).size
-  if (m.place === 1 && kind === 'playoff') return 'Championship'
-  return m.place !== null ? `${ordinal(offset + m.place)} place` : `Match ${m.match}`
+/** Who won the match's game: the higher score (a toilet bowl's advancing team lost it), else Sleeper's call on a tie. */
+function gameWinner(game: Game | undefined, m: BracketMatch, toilet: boolean): number | null {
+  const [a, b] = game?.sides ?? []
+  if (m.winner === null || !a || !b) return null
+  if (a.points !== b.points) return a.points > b.points ? a.rosterId : b.rosterId
+  return toilet ? m.loser : m.winner
 }
 
-function MatchBox({ season, kind, m }: { season: SeasonData; kind: Game['kind']; m: BracketMatch }) {
+function MatchBox({ season, kind, m }: { season: SeasonData; kind: 'playoff' | 'consolation'; m: BracketMatch }) {
   const game = gameFor(season, kind, m)
-  const pointsOf = (rosterId: number | null) => game?.sides.find((s) => s.rosterId === rosterId)?.points
-  const wonOf = (rosterId: number | null) => (m.winner === null || rosterId === null ? null : m.winner === rosterId)
-  const title = matchTitle(season, kind, m, game)
+  const toilet = kind === 'consolation' && consolationFormat(season) === 'toilet_bowl'
+  const winner = gameWinner(game, m, toilet)
+  const seedOf = seeds(season)
+  const title = bracketLabel(season, kind, m.round, m.place)
   return (
     <div className="border border-border bg-surface p-2.5 text-sm shadow-sm">
       <div className={`mb-1.5 text-[11px] font-bold uppercase tracking-wide ${m.place === 1 && kind === 'playoff' ? 'text-notable' : 'text-muted'}`}>
-        <span className="mr-1 font-mono">#{m.match}</span> {title}
+        <span className="mr-1 font-mono font-normal normal-case">M{m.match}</span> {title}
       </div>
       {m.rosterIds.map((rosterId, i) => (
-        <Slot key={i} season={season} rosterId={rosterId} source={m.sources[i] ?? null} points={pointsOf(rosterId)} won={wonOf(rosterId)} />
+        <Slot
+          key={i}
+          season={season}
+          rosterId={rosterId}
+          source={m.sources[i] ?? null}
+          toilet={toilet}
+          points={game?.sides.find((s) => s.rosterId === rosterId)?.points}
+          won={winner === null || rosterId === null ? null : winner === rosterId}
+          seed={rosterId === null ? undefined : seedOf.get(rosterId)}
+        />
       ))}
     </div>
   )
@@ -46,7 +78,7 @@ function MatchBox({ season, kind, m }: { season: SeasonData; kind: Game['kind'];
 
 /**
  * A bracket as Sleeper recorded it, one column per round. Teams with a bye enter in round 2.
- * Seeds aren't shown: Sleeper doesn't store them (see DECISIONS 2026-12-21).
+ * Each team carries its seed (the bylaws', seeds.ts).
  */
 export function Bracket({ season, kind, title }: { season: SeasonData; kind: 'playoff' | 'consolation'; title: string }) {
   const matches = kind === 'playoff' ? season.brackets.winners : season.brackets.consolation

@@ -2,6 +2,25 @@
 
 Short notes on choices that aren't obvious from the code. Newest first.
 
+## 2026-12-21: Seeds by the bylaws; consolation bracket vs toilet bowl
+
+Josh supplied the 2024 and 2026 playoff bylaws: the top 2 division champions are seeds 1-2; the
+other division champion and the three best remaining records fill 3-6; everyone is seeded 1-12 by
+record. `selectors/seeds.ts` implements that (ties on points for, Sleeper's tiebreaker). Checked
+against Sleeper's actual brackets for every season, 2019-2026 (4 divisions in 2019-20, 3 since):
+the byes are always seeds 1-2 and round one always 3 v 6 and 4 v 5. The sync now re-checks it
+(`seedingDiscrepancies`). The site shows seeds in Standings (whose regular-season order IS the
+seeding), on bracket slots and on playoff matchup cards. 2025's bracket carries `t1_original`: the
+commissioner swapped two round-one teams, and the corrected bracket matches the bylaws.
+
+The losers bracket changed format: a **consolation** bracket 2019-25 (seeds 7-8 get the byes,
+winners advance, its final is for 7th) and a **toilet bowl** in 2026 (bylaws: seeds 11-12 get the
+byes, losers advance, the final is the 12th-place game in week 17). Sleeper stores both the same
+way, so `consolationFormat` reads it from who got the byes. Places come from the games' scores (the
+higher score always takes the better place); only a tied game falls back on Sleeper's `w`, which
+in a toilet bowl is the team that advanced by losing. That reading of `w` is an assumption until a
+toilet-bowl game finishes (2026 week 15); every place that isn't a tie doesn't depend on it.
+
 ## 2026-12-21: Team names across the board
 
 Josh: seeing a team name on some pages and a username on others was confusing; use team names
@@ -72,15 +91,9 @@ median reproduces Sleeper's W-L for every team-season: it does, for all of 2019�
 ~4 points (stat corrections applied to games after totals froze, mostly 2019–20), the same as in
 ffu-web. Totals show Sleeper's number; the sync only flags gaps over 5.
 
-**No playoff seeds.** Sleeper's v1 API doesn't store seeds, and reconstructing them didn't work:
-division winners always make the field, but byes and seed order don't follow any single rule across
-2021, 2024 and 2026 (2025's bracket even carries `t1_original`, a manual swap). The brackets are
-shown exactly as Sleeper recorded them; the regular-season table orders by record then points,
-which is Sleeper's standings order, and says it isn't the seeding.
-
-**The losers bracket is a consolation bracket.** Its game winners advance (checked against the
-scores in 2019 and 2025), so its placement games decide 7th, 9th and 11th. Final places 1–12 come
-from the two brackets' placement games.
+**Playoff seeds and the losers bracket: superseded** by "Seeds by the bylaws" (2026-12-21, below
+in time, above on the page). The first take here was that seeds couldn't be reconstructed and that
+every losers bracket was a consolation bracket; both were wrong.
 
 **Second-chance drafts are commissioner batches.** In Sleeper they appear only as a day's worth of
 commissioner moves among the rosters involved. The transaction log folds a commissioner's moves on

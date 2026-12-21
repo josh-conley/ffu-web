@@ -1,4 +1,5 @@
 import type { BracketMatch, SeasonData } from '@/data/types'
+import { consolationFormat } from './seeds'
 
 /** The teams in a bracket. */
 function bracketTeams(bracket: readonly BracketMatch[]): Set<number> {
@@ -10,25 +11,41 @@ export function playoffTeams(season: SeasonData): Set<number> {
   return bracketTeams(season.brackets.winners)
 }
 
-/** Places decided by a bracket's placement games, offset by the places above that bracket. */
-function placesFrom(bracket: readonly BracketMatch[], offset: number, into: Map<number, number>): void {
-  for (const m of bracket) {
-    if (m.place === null || m.winner === null || m.loser === null) continue
-    into.set(m.winner, offset + m.place)
-    into.set(m.loser, offset + m.place + 1)
-  }
+/**
+ * A decided losers-bracket placement match's two teams, better-placed first: whoever scored more.
+ * A tie goes by Sleeper's call (the bylaws' top-scorer tiebreak), whose "winner" is the team that
+ * advanced: the better one in a consolation bracket, the worse one in a toilet bowl.
+ */
+function byScore(season: SeasonData, m: BracketMatch, toilet: boolean): [number, number] | null {
+  if (m.winner === null || m.loser === null) return null
+  const game = season.games.find((g) => g.kind === 'consolation' && g.bracket?.round === m.round && g.bracket.match === m.match)
+  const [a, b] = game?.sides ?? []
+  if (!a || !b || a.points === b.points) return toilet ? [m.loser, m.winner] : [m.winner, m.loser]
+  return a.points > b.points ? [a.rosterId, b.rosterId] : [b.rosterId, a.rosterId]
 }
 
 /**
- * Each team's final place, 1-12, from Sleeper's two brackets. The winners bracket's placement
- * games decide 1st-6th (its final, third-place and fifth-place games); the consolation bracket's
- * decide the rest, from 7th down. Only placement games already played count, so mid-playoffs some
- * teams have no place yet.
+ * Each team's final place, 1-12, from the two brackets' placement games (only those played).
+ * Winners bracket: its final, 3rd- and 5th-place games decide 1st-6th. Losers bracket: as a
+ * consolation bracket (2019-25) its games decide 7th, 9th and 11th, winners moving up; as a toilet
+ * bowl (2026 on) they decide the bottom up, its final being the 12th-place game.
  */
 export function finalPlaces(season: SeasonData): Map<number, number> {
   const places = new Map<number, number>()
-  placesFrom(season.brackets.winners, 0, places)
-  placesFrom(season.brackets.consolation, bracketTeams(season.brackets.winners).size, places)
+  for (const m of season.brackets.winners) {
+    if (m.place === null || m.winner === null || m.loser === null) continue
+    places.set(m.winner, m.place)
+    places.set(m.loser, m.place + 1)
+  }
+  const above = playoffTeams(season).size
+  const toilet = consolationFormat(season) === 'toilet_bowl'
+  for (const m of season.brackets.consolation) {
+    const pair = m.place === null ? null : byScore(season, m, toilet)
+    if (!pair || m.place === null) continue
+    const better = toilet ? season.teams.length - m.place : above + m.place
+    places.set(pair[0], better)
+    places.set(pair[1], better + 1)
+  }
   return places
 }
 

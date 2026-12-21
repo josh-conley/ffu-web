@@ -17,8 +17,11 @@ Local only for now (no GitHub remote yet); see ai-docs/TODO.md for hosting.
   (`src/config/seasons.ts`). Superflex, 4 taxi, 3 IR, FAAB waivers.
 - **Median game**: every regular-season week is two results, head-to-head plus one against the
   league median. Sleeper's W-L includes both (14 weeks → 28 results).
-- Playoffs: 6 teams, 3 rounds (weeks 14–16 in 2019–20, 15–17 since); division winners get in.
-  The losers bracket is a **consolation** bracket (winners advance) that decides 7th–12th.
+- Playoffs: 6 teams, 3 rounds (weeks 14–16 in 2019–20, 15–17 since). Seeds per the bylaws: top 2
+  division champions are 1–2 (byes), the other division champion(s) and best records fill 3–6,
+  everyone 1–12 by record (`selectors/seeds.ts`, verified against every season's bracket).
+  The losers bracket decides 7th–12th: a **consolation** bracket 2019–25 (winners advance), a
+  **toilet bowl** from 2026 (losers advance; its final is the 12th-place game).
 - A **franchise** is a roster slot (`rosterId` 1–12): it keeps its players and picks season to
   season while managers come and go. Draft picks can be traded.
 - **Second-chance drafts**: when new members replace old ones, the departing rosters (plus those
