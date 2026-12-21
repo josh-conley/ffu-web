@@ -1,6 +1,6 @@
 import type { Game, GameSide, SeasonData } from '@/data'
 import { formatPoints } from '@/lib/format'
-import { gameLabel, rosterName, teamOf, type WeekStatus } from '@/selectors'
+import { gameLabel, rosterName, teamOf, type MedianResult, type WeekStatus } from '@/selectors'
 import { TeamName } from './TeamName'
 
 /** The winner of a decided game, or null for a tie (and for a game still being played). */
@@ -10,14 +10,34 @@ function winnerOf(game: Game, status: WeekStatus): number | null {
   return a.points === b.points ? null : a.points > b.points ? a.rosterId : b.rosterId
 }
 
-function Row({ season, side, tone, leading }: { season: SeasonData; side: GameSide; tone: 'won' | 'lost' | 'even'; leading: boolean }) {
+const MEDIAN_TAG: Record<MedianResult, { text: string; label: string; className: string }> = {
+  win: { text: 'MED W', label: 'beat the league median', className: 'bg-positive/15 text-positive' },
+  loss: { text: 'MED L', label: 'below the league median', className: 'bg-surface-2 text-muted' },
+  tie: { text: 'MED T', label: 'tied the league median', className: 'bg-surface-2 text-text' },
+}
+
+/** The team's median game that week: a second win or loss, against the league median score. */
+function MedianTag({ result }: { result: MedianResult }) {
+  const tag = MEDIAN_TAG[result]
+  return (
+    <span title={`Median game: ${tag.label}`} className={`shrink-0 px-1 py-px font-mono text-[10px] font-semibold ${tag.className}`}>
+      <span aria-hidden>{tag.text}</span>
+      <span className="sr-only">, {tag.label}</span>
+    </span>
+  )
+}
+
+function Row({ season, side, tone, leading, median }: { season: SeasonData; side: GameSide; tone: 'won' | 'lost' | 'even'; leading: boolean; median?: MedianResult }) {
   const toneClass = tone === 'won' ? 'border-accent font-semibold' : tone === 'lost' ? 'border-transparent text-muted' : 'border-transparent'
   return (
     <div className={`flex items-center justify-between gap-3 border-l-2 pl-2 ${toneClass}`}>
       <span className="min-w-0 truncate">
         <TeamName season={season} team={teamOf(season, side.rosterId)} hover={false} bold={false} />
       </span>
-      <span className={`shrink-0 font-mono tabular-nums ${leading ? 'font-semibold' : ''}`}>{formatPoints(side.points)}</span>
+      <span className="flex shrink-0 items-center gap-2">
+        {median && <MedianTag result={median} />}
+        <span className={`font-mono tabular-nums ${leading ? 'font-semibold' : ''}`}>{formatPoints(side.points)}</span>
+      </span>
     </div>
   )
 }
@@ -29,7 +49,20 @@ const STATUS_NOTE: Partial<Record<WeekStatus, string>> = { live: 'In progress', 
  * One game: both teams and their scores, the winner marked once it's final (a live game only bolds
  * the leader). The whole card opens the box score.
  */
-export function MatchupCard({ season, game, status, onOpen }: { season: SeasonData; game: Game; status: WeekStatus; onOpen: () => void }) {
+export function MatchupCard({
+  season,
+  game,
+  status,
+  onOpen,
+  median,
+}: {
+  season: SeasonData
+  game: Game
+  status: WeekStatus
+  onOpen: () => void
+  /** Each team's median-game result, for a final regular-season week. */
+  median?: ReadonlyMap<number, MedianResult>
+}) {
   const winner = winnerOf(game, status)
   const [a, b] = game.sides
   const leader = a.points === b.points ? null : a.points > b.points ? a.rosterId : b.rosterId
@@ -57,6 +90,7 @@ export function MatchupCard({ season, game, status, onOpen }: { season: SeasonDa
             side={side}
             tone={status !== 'final' ? 'even' : winner === null ? 'even' : side.rosterId === winner ? 'won' : 'lost'}
             leading={status === 'live' && side.rosterId === leader}
+            median={median?.get(side.rosterId)}
           />
         ))}
       </div>

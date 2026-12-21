@@ -38,9 +38,19 @@ describe('Matchups', () => {
     expect(within(dialog).getAllByText('Empty')).toHaveLength(2)
   })
 
-  it('shows the median line for a final regular-season week', async () => {
+  it("shows the week's median and each team's median-game result", async () => {
     at('/matchups?year=2025&week=1')
     expect(await screen.findByText('95.00')).toBeInTheDocument()
+    // Week 1: 120 and 100 beat the 95 median; 90 and 80 didn't.
+    const card = screen.getByRole('button', { name: /Ham Steamers vs TheMurdockle/ })
+    expect(within(card).getAllByText('MED W')).toHaveLength(2)
+    expect(within(screen.getByRole('button', { name: /Yensen vs jvermeulen/ })).getAllByText('MED L')).toHaveLength(2)
+  })
+
+  it('has no median results in the playoffs', async () => {
+    at('/matchups?year=2025&week=3')
+    expect(await screen.findByText('Championship')).toBeInTheDocument()
+    expect(screen.queryByText(/MED/)).not.toBeInTheDocument()
   })
 })
 

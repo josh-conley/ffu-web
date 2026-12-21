@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Game, SeasonData } from '@/data'
 import { formatPoints } from '@/lib/format'
-import { gamesInWeek, isPlayoffWeek, teamLabel, weekStatus, weeklyMedians } from '@/selectors'
+import { gamesInWeek, isPlayoffWeek, medianResults, teamLabel, weekStatus, weeklyMedians } from '@/selectors'
 import { BoxScoreDialog } from './BoxScoreDialog'
 import { MatchupCard } from './MatchupCard'
 
@@ -12,7 +12,7 @@ function MedianNote({ season, week }: { season: SeasonData; week: number }) {
   if (median === undefined) return null
   return (
     <p className="text-sm text-muted">
-      League median <span className="font-mono font-semibold text-text">{formatPoints(median)}</span>: every team above it also banks a win this week, every team below it a loss.
+      League median <span className="font-mono font-semibold text-text">{formatPoints(median)}</span>: every team above it also banks a win this week (MED W), every team below it a loss (MED L).
     </p>
   )
 }
@@ -30,6 +30,7 @@ export function WeekGames({ season, week }: { season: SeasonData; week: number }
   const [open, setOpen] = useState<Game | null>(null)
   const games = gamesInWeek(season, week)
   const status = weekStatus(season, week)
+  const median = medianResults(season, week)
   const order = { playoff: 0, regular: 0, consolation: 1 }
   const sorted = [...games].sort((a, b) => order[a.kind] - order[b.kind])
   if (games.length === 0) return <p className="text-muted">No games this week.</p>
@@ -39,7 +40,7 @@ export function WeekGames({ season, week }: { season: SeasonData; week: number }
       <ul className="grid gap-3 sm:grid-cols-2">
         {sorted.map((g) => (
           <li key={`${g.sides[0].rosterId}-${g.sides[1].rosterId}`}>
-            <MatchupCard season={season} game={g} status={status} onOpen={() => setOpen(g)} />
+            <MatchupCard season={season} game={g} status={status} onOpen={() => setOpen(g)} median={median} />
           </li>
         ))}
       </ul>

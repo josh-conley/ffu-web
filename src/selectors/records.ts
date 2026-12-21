@@ -68,3 +68,19 @@ export function winPct(r: TeamRecord): number {
   const n = r.wins + r.losses + r.ties
   return n === 0 ? 0 : (r.wins + r.ties / 2) / n
 }
+
+export type MedianResult = 'win' | 'loss' | 'tie'
+
+/**
+ * Each team's result against the median in a final regular-season week (the median game), or an
+ * empty map when the week has none: a playoff week, a week still being played, or a league without it.
+ */
+export function medianResults(season: SeasonData, week: number): Map<number, MedianResult> {
+  const out = new Map<number, MedianResult>()
+  const median = season.medianGame ? weeklyMedians(season).get(week) : undefined
+  if (median === undefined) return out
+  for (const g of finalRegularGames(season).filter((game) => game.week === week)) {
+    for (const s of g.sides) out.set(s.rosterId, s.points > median ? 'win' : s.points < median ? 'loss' : 'tie')
+  }
+  return out
+}

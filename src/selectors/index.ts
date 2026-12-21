@@ -1,3 +1,4 @@
+export { medianResults, type MedianResult } from './records'
 export { teamResults, weeklyMedians, finalRegularGames, median, addRecords, winPct, type TeamResults } from './records'
 export { finalPlaces, championOf, runnerUpOf, playoffTeams } from './placements'
 export { displayName, managerName, sleeperName, teamOf, rosterName, seasonTeamName, teamLabel, teamUsername, teamWithUsername } from './names'

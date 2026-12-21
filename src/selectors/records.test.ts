@@ -1,6 +1,6 @@
 import { fourTeamSeason, game, season, team } from '@/test/seasonFixture'
 import { seasonDiscrepancies } from './consistency'
-import { median, teamResults, weeklyMedians, winPct } from './records'
+import { median, medianResults, teamResults, weeklyMedians, winPct } from './records'
 
 describe('median', () => {
   it('is the middle score, or the mean of the middle two', () => {
@@ -62,5 +62,22 @@ describe('seasonDiscrepancies', () => {
     const s = fourTeamSeason({ lastFinalWeek: 1 })
     s.teams[0] = team(1, 'a', { record: { wins: 9, losses: 9, ties: 0 } })
     expect(seasonDiscrepancies(s)).toEqual([])
+  })
+})
+
+describe('medianResults', () => {
+  it("gives each team's median game in a final regular-season week, and nothing otherwise", () => {
+    const s = fourTeamSeason()
+    expect(medianResults(s, 1)).toEqual(
+      new Map([
+        [1, 'win'],
+        [2, 'win'],
+        [3, 'loss'],
+        [4, 'loss'],
+      ]),
+    )
+    expect(medianResults(s, 3).size).toBe(0)
+    expect(medianResults({ ...s, medianGame: false }, 1).size).toBe(0)
+    expect(medianResults({ ...s, lastFinalWeek: 0, status: 'in_season', currentWeek: 1 }, 1).size).toBe(0)
   })
 })
