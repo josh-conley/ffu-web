@@ -1,7 +1,7 @@
 import { fourTeamSeason, game, team } from '@/test/seasonFixture'
 import { headToHead } from './headToHead'
 import { franchiseLineages, managerCareers } from './members'
-import { managerName, teamName } from './names'
+import { displayName, managerName, rosterName, seasonTeamName, sleeperName } from './names'
 
 // Two seasons: in 2025 manager "e" takes over roster 4 from "d", and "a" wins again.
 const y2024 = fourTeamSeason()
@@ -61,11 +61,34 @@ describe('headToHead', () => {
 })
 
 describe('names', () => {
-  it("falls back from team name to manager, and from config to the owner's Sleeper name", () => {
-    expect(managerName('joshc94')).toBe('JoshC94')
+  it('names a manager by first name, from config', () => {
+    expect(managerName('joshc94')).toBe('Josh')
+    expect(sleeperName('joshc94')).toBe('JoshC94')
+  })
+
+  it('adds the last initial only when two managers share a first name', () => {
+    expect(managerName('tboiz')).toBe('Tyler S.')
+    expect(managerName('tcooldagoat')).toBe('Tyler C.')
+    // ffu-web knows Derek's initial, but no other Derek has played here.
+    expect(managerName('dmandre161')).toBe('Derek')
+    expect(displayName({ id: 'x', firstName: 'Josh', lastInitial: 'C', sleeperName: 'x', sleeperUserIds: [] })).toBe('Josh')
+  })
+
+  it('falls back to the Sleeper name, then the owner Sleeper listed, then vacant', () => {
+    expect(managerName('bauers')).toBe('BauerS')
     expect(managerName(null, { ownerName: 'Newbie' })).toBe('Newbie')
     expect(managerName(null)).toBe('Vacant')
-    expect(teamName(team(3, 'joshc94', { teamName: null }))).toBe('JoshC94')
-    expect(teamName(team(3, 'joshc94', { teamName: 'Ham Steamers' }))).toBe('Ham Steamers')
+  })
+
+  it('names a roster by its manager that season', () => {
+    const s = fourTeamSeason({ teams: [team(1, 'joshc94', { teamName: 'Ham Steamers' })] })
+    expect(rosterName(s, 1)).toBe('Josh')
+    expect(rosterName(s, 9)).toBe('Roster 9')
+  })
+
+  it("takes Sleeper's team name, else the league's, else none", () => {
+    expect(seasonTeamName('2025', { rosterId: 3, teamName: 'Ham Steamers' })).toBe('Ham Steamers')
+    expect(seasonTeamName('2019', { rosterId: 7, teamName: null })).toBe('Professional Fun Raisers')
+    expect(seasonTeamName('2019', { rosterId: 6, teamName: null })).toBeNull()
   })
 })

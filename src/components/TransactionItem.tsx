@@ -1,8 +1,6 @@
 import type { PickMove, PlayerMap, SeasonData, Transaction } from '@/data'
 import { formatDate } from '@/lib/format'
-import { TRANSACTION_TYPE_LABEL, teamName, teamOf, type TransactionEntry } from '@/selectors'
-
-const name = (season: SeasonData, rosterId: number) => (season.teams.some((t) => t.rosterId === rosterId) ? teamName(teamOf(season, rosterId)) : `Roster ${rosterId}`)
+import { TRANSACTION_TYPE_LABEL, rosterName as name, type TransactionEntry } from '@/selectors'
 const player = (players: PlayerMap, id: string) => players[id]?.name ?? `Player ${id}`
 
 function pickText(season: SeasonData, p: PickMove): string {

@@ -8,7 +8,7 @@ import { both, failed } from '@/hooks/useAsyncData'
 import { usePlayers, useSeason, useTransactions } from '@/hooks/useData'
 import { useUpdateUrlParams, useUrlState } from '@/hooks/useUrlState'
 import { useYearParam } from '@/hooks/useYearParam'
-import { TRANSACTION_TYPE_LABEL, teamName, transactionEntries } from '@/selectors'
+import { TRANSACTION_TYPE_LABEL, managerName, transactionEntries } from '@/selectors'
 
 const PAGE = 50
 const TYPES = Object.keys(TRANSACTION_TYPE_LABEL) as TransactionType[]
@@ -17,12 +17,12 @@ function Filters({ season, team, type, onChange }: { season: SeasonData; team: s
   return (
     <>
       <label className="flex items-center gap-2 text-sm font-semibold text-muted">
-        Team
+        Manager
         <select className={SELECT} value={team} onChange={(e) => onChange('team', e.target.value || null)}>
-          <option value="">All teams</option>
+          <option value="">Everyone</option>
           {season.teams.map((t) => (
             <option key={t.rosterId} value={String(t.rosterId)}>
-              {teamName(t)}
+              {managerName(t.managerId, t)}
             </option>
           ))}
         </select>

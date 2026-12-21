@@ -8,7 +8,7 @@ import { both, failed } from '@/hooks/useAsyncData'
 import { useDrafts, useSeason } from '@/hooks/useData'
 import { useUpdateUrlParams, useUrlState } from '@/hooks/useUrlState'
 import { useYearParam } from '@/hooks/useYearParam'
-import { draftTitle, teamName } from '@/selectors'
+import { draftTitle, managerName } from '@/selectors'
 import { formatDate } from '@/lib/format'
 
 function DraftPicker({ drafts, value, onChange }: { drafts: Draft[]; value: string; onChange: (id: string) => void }) {
@@ -29,10 +29,10 @@ function TeamFilter({ season, value, onChange }: { season: SeasonData; value: st
     <label className="flex items-center gap-2 text-sm font-semibold text-muted">
       Team
       <select className={SELECT} value={value} onChange={(e) => onChange(e.target.value)}>
-        <option value="">All teams</option>
+        <option value="">Everyone</option>
         {season.teams.map((t) => (
           <option key={t.rosterId} value={String(t.rosterId)}>
-            {teamName(t)}
+            {managerName(t.managerId, t)}
           </option>
         ))}
       </select>

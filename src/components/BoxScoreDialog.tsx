@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import type { Game, SeasonData } from '@/data'
 import { useLineups, usePlayers } from '@/hooks/useData'
 import { useLiveTick } from '@/hooks/useLiveTick'
-import { gameLabel, lineupFor, lineupPlayerIds, teamName, teamOf, weekLabel, weekStatus } from '@/selectors'
+import { gameLabel, lineupFor, lineupPlayerIds, rosterName, teamOf, weekLabel, weekStatus } from '@/selectors'
 import { BoxScore, type BoxSide } from './BoxScore'
 import { Dialog } from './Dialog'
 import { ErrorMessage } from './ErrorMessage'
@@ -24,7 +24,7 @@ function useSides(season: SeasonData, game: Game) {
 export function BoxScoreDialog({ season, game, onClose }: { season: SeasonData; game: Game; onClose: () => void }) {
   const { sides, error, loading } = useSides(season, game)
   const players = usePlayers(sides ? lineupPlayerIds(sides.map((s) => s.lineup)) : [])
-  const names = game.sides.map((s) => teamName(teamOf(season, s.rosterId))).join(' vs ')
+  const names = game.sides.map((s) => rosterName(season, s.rosterId)).join(' vs ')
   const subtitle = [weekLabel(season, game.week), gameLabel(season, game)].filter(Boolean).join(' · ')
   return (
     <Dialog label={`Box score: ${names}`} title={`${season.year} · ${subtitle}`} width="lg" onClose={onClose}>

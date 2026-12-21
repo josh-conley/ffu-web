@@ -46,7 +46,7 @@ function MemberBody({ seasons, managerId }: { seasons: SeasonData[]; managerId: 
         </p>
         <h1 className={`${H1} mt-2`}>{career.name}</h1>
         <p className="mt-1 text-sm text-muted">
-          {career.active ? 'Current member' : 'Former member'} · {formatPoints(career.pointsFor)} points all-time
+          {career.sleeperName} on Sleeper · {career.active ? 'current member' : 'former member'} · {formatPoints(career.pointsFor)} points all-time
         </p>
       </div>
       <Summary c={career} />

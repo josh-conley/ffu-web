@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { FaTrophy } from 'react-icons/fa'
 import { formatPoints, ordinal, recordLabel } from '@/lib/format'
-import { teamName, type ManagerSeason } from '@/selectors'
+import { seasonTeamName, type ManagerSeason } from '@/selectors'
 import type { ManagerSource } from '@/data'
 
 const TH = 'px-3 py-2 text-left text-xs font-bold uppercase tracking-wide'
@@ -34,7 +34,7 @@ export function MemberSeasons({ seasons }: { seasons: ManagerSeason[] }) {
         <thead className="bg-accent text-accent-fg">
           <tr>
             <th className={TH}>Season</th>
-            <th className={TH}>Team</th>
+            <th className={TH}>Team name</th>
             <th className={`${TH} text-right`}>W-L</th>
             {showSplit && <th className={`${TH} text-right`}>H2H</th>}
             {showSplit && <th className={`${TH} text-right`}>Median</th>}
@@ -54,8 +54,8 @@ export function MemberSeasons({ seasons }: { seasons: ManagerSeason[] }) {
                   </Link>
                 </td>
                 <td className={TD}>
-                  {teamName(s.team)}
-                  <span className="ml-2 font-mono text-xs text-muted">#{s.team.rosterId}</span>
+                  {seasonTeamName(s.year, s.team) ?? <span className="text-muted">—</span>}
+                  <span className="ml-2 text-xs text-muted">Franchise {s.team.rosterId}</span>
                   {note && (
                     <span title={note} className="ml-1 cursor-help text-xs text-muted">
                       (inferred)

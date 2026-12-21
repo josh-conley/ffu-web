@@ -1,6 +1,6 @@
 import { formatPoints, recordLabel } from '@/lib/format'
 import { winPct, type HeadToHeadRow } from '@/selectors'
-import { ManagerLink } from './TeamLabel'
+import { ManagerLink } from './ManagerLink'
 
 const TH = 'px-3 py-2 text-left text-xs font-bold uppercase tracking-wide'
 const TD = 'px-3 py-2 whitespace-nowrap'

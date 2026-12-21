@@ -48,6 +48,9 @@ config (managers registry + season registry; Sleeper ids live here only)
 - **Facts stored, notions derived**: Sleeper's W-L and points totals are stored as-is (points can
   differ by a few from the games: stat corrections). H2H, median record, final places, careers,
   lineage and head-to-head are derived from games every time.
+- **A team is named by its manager, everywhere** (`selectors/names.ts`): first name from
+  config (ffu-web's), last initial only when shared. Season team names appear only in "Team name"
+  columns. See DECISIONS "One name per person".
 - Each team-season records **how its manager is known** (`managerSource`): Sleeper's owner, or for
   managers who left (Sleeper unlinks them) whoever made its moves, else its draft picks.
 

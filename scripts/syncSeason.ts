@@ -29,7 +29,7 @@ async function unregisteredError(year: string, missing: Set<string>, raw: RawSea
   const lines = await Promise.all(
     [...missing].map(async (sid) => {
       const name = raw.users.find((u) => u.user_id === sid)?.display_name ?? (await sleeperGet<{ display_name: string } | null>(`/user/${sid}`))?.display_name ?? sid
-      return `  { id: '${name.toLowerCase().replace(/[^a-z0-9]+/g, '')}', name: '${name}', sleeperUserIds: ['${sid}'] },`
+      return `  { id: '${name.toLowerCase().replace(/[^a-z0-9]+/g, '')}', firstName: null, lastInitial: null, sleeperName: '${name}', sleeperUserIds: ['${sid}'] },`
     }),
   )
   return new Error(`${year}: Sleeper accounts not in src/config/managers.ts. Add:\n${lines.join('\n')}`)

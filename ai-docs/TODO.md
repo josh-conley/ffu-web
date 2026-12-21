@@ -10,12 +10,12 @@
       gates on push, deploy on main, and a weekly `npm run sync` during the season.
 - [ ] After the 2026 final: `npm run sync`, then `LIVE_YEAR = null` in config/seasons.ts.
 
-- [ ] **Team names Sleeper doesn't have** (on hold, Josh 2026-12-21: "not right now"): a hand-kept
-      list in config, keyed by season + roster, applied by the sync and marked as league-supplied.
-      Missing: 2019's four departed managers (Sleeper unlinked them; no other endpoint keeps team
-      names), plus team-seasons where the owner never set one (Sleeper shows their username).
-      Known so far: 2019 roster 7 (DaKoons86) was "Professional Fun Raisers", the same name he
-      uses now.
+- [ ] **Names to fill in** (config/managers.ts, config/teamNames.ts):
+      - First names for arcorey15, BauerS and CarterMcC (none in ffu-web; they show by Sleeper name).
+      - Team names Sleeper lacks: 2019 rosters 6 (Dmandre161), 8 (TCoolDaGoat), 12 (CarterMcC);
+        and seasons where the manager never set one (Jacamart 2020–26, CamDelphia 2021–25, Jamauro
+        2020–22, BauerS 2020–21, arcorey15/dylanhallaback/JoshC94 2020, ExtremeSolution and
+        mitchreeves1887 2022, Pressthecot 2026), if they had one in the league's memory.
 
 ## Ideas (not started; pick before building)
 - Records page (highest scores, biggest wins, season bests), as in ffu-web.

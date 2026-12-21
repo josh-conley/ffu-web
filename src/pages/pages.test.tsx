@@ -21,7 +21,8 @@ describe('Home', () => {
     const champions = await screen.findByRole('heading', { name: 'Champions' })
     const list = within(champions.closest('section')!).getByRole('list')
     expect(within(list).getByText('2025')).toBeInTheDocument()
-    expect(within(list).getByText('Ham Steamers')).toBeInTheDocument()
+    expect(within(list).getByRole('link', { name: 'Josh' })).toBeInTheDocument()
+    expect(within(list).getByText('def. Jonathan')).toBeInTheDocument()
   })
 })
 
@@ -30,7 +31,7 @@ describe('Matchups', () => {
     at('/matchups?year=2025&week=3')
     expect(await screen.findByText('Championship')).toBeInTheDocument()
     expect(screen.getByText('3rd place')).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: /Ham Steamers vs TheMurdockle/ }))
+    await userEvent.click(screen.getByRole('button', { name: /Josh vs Jonathan/ }))
     const dialog = await screen.findByRole('dialog', { name: /Box score/ })
     expect(await within(dialog).findByText('Player 101')).toBeInTheDocument()
     expect(within(dialog).getAllByText('Empty')).toHaveLength(2)
@@ -49,6 +50,9 @@ describe('Standings', () => {
     const rows = within(table).getAllByRole('row').slice(1)
     expect(within(rows[0]!).getByText('Champion')).toBeInTheDocument()
     expect(within(table).getByRole('columnheader', { name: 'Median' })).toBeInTheDocument()
+    // Teams are named by manager; the season's team name has its own column.
+    expect(within(rows[0]!).getByRole('link', { name: 'Josh' })).toBeInTheDocument()
+    expect(within(rows[0]!).getByText('Ham Steamers')).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Playoffs' })).toBeInTheDocument()
   })
 })
@@ -58,7 +62,7 @@ describe('Drafts', () => {
     at('/drafts?year=2025')
     expect(await screen.findByText('Rookie Runner')).toBeInTheDocument()
     expect(screen.getByText('1.01')).toBeInTheDocument()
-    expect(screen.getByText('via yensen', { exact: false })).toBeInTheDocument()
+    expect(screen.getByText('via Jensen')).toBeInTheDocument()
   })
 })
 
@@ -66,10 +70,11 @@ describe('Members', () => {
   it('lists managers and franchise lineages, and opens a manager', async () => {
     at('/members')
     const table = await screen.findByRole('table')
-    expect(within(table).getByRole('link', { name: 'JoshC94' })).toBeInTheDocument()
+    expect(within(table).getByRole('link', { name: 'Josh' })).toBeInTheDocument()
     expect(within(table).getByText('Former')).toBeInTheDocument()
-    await userEvent.click(within(table).getByRole('link', { name: 'JoshC94' }))
-    expect(await screen.findByRole('heading', { name: 'JoshC94', level: 1 })).toBeInTheDocument()
+    await userEvent.click(within(table).getByRole('link', { name: 'Josh' }))
+    expect(await screen.findByRole('heading', { name: 'Josh', level: 1 })).toBeInTheDocument()
+    expect(screen.getByText(/JoshC94 on Sleeper/)).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Head-to-head' })).toBeInTheDocument()
   })
 

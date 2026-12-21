@@ -32,6 +32,7 @@ export function MembersTable({ careers }: { careers: ManagerCareer[] }) {
                 <Link to={`/members/${c.managerId}`} className="font-semibold text-text hover:text-accent-text hover:underline">
                   {c.name}
                 </Link>
+                {c.sleeperName !== c.name && <span className="ml-2 text-xs text-muted">{c.sleeperName}</span>}
                 {!c.active && <span className="ml-2 text-[10px] font-bold uppercase tracking-wide">Former</span>}
               </td>
               <td className={`${TD} font-mono`}>{yearRuns(c.seasons.map((s) => s.year))}</td>

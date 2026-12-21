@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Game, SeasonData } from '@/data'
 import { formatPoints } from '@/lib/format'
-import { gamesInWeek, isPlayoffWeek, teamName, weekStatus, weeklyMedians } from '@/selectors'
+import { gamesInWeek, isPlayoffWeek, managerName, weekStatus, weeklyMedians } from '@/selectors'
 import { BoxScoreDialog } from './BoxScoreDialog'
 import { MatchupCard } from './MatchupCard'
 
@@ -22,7 +22,7 @@ function SittingOut({ season, games }: { season: SeasonData; games: Game[] }) {
   const playing = new Set(games.flatMap((g) => g.sides.map((s) => s.rosterId)))
   const out = season.teams.filter((t) => !playing.has(t.rosterId))
   if (out.length === 0) return null
-  return <p className="text-sm text-muted">Not playing: {out.map(teamName).join(', ')}</p>
+  return <p className="text-sm text-muted">Not playing: {out.map((t) => managerName(t.managerId, t)).join(', ')}</p>
 }
 
 /** Every game of one week as cards, each opening its box score. */

@@ -1,6 +1,6 @@
 import type { Game, GameSide, SeasonData } from '@/data'
 import { formatPoints } from '@/lib/format'
-import { gameLabel, teamName, teamOf, type WeekStatus } from '@/selectors'
+import { gameLabel, rosterName, type WeekStatus } from '@/selectors'
 
 /** The winner of a decided game, or null for a tie (and for a game still being played). */
 function winnerOf(game: Game, status: WeekStatus): number | null {
@@ -10,11 +10,10 @@ function winnerOf(game: Game, status: WeekStatus): number | null {
 }
 
 function Row({ season, side, tone, leading }: { season: SeasonData; side: GameSide; tone: 'won' | 'lost' | 'even'; leading: boolean }) {
-  const team = teamOf(season, side.rosterId)
   const toneClass = tone === 'won' ? 'border-accent font-semibold' : tone === 'lost' ? 'border-transparent text-muted' : 'border-transparent'
   return (
     <div className={`flex items-center justify-between gap-3 border-l-2 pl-2 ${toneClass}`}>
-      <span className="min-w-0 truncate">{teamName(team)}</span>
+      <span className="min-w-0 truncate">{rosterName(season, side.rosterId)}</span>
       <span className={`shrink-0 font-mono tabular-nums ${leading ? 'font-semibold' : ''}`}>{formatPoints(side.points)}</span>
     </div>
   )
@@ -33,7 +32,7 @@ export function MatchupCard({ season, game, status, onOpen }: { season: SeasonDa
   const leader = a.points === b.points ? null : a.points > b.points ? a.rosterId : b.rosterId
   const label = gameLabel(season, game)
   const note = STATUS_NOTE[status]
-  const names = game.sides.map((s) => teamName(teamOf(season, s.rosterId))).join(' vs ')
+  const names = game.sides.map((s) => rosterName(season, s.rosterId)).join(' vs ')
   return (
     <button
       type="button"

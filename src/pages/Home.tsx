@@ -7,7 +7,7 @@ import { StandingsTable } from '@/components/StandingsTable'
 import { WeekGames } from '@/components/WeekGames'
 import { failed } from '@/hooks/useAsyncData'
 import { useAllSeasons, useSeason, useSeasons } from '@/hooks/useData'
-import { championOf, defaultWeek, teamName, teamOf, weekLabel, weekStatus } from '@/selectors'
+import { championOf, defaultWeek, rosterName, weekLabel, weekStatus } from '@/selectors'
 
 const STATUS_LINE: Record<string, string> = { live: 'In progress', final: 'Final', upcoming: 'Coming up' }
 
@@ -21,7 +21,7 @@ function LatestSeason({ season }: { season: SeasonData }) {
         <h2 id="this-week" className="text-lg font-extrabold uppercase tracking-tight">
           {season.year} · {weekLabel(season, week)}
         </h2>
-        <span className="text-sm text-muted">{season.status === 'complete' && champion !== null ? `Champion: ${teamName(teamOf(season, champion))}` : STATUS_LINE[weekStatus(season, week)]}</span>
+        <span className="text-sm text-muted">{season.status === 'complete' && champion !== null ? `Champion: ${rosterName(season, champion)}` : STATUS_LINE[weekStatus(season, week)]}</span>
       </div>
       <WeekGames season={season} week={week} />
       <p className="text-sm">

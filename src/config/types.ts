@@ -10,8 +10,12 @@
  */
 export interface Manager {
   id: string
-  /** Display name: the Sleeper display name they go by now. */
-  name: string
+  /** Real first name, as ffu-web knows them; null until someone fills it in. */
+  firstName: string | null
+  /** Last initial, where known. Shown only to tell apart two managers with one first name. */
+  lastInitial: string | null
+  /** The Sleeper display name they go by now. */
+  sleeperName: string
   sleeperUserIds: readonly string[]
 }
 

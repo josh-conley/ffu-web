@@ -2,6 +2,20 @@
 
 Short notes on choices that aren't obvious from the code. Newest first.
 
+## 2026-12-21: One name per person
+
+Josh: seeing a team name on some pages and a username on others was confusing. Team names change
+from season to season (and Sleeper lacks some), so **a team is named by its manager everywhere**:
+cards, box scores, brackets, drafts, transactions, champions, lineage. The manager's name is their
+first name from ffu-web's owners.ts (matched by Sleeper account), with the last initial only when
+two Empire managers share a first name (the two Tylers), as ffu-web does. No first name known yet
+→ their Sleeper name. The selector `managerName` is the one place this rule lives.
+
+A season's **team name** survives only where a page is explicitly about seasons: the "Team name"
+columns in Standings and a member's season-by-season table. Sleeper's name wins; else
+config/teamNames.ts, names the league supplies for what Sleeper lost (2019 departures) or never had.
+Sleeper display names show on member pages, since members know each other by them too.
+
 ## 2026-12-21: Founding decisions
 
 **One Sleeper mapping, two transports.** `src/data/sleeper` turns Sleeper's responses into the

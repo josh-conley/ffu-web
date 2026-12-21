@@ -10,7 +10,6 @@ import type { SeasonData } from '@/data'
 function MembersBody({ seasons }: { seasons: SeasonData[] }) {
   const careers = useMemo(() => managerCareers(seasons), [seasons])
   const lineages = useMemo(() => franchiseLineages(seasons), [seasons])
-  const latest = seasons.at(-1)!
   return (
     <div className="space-y-10">
       <section className="space-y-3" aria-labelledby="managers">
@@ -25,7 +24,7 @@ function MembersBody({ seasons }: { seasons: SeasonData[] }) {
           Franchises
         </h2>
         <p className="text-sm text-muted">Each of the twelve rosters and who has run it. A new manager takes over an existing roster; when a second-chance draft is held, those rosters, plus those of any existing members who opt in, are pooled and redrafted.</p>
-        <Lineage lineages={lineages} latest={latest} />
+        <Lineage lineages={lineages} />
       </section>
     </div>
   )

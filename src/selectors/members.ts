@@ -1,7 +1,7 @@
 import { MANAGERS } from '@/config'
 import type { SeasonData, SeasonTeam, TeamRecord } from '@/data/types'
 import { addRecords } from './records'
-import { managerName } from './names'
+import { managerName, sleeperName } from './names'
 import { standings } from './standings'
 
 /** One season of a manager's career, with what the season's data derives for their team. */
@@ -19,6 +19,8 @@ export interface ManagerSeason {
 export interface ManagerCareer {
   managerId: string
   name: string
+  /** Their Sleeper display name, which members know each other by too. */
+  sleeperName: string
   /** Oldest first. */
   seasons: ManagerSeason[]
   firstYear: string
@@ -59,6 +61,7 @@ function career(managerId: string, list: ManagerSeason[], latestYear: string): M
   return {
     managerId,
     name: managerName(managerId),
+    sleeperName: sleeperName(managerId) ?? managerId,
     seasons: list,
     firstYear: list[0]!.year,
     lastYear: list.at(-1)!.year,
