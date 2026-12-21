@@ -43,7 +43,7 @@ export function DraftPicker({ options, value, onChange }: { options: DraftOption
 
 export function TeamFilter({ season, value, onChange }: { season: SeasonData; value: string; onChange: (v: string) => void }) {
   return (
-    <label className="flex items-center gap-2 text-sm font-semibold text-muted">
+    <label className="flex min-w-0 max-w-full items-center gap-2 text-sm font-semibold text-muted">
       Team
       <select className={SELECT} value={value} onChange={(e) => onChange(e.target.value)}>
         <option value="">All teams</option>

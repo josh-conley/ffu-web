@@ -86,6 +86,10 @@ near-black accent that flips to white in dark mode, a black header with a white 
 where it means something: gold for titles, green/red results, position colors. Square corners, tables stay tables on a phone (horizontal scroll), semantic colors
 (green/red, position colors). Shared control styles in `src/components/controls.ts`.
 
+On a phone (check at 375px wide): nothing may push the page wider than the screen. Wide tables
+scroll inside their own box; the home page doesn't scroll sideways at all (CompactStandings).
+Grid items holding text need `min-w-0`, or they won't shrink below their content.
+
 ## ai-docs/
 `DECISIONS.md` (why things are the way they are: add an entry rather than re-decide),
 `TODO.md` (what's next; keep it current).

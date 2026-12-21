@@ -3,7 +3,7 @@ import type { SeasonData } from '@/data'
 import { Async } from '@/components/Async'
 import { Champions } from '@/components/Champions'
 import { H1, H2, LINK } from '@/components/controls'
-import { StandingsTable } from '@/components/StandingsTable'
+import { CompactStandings } from '@/components/CompactStandings'
 import { WeekGames } from '@/components/WeekGames'
 import { failed } from '@/hooks/useAsyncData'
 import { useAllSeasons, useSeason, useSeasons } from '@/hooks/useData'
@@ -48,7 +48,7 @@ export function Home() {
             <h2 id="standings" className={H2}>
               {s.year} standings
             </h2>
-            <StandingsTable season={s} order="record" compact />
+            <CompactStandings season={s} />
           </section>
         )}
       </Async>

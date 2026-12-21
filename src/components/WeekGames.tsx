@@ -40,7 +40,9 @@ export function WeekGames({ season, week }: { season: SeasonData; week: number }
       <MedianNote season={season} week={week} />
       <ul className="grid gap-3 sm:grid-cols-2">
         {sorted.map((g) => (
-          <li key={`${g.sides[0].rosterId}-${g.sides[1].rosterId}`}>
+          // min-w-0: a grid item won't shrink below its content's width otherwise, and a long team
+          // name plus username then pushes the card past a phone's screen instead of truncating.
+          <li key={`${g.sides[0].rosterId}-${g.sides[1].rosterId}`} className="min-w-0">
             <MatchupCard season={season} game={g} status={status} onOpen={() => setOpen(g)} median={median} seeds={seedOf} />
           </li>
         ))}

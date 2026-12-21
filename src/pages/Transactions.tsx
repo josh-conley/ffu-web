@@ -17,7 +17,7 @@ const TYPES = Object.keys(TRANSACTION_TYPE_LABEL) as TransactionType[]
 function Filters({ season, team, type, onChange }: { season: SeasonData; team: string; type: string; onChange: (key: string, v: string | null) => void }) {
   return (
     <>
-      <label className="flex items-center gap-2 text-sm font-semibold text-muted">
+      <label className="flex min-w-0 max-w-full items-center gap-2 text-sm font-semibold text-muted">
         Team
         <select className={SELECT} value={team} onChange={(e) => onChange('team', e.target.value || null)}>
           <option value="">All teams</option>
@@ -28,7 +28,7 @@ function Filters({ season, team, type, onChange }: { season: SeasonData; team: s
           ))}
         </select>
       </label>
-      <label className="flex items-center gap-2 text-sm font-semibold text-muted">
+      <label className="flex min-w-0 max-w-full items-center gap-2 text-sm font-semibold text-muted">
         Type
         <select className={SELECT} value={type} onChange={(e) => onChange('type', e.target.value || null)}>
           <option value="">All types</option>

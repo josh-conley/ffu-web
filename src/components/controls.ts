@@ -1,8 +1,12 @@
 // Shared control styles (one home each): square corners, 44px tap targets on phones, tokens for
 // light and dark. The same family as ffu-web's controls.ts.
 
+/**
+ * A native <select>. 44px tap target on a phone, denser from md up. Capped at its container's width:
+ * a select is as wide as its longest option, and "Team (username)" options outgrow a phone.
+ */
 export const SELECT =
-  'min-h-11 border border-border bg-surface px-3 py-1.5 text-sm font-medium text-text shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:min-h-0'
+  'min-w-0 max-w-full min-h-11 border border-border bg-surface px-3 py-1.5 text-sm font-medium text-text shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:min-h-0'
 
 const SEG_BASE =
   'inline-flex min-h-11 items-center border px-3 py-1.5 text-sm font-bold uppercase tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:min-h-0'
