@@ -20,7 +20,8 @@ function Row({ season, side, tone, leading }: { season: SeasonData; side: GameSi
   )
 }
 
-const STATUS_NOTE: Partial<Record<WeekStatus, string>> = { live: 'Live', upcoming: 'Not started' }
+// 'In progress', not 'Live': the week runs Thursday to Monday, and between games nothing is being played.
+const STATUS_NOTE: Partial<Record<WeekStatus, string>> = { live: 'In progress', upcoming: 'Not started' }
 
 /**
  * One game: both teams and their scores, the winner marked once it's final (a live game only bolds

@@ -17,7 +17,7 @@ describe('Home', () => {
   it("shows the latest season's week, its standings and the champions", async () => {
     at('/')
     expect(await screen.findByRole('heading', { name: '2026 · Week 2' })).toBeInTheDocument()
-    expect(screen.getByText('Being played now')).toBeInTheDocument()
+    expect(screen.getAllByText('In progress').length).toBeGreaterThan(0)
     const champions = await screen.findByRole('heading', { name: 'Champions' })
     const list = within(champions.closest('section')!).getByRole('list')
     expect(within(list).getByText('2025')).toBeInTheDocument()

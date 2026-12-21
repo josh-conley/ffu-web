@@ -9,7 +9,7 @@ import { failed } from '@/hooks/useAsyncData'
 import { useAllSeasons, useSeason, useSeasons } from '@/hooks/useData'
 import { championOf, defaultWeek, teamName, teamOf, weekLabel, weekStatus } from '@/selectors'
 
-const STATUS_LINE: Record<string, string> = { live: 'Being played now', final: 'Final', upcoming: 'Coming up' }
+const STATUS_LINE: Record<string, string> = { live: 'In progress', final: 'Final', upcoming: 'Coming up' }
 
 /** The latest season at a glance: its week, or its champion once it's over. */
 function LatestSeason({ season }: { season: SeasonData }) {
