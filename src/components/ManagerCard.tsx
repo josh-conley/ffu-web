@@ -1,7 +1,45 @@
 import { FaTrophy } from 'react-icons/fa'
 import { useAllSeasons } from '@/hooks/useData'
 import { formatPoints, ordinal, recordLabel, yearRuns } from '@/lib/format'
-import { managerCareers } from '@/selectors'
+import { managerCareers, type ManagerCareer } from '@/selectors'
+
+const LABEL = 'text-[11px] font-bold uppercase tracking-wide text-muted'
+
+/** Every name they've given a team, with when. */
+function TeamNames({ career }: { career: ManagerCareer }) {
+  if (career.teamNames.length === 0) return null
+  return (
+    <div>
+      <p className={LABEL}>Team names</p>
+      <ul>
+        {career.teamNames.map((t) => (
+          <li key={t.name}>
+            {t.name} <span className="font-mono text-xs text-muted">{yearRuns(t.years)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+/** The teams they've run, by what each is called now; left out when it would only repeat the one team name. */
+function TeamsRun({ career }: { career: ManagerCareer }) {
+  const [only] = career.teams
+  if (career.teams.length === 1 && career.teamNames.length === 1 && only?.name === career.teamNames[0]?.name) return null
+  return (
+    <div>
+      <p className={LABEL}>{career.teams.length === 1 ? 'Team (as named now)' : 'Teams (as named now)'}</p>
+      <p>
+        {career.teams.map((t, i) => (
+          <span key={t.rosterId}>
+            {i > 0 && ' · '}
+            {t.name} <span className="font-mono text-xs text-muted">{yearRuns(t.years)}</span>
+          </span>
+        ))}
+      </p>
+    </div>
+  )
+}
 
 /** The facts in a manager's hover card: who they are in the league, at a glance. */
 export function ManagerCard({ managerId }: { managerId: string }) {
@@ -27,19 +65,8 @@ export function ManagerCard({ managerId }: { managerId: string }) {
           <FaTrophy aria-hidden /> {career.titles === 1 ? 'Champion' : `${career.titles}× champion`} ({career.seasons.filter((s) => s.champion).map((s) => s.year).join(', ')})
         </p>
       )}
-      {career.teamNames.length > 0 && (
-        <div>
-          <p className="text-[11px] font-bold uppercase tracking-wide text-muted">Team names</p>
-          <ul>
-            {career.teamNames.map((t) => (
-              <li key={t.name}>
-                {t.name} <span className="font-mono text-xs text-muted">{yearRuns(t.years)}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-      <p className="text-muted">Franchise {career.rosterIds.join(', ')}</p>
+      <TeamNames career={career} />
+      <TeamsRun career={career} />
     </div>
   )
 }

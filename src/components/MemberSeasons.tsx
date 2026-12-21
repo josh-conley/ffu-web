@@ -55,7 +55,6 @@ export function MemberSeasons({ seasons }: { seasons: ManagerSeason[] }) {
                 </td>
                 <td className={TD}>
                   {seasonTeamName(s.year, s.team) ?? <span className="text-muted">—</span>}
-                  <span className="ml-2 text-xs text-muted">Franchise {s.team.rosterId}</span>
                   {note && (
                     <span title={note} className="ml-1 cursor-help text-xs text-muted">
                       (inferred)

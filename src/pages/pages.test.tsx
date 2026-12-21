@@ -146,7 +146,9 @@ describe('manager hover card', () => {
     expect(user).toHaveAttribute('aria-describedby', card.id)
     expect(within(card).getByText('Josh')).toBeInTheDocument()
     expect(await within(card).findByText(/2025–26 · 2 seasons · current member/)).toBeInTheDocument()
-    expect(within(card).getByText('Ham Steamers')).toBeInTheDocument()
+    // Its team names, and (here the same) the team it ran, by what it's called now.
+    expect(within(card).getByText('Team names')).toBeInTheDocument()
+    expect(within(card).getAllByText('Ham Steamers').length).toBeGreaterThan(0)
     await userEvent.keyboard('{Escape}')
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
   })

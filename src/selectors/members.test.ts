@@ -1,6 +1,6 @@
 import { fourTeamSeason, game, team } from '@/test/seasonFixture'
 import { headToHead } from './headToHead'
-import { franchiseLineages, managerCareers } from './members'
+import { latestTeamNames, managerCareers, teamLineages } from './members'
 import { displayName, managerName, rosterName, seasonTeamName, sleeperName, teamLabel } from './names'
 
 // Two seasons: in 2025 manager "e" takes over roster 4 from "d", and "a" wins again.
@@ -22,7 +22,7 @@ describe('managerCareers', () => {
 
   it('totals a career from its seasons', () => {
     const a = careers[0]!
-    expect(a).toMatchObject({ record: { wins: 8, losses: 0, ties: 0 }, h2h: { wins: 4, losses: 0, ties: 0 }, pointsFor: 460, titles: 2, runnerUps: 0, playoffApps: 2, bestFinish: 1, rosterIds: [1] })
+    expect(a).toMatchObject({ record: { wins: 8, losses: 0, ties: 0 }, h2h: { wins: 4, losses: 0, ties: 0 }, pointsFor: 460, titles: 2, runnerUps: 0, playoffApps: 2, bestFinish: 1, teams: [{ rosterId: 1, name: 'Team 1', years: ['2024', '2025'] }] })
     expect(a.seasons.map((s) => s.year)).toEqual(['2024', '2025'])
     expect(careers[1]).toMatchObject({ titles: 0, runnerUps: 2, bestFinish: 2 })
   })
@@ -33,14 +33,16 @@ describe('managerCareers', () => {
   })
 })
 
-describe('franchiseLineages', () => {
-  it('runs consecutive seasons of one manager together', () => {
-    const lineages = franchiseLineages([y2024, y2025])
-    expect(lineages[0]).toEqual({ rosterId: 1, tenures: [{ managerId: 'a', firstYear: '2024', lastYear: '2025' }] })
+describe('teamLineages', () => {
+  it("runs consecutive seasons of one manager together, naming the team by its latest name", () => {
+    const renamed = fourTeamSeason({ year: '2025', teams: [team(1, 'a', { teamName: 'New Name' }), ...y2025.teams.slice(1)] })
+    const lineages = teamLineages([y2024, renamed])
+    expect(lineages[0]).toEqual({ rosterId: 1, name: 'New Name', tenures: [{ managerId: 'a', firstYear: '2024', lastYear: '2025', teamNames: [{ name: 'Team 1', years: ['2024'] }, { name: 'New Name', years: ['2025'] }] }] })
     expect(lineages[3]!.tenures).toEqual([
-      { managerId: 'd', firstYear: '2024', lastYear: '2024' },
-      { managerId: 'e', firstYear: '2025', lastYear: '2025' },
+      { managerId: 'd', firstYear: '2024', lastYear: '2024', teamNames: [{ name: 'Team 4', years: ['2024'] }] },
+      { managerId: 'e', firstYear: '2025', lastYear: '2025', teamNames: [{ name: 'Team 4', years: ['2025'] }] },
     ])
+    expect(latestTeamNames([y2024, renamed]).get(1)).toBe('New Name')
   })
 })
 
