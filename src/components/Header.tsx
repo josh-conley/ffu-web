@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { NavLink, useSearchParams } from 'react-router-dom'
-import { FaBars, FaCrown, FaTimes } from 'react-icons/fa'
+import { FaBars, FaTimes } from 'react-icons/fa'
 import { NAV, type NavItem } from './nav'
 import { ThemeToggle } from './ThemeToggle'
 
@@ -13,18 +13,18 @@ function useHref(): (item: NavItem) => string {
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   `block whitespace-nowrap px-3 py-2.5 text-sm font-bold uppercase tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 md:py-1.5 ${
-    isActive ? 'bg-accent text-accent-fg' : 'text-white/70 hover:bg-white/10 hover:text-white'
+    isActive ? 'bg-white text-black' : 'text-white/70 hover:bg-white/10 hover:text-white'
   }`
 
-/** Always dark, in light mode too; the Empire's gold rule underneath. */
+/** Always black, in light mode too, with a white rule underneath: the logo's colors. */
 export function Header() {
   const href = useHref()
   const [open, setOpen] = useState(false)
   return (
-    <header className="sticky top-0 z-20 border-b-2 border-gold bg-header">
+    <header className="sticky top-0 z-20 border-b-2 border-header-rule bg-header">
       <div className="flex items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <NavLink to="/" className="flex items-center gap-2.5" onClick={() => setOpen(false)}>
-          <FaCrown aria-hidden className="size-7 text-gold sm:size-8" />
+          <img src="/empire-logo.png" alt="" className="h-9 w-auto sm:h-11" />
           <span className="flex flex-col leading-none">
             <span className="text-xl font-extrabold uppercase italic tracking-tight text-white sm:text-2xl">FFU Empire</span>
             <span className="mt-0.5 text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-white/70">Dynasty league · est. 2019</span>
