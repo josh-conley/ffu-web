@@ -6,6 +6,9 @@
       Model as a new draft kind ('second-chance') in a hand-kept file per season, validated like
       the rest, and show it on the Drafts page and in the transaction log beside its commissioner
       batch.
+- [ ] **Ask Josh: the 2020 rookie draft order.** Rosters 6 and 12 have each other's slots (5 and 7)
+      by the standings rule; they're the two rosters swapped after the 2019 startup. Set by hand, or
+      is the 2019 roster/manager reading off? (DECISIONS "Draft order".)
 - [ ] **Hosting**: GitHub repo, then GitHub Pages (custom domain?) with ffu-web's workflows: CI
       gates on push, deploy on main, and a weekly `npm run sync` during the season.
 - [ ] After the 2026 final: `npm run sync`, then `LIVE_YEAR = null` in config/seasons.ts.

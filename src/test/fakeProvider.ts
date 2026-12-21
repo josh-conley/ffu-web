@@ -57,7 +57,7 @@ const transactions = (year: string): SeasonTransactions => ({
   schemaVersion: 1,
   year,
   transactions: [
-    { id: 't2', type: 'trade', week: 3, created: Date.UTC(Number(year), 9, 2), rosterIds: [1, 2], players: [{ playerId: '101', from: 1, to: 2 }], picks: [{ season: '2027', round: 1, originalRosterId: 2, from: 2, to: 1 }], faab: [], waiverBid: null },
+    { id: 't2', type: 'trade', week: 3, created: Date.UTC(Number(year), 9, 2), rosterIds: [1, 2], players: [{ playerId: '101', from: 1, to: 2 }], picks: [{ season: '2027', round: 1, originalRosterId: 2, from: 2, to: 1 }, { season: '2025', round: 1, originalRosterId: 3, from: 2, to: 1 }], faab: [], waiverBid: null },
     { id: 't1', type: 'waiver', week: 2, created: Date.UTC(Number(year), 8, 20), rosterIds: [3], players: [{ playerId: '301', from: null, to: 3 }, { playerId: '302', from: 3, to: null }], picks: [], faab: [], waiverBid: 12 },
   ],
 })

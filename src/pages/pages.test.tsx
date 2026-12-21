@@ -113,9 +113,15 @@ describe('Transactions', () => {
   it('describes trades and waiver claims', async () => {
     at('/transactions?year=2025')
     // Wait on the log itself: "Trade" is also an option in the type filter, which renders first.
-    expect(await screen.findByText(/2027 round 1 pick/)).toBeInTheDocument()
-    expect(screen.getByText(/Ham Steamers/, { selector: 'span.font-semibold' })).toBeInTheDocument()
-    expect(screen.getByText(/\(\$12\)/)).toBeInTheDocument()
+    expect(await screen.findByText('2027 1st round')).toBeInTheDocument()
+    // A pick from a draft already held shows what it became; one from a future draft doesn't.
+    expect(await screen.findByText('Rookie Runner')).toBeInTheDocument()
+    expect(screen.getByText('1.01')).toBeInTheDocument()
+    expect(screen.getByText("(Yensen's)")).toBeInTheDocument()
+    // The waiver claim: what was added and dropped, and the winning bid.
+    expect(screen.getByText('$12 bid')).toBeInTheDocument()
+    expect(screen.getByLabelText('added')).toBeInTheDocument()
+    expect(screen.getByLabelText('dropped')).toBeInTheDocument()
   })
 })
 

@@ -24,6 +24,8 @@ Local only for now (no GitHub remote yet); see ai-docs/TODO.md for hosting.
   **toilet bowl** from 2026 (losers advance; its final is the 12th-place game).
 - A **franchise** is a roster slot (`rosterId` 1–12): it keeps its players and picks season to
   season while managers come and go. Draft picks can be traded.
+- **Rookie draft order** = the previous season's final standings reversed (champion picks 12th,
+  last place 1st); a traded pick keeps its original team's slot. Tanking is allowed.
 - **Second-chance drafts**: when new members replace old ones, the departing rosters (plus those
   of any existing members who opt in) are pooled with their picks and redrafted in Google
   Sheets. Sleeper only shows the result, as a day of commissioner moves among those rosters

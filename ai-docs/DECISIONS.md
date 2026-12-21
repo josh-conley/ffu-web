@@ -2,6 +2,22 @@
 
 Short notes on choices that aren't obvious from the code. Newest first.
 
+## 2026-12-21: Draft order, pick values, tanking
+
+From Josh: **rookie draft order is the previous season's final standings, reversed**: the champion
+picks 12th in every round, the toilet bowl's last place 1st. A pick keeps that slot whoever holds
+it: it's the original team's finish that counts. Checked against the data: every rookie draft
+2021-2026 matches exactly. **2020 doesn't**: rosters 6 and 12 hold each other's slots (5 and 7), the
+same two rosters CarterMcC and Dmandre161 swapped after the 2019 startup. Asked Josh (open in
+TODO); it doesn't affect anything shown, because a held draft's picks are read from the draft.
+
+So a traded pick has a value (`pickValue`): the pick it became once its draft is held; its slot
+once the season before has a final standing ("will be 1.04"); nothing before that. The trade log
+shows it beside the pick.
+
+**Tanking is allowed** (Josh). The seasons with almost no points (2022 Yensen and jvermeulen, 2023
+JoshC94, 2024 DaKoons86, 2026 TheMurdockle) are deliberate, and are shown like any other.
+
 ## 2026-12-21: Seeds by the bylaws; consolation bracket vs toilet bowl
 
 Josh supplied the 2024 and 2026 playoff bylaws: the top 2 division champions are seeds 1-2; the

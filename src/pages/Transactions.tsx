@@ -6,6 +6,7 @@ import { SeasonSelect } from '@/components/Pickers'
 import { TransactionItem } from '@/components/TransactionItem'
 import { both, failed } from '@/hooks/useAsyncData'
 import { usePlayers, useSeason, useTransactions } from '@/hooks/useData'
+import { usePickValues } from '@/hooks/usePickValues'
 import { useUpdateUrlParams, useUrlState } from '@/hooks/useUrlState'
 import { useYearParam } from '@/hooks/useYearParam'
 import { TRANSACTION_TYPE_LABEL, teamWithUsername, transactionEntries } from '@/selectors'
@@ -54,6 +55,8 @@ function Log({ season, data, seasons }: { season: SeasonData; data: SeasonTransa
   const visible = entries.slice(0, shown)
   const ids = useMemo(() => [...new Set(visible.flatMap((e) => e.transactions.flatMap((t) => t.players.map((p) => p.playerId))))], [visible])
   const players = usePlayers(ids)
+  const picks = useMemo(() => visible.flatMap((e) => e.transactions.flatMap((t) => t.picks)), [visible])
+  const valueOf = usePickValues(picks)
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
@@ -67,7 +70,7 @@ function Log({ season, data, seasons }: { season: SeasonData; data: SeasonTransa
       {players.data && (
         <ol className="divide-y divide-border border border-border bg-surface shadow-sm">
           {visible.map((e) => (
-            <TransactionItem key={e.id} season={season} entry={e} players={players.data!} />
+            <TransactionItem key={e.id} season={season} entry={e} players={players.data!} valueOf={valueOf} />
           ))}
         </ol>
       )}
