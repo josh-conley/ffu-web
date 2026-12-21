@@ -246,3 +246,37 @@ export interface SeasonSummary {
   year: string
   status: SeasonStatus
 }
+
+/**
+ * A second-chance draft: when new members replace old ones, the departing rosters (and those of any
+ * existing members who opt in) go into a pool of players and draft picks that the participants
+ * redraft, in Google Sheets, before the commissioner applies the result in Sleeper. League-supplied
+ * (public/data/second-chance.json), not from Sleeper. The sheets keep each team's selections round
+ * by round, not the order within a round.
+ */
+export interface SecondChanceSelection {
+  round: number
+  rosterId: number
+  kind: 'player' | 'pick'
+  /** A player's name, or a pick as the sheet describes it ("2022 First Round"). */
+  name: string
+  position: string | null
+  /** The player's Sleeper id; null for a pick. */
+  playerId: string | null
+}
+
+export interface SecondChanceDraft {
+  /** The season it came before. */
+  year: string
+  /** The day the commissioner applied it in Sleeper (YYYY-MM-DD). */
+  appliedOn: string | null
+  /** The participating rosters. */
+  teams: number[]
+  rounds: number
+  selections: SecondChanceSelection[]
+}
+
+export interface SecondChanceDrafts {
+  schemaVersion: 1
+  drafts: SecondChanceDraft[]
+}

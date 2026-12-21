@@ -1,11 +1,22 @@
+import { Link } from 'react-router-dom'
 import type { PlayerMap, SeasonData } from '@/data'
+import { LINK } from '../controls'
 import { rosterName, type TransactionEntry } from '@/selectors'
 import { PlayerTag } from './PlayerTag'
 
 /** A commissioner's batch, one line per player moved, behind a disclosure: some run to dozens. */
-export function CommissionerMoves({ season, entry, players }: { season: SeasonData; entry: TransactionEntry; players: PlayerMap }) {
+export function CommissionerMoves({ season, entry, players, secondChance }: { season: SeasonData; entry: TransactionEntry; players: PlayerMap; secondChance: boolean }) {
   const moves = entry.transactions.flatMap((t) => t.players)
   return (
+    <div className="space-y-1">
+      {secondChance && (
+        <p className="text-sm">
+          The {season.year} second-chance draft, applied in Sleeper.{' '}
+          <Link className={LINK} to={`/drafts?year=${season.year}&draft=second-chance`}>
+            See the draft →
+          </Link>
+        </p>
+      )}
     <details className="text-sm">
       <summary className="cursor-pointer">
         {moves.length} player {moves.length === 1 ? 'move' : 'moves'} involving {entry.rosterIds.map((r) => rosterName(season, r)).join(', ')}
@@ -21,5 +32,6 @@ export function CommissionerMoves({ season, entry, players }: { season: SeasonDa
         ))}
       </ul>
     </details>
+    </div>
   )
 }

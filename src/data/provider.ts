@@ -1,4 +1,4 @@
-import type { PlayerMap, SeasonData, SeasonDrafts, SeasonLineups, SeasonSummary, SeasonTransactions } from './types'
+import type { PlayerMap, SeasonData, SeasonDrafts, SeasonLineups, SeasonSummary, SeasonTransactions, SecondChanceDraft } from './types'
 
 /**
  * THE data boundary. Everything above the data layer reads through this, in domain terms (a
@@ -19,4 +19,6 @@ export interface EmpireDataProvider {
    * ids you're about to show and any newer ones (a live week's waiver pickup) are looked up too.
    */
   getPlayers(ids?: readonly string[]): Promise<PlayerMap>
+  /** Every second-chance draft (league-supplied, not from Sleeper), oldest first. */
+  getSecondChanceDrafts(): Promise<SecondChanceDraft[]>
 }

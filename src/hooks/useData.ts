@@ -1,6 +1,6 @@
 import { LIVE_YEAR } from '@/config'
 import { provider } from '@/data'
-import type { PlayerMap, SeasonData, SeasonDrafts, SeasonLineups, SeasonSummary, SeasonTransactions } from '@/data'
+import type { PlayerMap, SeasonData, SeasonDrafts, SeasonLineups, SeasonSummary, SeasonTransactions, SecondChanceDraft } from '@/data'
 import { failed, useAsyncData, type AsyncState } from './useAsyncData'
 import { useLiveTick } from './useLiveTick'
 
@@ -40,4 +40,8 @@ export function useAllSeasons(): AsyncState<SeasonData[]> {
   const years = seasons.data?.map((s) => s.year) ?? []
   const all = useAsyncData(`all:${years.join(',')}`, () => Promise.all(years.map((y) => provider.getSeason(y))), seasons.data !== undefined)
   return seasons.error ? failed(seasons.error) : all
+}
+
+export function useSecondChanceDrafts(): AsyncState<SecondChanceDraft[]> {
+  return useAsyncData('second-chance', () => provider.getSecondChanceDrafts())
 }

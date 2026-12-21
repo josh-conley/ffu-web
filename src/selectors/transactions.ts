@@ -40,3 +40,17 @@ export const TRANSACTION_TYPE_LABEL: Record<TransactionType, string> = {
   free_agent: 'Free agent',
   commissioner: 'Commissioner',
 }
+
+/** How long a commissioner took to apply a second-chance draft in Sleeper (2020's ran over two evenings). */
+const APPLY_WINDOW_DAYS = 3
+
+/**
+ * Whether a log entry is a commissioner applying a second-chance draft: commissioner moves within
+ * a few days of the day the draft was applied (`appliedOn`, YYYY-MM-DD, local time).
+ */
+export function appliesSecondChance(entry: TransactionEntry, appliedOn: string | null): boolean {
+  if (entry.type !== 'commissioner' || !appliedOn) return false
+  const [y, m, d] = appliedOn.split('-').map(Number)
+  const start = new Date(y!, m! - 1, d!).getTime()
+  return entry.created >= start && entry.created < start + APPLY_WINDOW_DAYS * 24 * 60 * 60 * 1000
+}

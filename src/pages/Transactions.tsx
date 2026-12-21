@@ -5,7 +5,7 @@ import { BUTTON, H1, SELECT } from '@/components/controls'
 import { SeasonSelect } from '@/components/Pickers'
 import { TransactionItem } from '@/components/TransactionItem'
 import { both, failed } from '@/hooks/useAsyncData'
-import { usePlayers, useSeason, useTransactions } from '@/hooks/useData'
+import { usePlayers, useSeason, useSecondChanceDrafts, useTransactions } from '@/hooks/useData'
 import { usePickValues } from '@/hooks/usePickValues'
 import { useUpdateUrlParams, useUrlState } from '@/hooks/useUrlState'
 import { useYearParam } from '@/hooks/useYearParam'
@@ -57,6 +57,7 @@ function Log({ season, data, seasons }: { season: SeasonData; data: SeasonTransa
   const players = usePlayers(ids)
   const picks = useMemo(() => visible.flatMap((e) => e.transactions.flatMap((t) => t.picks)), [visible])
   const valueOf = usePickValues(picks)
+  const secondChanceOn = useSecondChanceDrafts().data?.find((d) => d.year === season.year)?.appliedOn ?? null
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
@@ -70,7 +71,7 @@ function Log({ season, data, seasons }: { season: SeasonData; data: SeasonTransa
       {players.data && (
         <ol className="divide-y divide-border border border-border bg-surface shadow-sm">
           {visible.map((e) => (
-            <TransactionItem key={e.id} season={season} entry={e} players={players.data!} valueOf={valueOf} />
+            <TransactionItem key={e.id} season={season} entry={e} players={players.data!} valueOf={valueOf} secondChanceOn={secondChanceOn} />
           ))}
         </ol>
       )}

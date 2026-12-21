@@ -5,6 +5,7 @@ import type {
   Game,
   PlayerInfo,
   SeasonData,
+  SecondChanceDraft,
   SeasonDrafts,
   SeasonLineups,
   SeasonSummary,
@@ -121,3 +122,13 @@ export const assertPlayers = recordOf(player)
 
 const summary: Guard<SeasonSummary> = shape({ year: str, status })
 export const assertManifest = shape({ schemaVersion: version, seasons: arrayOf(summary) })
+
+const secondChance: Guard<SecondChanceDraft> = shape({
+  year: str,
+  appliedOn: nullable(str),
+  teams: arrayOf(num),
+  rounds: num,
+  selections: arrayOf(shape({ round: num, rosterId: num, kind: oneOf('player', 'pick'), name: str, position: nullable(str), playerId: nullable(str) })),
+})
+
+export const assertSecondChance = shape({ schemaVersion: version, drafts: arrayOf(secondChance) })

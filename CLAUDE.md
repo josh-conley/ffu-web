@@ -29,8 +29,8 @@ Local only for now (no GitHub remote yet); see ai-docs/TODO.md for hosting.
 - **Second-chance drafts**: when new members replace old ones, the departing rosters (plus those
   of any existing members who opt in) are pooled with their picks and redrafted in Google
   Sheets. Sleeper only shows the result, as a day of commissioner moves among those rosters
-  (2020-01-30/31, 2022-03-16, 2023-03-05, 2025-03-31, 2026-04-02). The drafts themselves are a
-  later addition (TODO).
+  (2020-01-30/31, 2022-03-16, 2023-03-05, 2025-03-31, 2026-04-02). The drafts themselves come
+  from the league's sheets, imported once into `public/data/second-chance.json`.
 
 ## Engineering charter
 Same charter as ffu-web, same reasons: no "just make it work", small single-purpose units,

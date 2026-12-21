@@ -36,7 +36,7 @@ function leagueId(year: string): string {
  * code the sync uses, so a page can't tell it from a synced season. Only the composite provider
  * (data/index.ts) uses this, and only for LIVE_YEAR.
  */
-export class LiveProvider implements Omit<EmpireDataProvider, 'getSeasons' | 'getPlayers'> {
+export class LiveProvider implements Omit<EmpireDataProvider, 'getSeasons' | 'getPlayers' | 'getSecondChanceDrafts'> {
   private raw: { year: string; at: number; promise: Promise<RawSeason> } | undefined
   private normalized = new WeakMap<RawSeason, SeasonData>()
   private playerDb: Promise<Record<string, RawPlayer>> | undefined

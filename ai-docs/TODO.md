@@ -1,18 +1,9 @@
 # TODO
 
 ## Next
-- [ ] **Second-chance drafts**: add the Google Sheets drafts (2020, 2022, 2023, 2025, 2026) as
-      supplemental data: who was in the pool, the order, each pick (players and draft picks).
-      Model as a new draft kind ('second-chance') in a hand-kept file per season, validated like
-      the rest, and show it on the Drafts page and in the transaction log beside its commissioner
-      batch.
-- [ ] **Ask Josh: the 2020 rookie draft order.** Rosters 6 and 12 have each other's slots (5 and 7)
-      by the standings rule; they're the two rosters swapped after the 2019 startup. Set by hand, or
-      is the 2019 roster/manager reading off? (DECISIONS "Draft order".)
-- [ ] **Hosting**: GitHub repo, then GitHub Pages (custom domain?) with ffu-web's workflows: CI
-      gates on push, deploy on main, and a weekly `npm run sync` during the season.
-- [ ] After the 2026 final: `npm run sync`, then `LIVE_YEAR = null` in config/seasons.ts.
-
+- [ ] **Second-chance draft pools**: the sheets also list everything that went into each pool
+      (with its old team), including what nobody drafted. Not imported yet (DECISIONS
+      "Second-chance drafts imported").
 - [ ] **Names to fill in** (config/managers.ts, config/teamNames.ts):
       - First names for arcorey15, BauerS and CarterMcC (none in ffu-web; on the member pages they
         show by Sleeper name).

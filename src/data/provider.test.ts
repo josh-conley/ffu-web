@@ -14,6 +14,7 @@ function make(liveYear: string | null) {
     ]),
     getSeason: vi.fn(async () => synced),
     getPlayers: vi.fn(async () => ({ '1': { name: 'Known', position: 'QB', team: null } })),
+    getSecondChanceDrafts: vi.fn(async () => []),
   }
   const sleeper = {
     getSeason: vi.fn(async () => live),

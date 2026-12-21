@@ -1,7 +1,7 @@
 import type { Guard } from '@/lib/guard'
 import type { EmpireDataProvider } from './provider'
-import type { PlayerMap, SeasonData, SeasonDrafts, SeasonLineups, SeasonSummary, SeasonTransactions } from './types'
-import { assertDrafts, assertLineups, assertManifest, assertPlayers, assertSeason, assertTransactions } from './validate'
+import type { PlayerMap, SeasonData, SeasonDrafts, SeasonLineups, SeasonSummary, SeasonTransactions, SecondChanceDraft } from './types'
+import { assertDrafts, assertLineups, assertManifest, assertPlayers, assertSeason, assertSecondChance, assertTransactions } from './validate'
 
 /** public/data, served at the site root (Vite base '/'). */
 const BASE = '/data'
@@ -50,5 +50,9 @@ export class StaticProvider implements EmpireDataProvider {
 
   getPlayers(): Promise<PlayerMap> {
     return this.load('/players.json', assertPlayers)
+  }
+
+  async getSecondChanceDrafts(): Promise<SecondChanceDraft[]> {
+    return (await this.load('/second-chance.json', assertSecondChance)).drafts
   }
 }

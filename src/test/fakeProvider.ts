@@ -76,4 +76,17 @@ export const fakeProvider: EmpireDataProvider = {
   getDrafts: async (year) => drafts(year),
   getTransactions: async (year) => transactions(year),
   getPlayers: async () => names,
+  getSecondChanceDrafts: async () => [
+    {
+      year: '2025',
+      appliedOn: '2025-03-31',
+      teams: [1, 4],
+      rounds: 2,
+      selections: [
+        { round: 1, rosterId: 1, kind: 'player', name: 'Pooled Star', position: 'WR', playerId: '501' },
+        { round: 1, rosterId: 4, kind: 'pick', name: '2025 First Round', position: null, playerId: null },
+        { round: 2, rosterId: 1, kind: 'player', name: 'Pooled Back', position: 'RB', playerId: '502' },
+      ],
+    },
+  ],
 }

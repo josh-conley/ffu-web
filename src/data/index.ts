@@ -3,7 +3,7 @@ import { LIVE_YEAR } from '@/config'
 import { LiveProvider } from './liveProvider'
 import type { EmpireDataProvider } from './provider'
 import { StaticProvider } from './staticProvider'
-import type { PlayerMap, SeasonDrafts, SeasonLineups, SeasonSummary, SeasonTransactions, SeasonData } from './types'
+import type { PlayerMap, SeasonDrafts, SeasonLineups, SeasonSummary, SeasonTransactions, SeasonData, SecondChanceDraft } from './types'
 
 /**
  * Synced files for every season but the live one, which comes straight from Sleeper (see
@@ -45,6 +45,11 @@ export class EmpireProvider implements EmpireDataProvider {
 
   getTransactions(year: string): Promise<SeasonTransactions> {
     return this.isLive(year) ? this.live.getTransactions(year) : this.files.getTransactions(year)
+  }
+
+  /** League-supplied, so always the file, live year included. */
+  getSecondChanceDrafts(): Promise<SecondChanceDraft[]> {
+    return this.files.getSecondChanceDrafts()
   }
 
   async getPlayers(ids: readonly string[] = []): Promise<PlayerMap> {

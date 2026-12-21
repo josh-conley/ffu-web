@@ -7,7 +7,7 @@ export { weekStatus, playedWeeks, defaultWeek, isPlayoffWeek, weekLabel, gamesIn
 export { managerCareers, franchiseLineages, type ManagerCareer, type ManagerSeason, type FranchiseLineage, type Tenure } from './members'
 export { headToHead, type HeadToHeadRow } from './headToHead'
 export { pickLabel, isTraded, draftManager, draftTitle, drafterOf, teamAtDraft } from './drafts'
-export { transactionEntries, TRANSACTION_TYPE_LABEL, type TransactionEntry } from './transactions'
+export { transactionEntries, appliesSecondChance, TRANSACTION_TYPE_LABEL, type TransactionEntry } from './transactions'
 export { lineupFor, benchByPoints, lineupPlayerIds } from './boxScore'
 export { seasonDiscrepancies } from './consistency'
 export { draftBoard, shortPlayerName, draftPositions, type DraftBoardLayout } from './draftBoard'

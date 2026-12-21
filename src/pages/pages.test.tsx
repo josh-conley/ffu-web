@@ -82,6 +82,16 @@ describe('Drafts', () => {
     expect(within(screen.getByRole('columnheader', { name: /Ham Steamers/ })).getByRole('button')).toHaveAttribute('aria-pressed', 'true')
   })
 
+  it("shows the season's second-chance draft, by round", async () => {
+    at('/drafts?year=2025')
+    await userEvent.click(await screen.findByRole('button', { name: 'Second-chance draft' }))
+    expect(await screen.findByText('Pooled Star')).toBeInTheDocument()
+    expect(screen.getByText('2025 First Round')).toBeInTheDocument()
+    expect(screen.getByText(/applied in Sleeper on Mar 31, 2025/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'List' }))
+    expect(within(screen.getByRole('table')).getByText('Pooled Back')).toBeInTheDocument()
+  })
+
   it('switches to the list, with traded picks marked', async () => {
     at('/drafts?year=2025')
     await userEvent.click(await screen.findByRole('button', { name: 'List' }))

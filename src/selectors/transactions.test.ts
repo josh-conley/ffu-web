@@ -1,6 +1,6 @@
 import type { Transaction } from '@/data/types'
 import { pickLabel } from './drafts'
-import { transactionEntries } from './transactions'
+import { appliesSecondChance, transactionEntries } from './transactions'
 import { benchByPoints, lineupPlayerIds } from './boxScore'
 
 const tx = (id: string, type: Transaction['type'], created: number, rosterIds: number[], week = 1): Transaction => ({
@@ -54,5 +54,18 @@ describe('box score helpers', () => {
 
   it('lists the player ids, skipping empty slots', () => {
     expect(lineupPlayerIds([lineup, lineup])).toEqual(['a', 'c', 'b', 'd'])
+  })
+})
+
+describe('appliesSecondChance', () => {
+  it('matches commissioner moves within a few days of the day the draft was applied', () => {
+    const [batch] = transactionEntries([tx('c', 'commissioner', noon, [3])])
+    expect(appliesSecondChance(batch!, '2023-03-05')).toBe(true)
+    expect(appliesSecondChance(batch!, '2023-03-04')).toBe(true)
+    expect(appliesSecondChance(batch!, '2023-03-06')).toBe(false)
+    expect(appliesSecondChance(batch!, '2023-02-20')).toBe(false)
+    expect(appliesSecondChance(batch!, null)).toBe(false)
+    const [trade] = transactionEntries([tx('t', 'trade', noon, [3, 4])])
+    expect(appliesSecondChance(trade!, '2023-03-05')).toBe(false)
   })
 })

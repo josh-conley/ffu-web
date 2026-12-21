@@ -2,6 +2,32 @@
 
 Short notes on choices that aren't obvious from the code. Newest first.
 
+## 2026-12-21: Second-chance drafts imported
+
+Josh's Google Sheets for the 2020, 2022, 2023, 2025 and 2026 second-chance drafts (none in 2021
+or 2024; dates are the summer before that season) were imported once into
+`public/data/second-chance.json` (league-supplied, validated like the synced files, read through
+the provider). The one-off importer and its xlsx reader are kept in `scripts/one-off/` for provenance.
+
+- **Source of truth per sheet: the per-team tabs** (round → player or pick). The "Draft Order" tabs
+  had names overwritten with "X" as picks were made, so the order *within* a round survives only
+  in 2020 (names kept) and 2023 (a pick log). Rather than show it for two years and not three, the
+  site shows each team's selection per round and says the within-round order isn't kept.
+- **Players matched to Sleeper ids** among that roster's week-1 roster that season plus the
+  commissioner moves that applied the draft (all 357 matched); otherwise by unique name in
+  Sleeper's database, with a short alias list for nicknames and renames (CEH, Robby Anderson →
+  Robbie Chosen). Picks keep the sheet's own wording ("2022 First Round", "Shton 1st 2024"): it's
+  free text, and guessing a structure from it would invent facts.
+- Tab → roster: 2020 Hershberger 6, LaRue 7, Hayden 8, Larson 12; 2022 Faramelli 10, Reeves 11;
+  2023 Ham Steamers 3, Fun Raisers 8, Tooth Tuggers 11; 2025 Flex With Benefits 7, Tooth Tuggers
+  11; 2026 Andrew 5, Show Biz Kitten 7, Definition of Speed 10, Lombard Gremlins 11. Each matches
+  the rosters in that offseason's commissioner batch.
+- The sheets' pools (everything that went in, including what nobody drafted) aren't imported yet.
+
+Sheets: 2020 1G0j7obCn_oy7Tc_ixisC-DWic-oRlJx0M9HfUh87TyQ, 2022 1Ksykctn6ySLX9z-YJQAR4s2wyJe60Ds0c5nFQhTl_ig,
+2023 1wp9UCQiagzkmgaFZ5ACqDor9argXWMyOTAjTP8jpx9c, 2025 1PUzsxGAJY6KSXqZrxwZMD5RXVxzYefEa56jWetDwmnQ,
+2026 1vc2imbJOyc4cygHyFTX1ZpvmnVEyU1mbSOoIIx9MduY (docs.google.com/spreadsheets/d/<id>).
+
 ## 2026-12-21: Draft order, pick values, tanking
 
 From Josh: **rookie draft order is the previous season's final standings, reversed**: the champion

@@ -1,4 +1,4 @@
-import { assertDrafts, assertLineups, assertManifest, assertPlayers, assertSeason, assertTransactions } from './validate'
+import { assertDrafts, assertLineups, assertManifest, assertPlayers, assertSeason, assertSecondChance, assertTransactions } from './validate'
 import { fourTeamSeason } from '@/test/seasonFixture'
 
 // Every synced file, loaded by Vite at test time.
@@ -18,6 +18,13 @@ describe('the synced files', () => {
   it('include the manifest and the player map', () => {
     expect(assertManifest(read('seasons.json'), 'seasons').seasons.map((s) => s.year)).toEqual(years)
     expect(Object.keys(assertPlayers(read('players.json'), 'players')).length).toBeGreaterThan(1000)
+  })
+
+  it('include the second-chance drafts, every player matched to Sleeper', () => {
+    const { drafts } = assertSecondChance(read('second-chance.json'), 'second-chance')
+    expect(drafts.map((d) => d.year)).toEqual(['2020', '2022', '2023', '2025', '2026'])
+    const players = drafts.flatMap((d) => d.selections).filter((s) => s.kind === 'player')
+    expect(players.filter((s) => s.playerId === null)).toEqual([])
   })
 })
 
