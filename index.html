@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FFU Empire League</title>
+    <meta name="description" content="The FFU Empire League, a 12-team dynasty since 2019: this week's matchups, every game in league history, drafts and the members who have run each franchise." />
+    <link rel="icon" href="/crown.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#0d0a12" />
+    <!-- Apply the saved theme before first paint, so dark mode doesn't flash light. -->
+    <script>
+      try {
+        const t = localStorage.getItem('theme')
+        if (t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('dark')
+      } catch (e) { /* ignore */ }
+    </script>
+    <!-- SPA redirect decoder: restores the real path after public/404.html bounces a deep link
+         through "/?/...". https://github.com/rafgraph/spa-github-pages -->
+    <script>
+      (function (l) {
+        if (l.search[1] === '/') {
+          var decoded = l.search.slice(1).split('&').map(function (s) { return s.replace(/~and~/g, '&') }).join('?')
+          window.history.replaceState(null, null, l.pathname.slice(0, -1) + decoded + l.hash)
+        }
+      })(window.location)
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

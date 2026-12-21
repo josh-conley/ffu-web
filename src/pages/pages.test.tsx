@@ -1,0 +1,89 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import App from '@/App'
+
+// The factory is hoisted above the imports, so it loads the fake itself.
+vi.mock('@/data', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/data')>()),
+  provider: (await import('@/test/fakeProvider')).fakeProvider,
+}))
+
+function at(path: string) {
+  window.history.pushState({}, '', path)
+  return render(<App />)
+}
+
+describe('Home', () => {
+  it("shows the latest season's week, its standings and the champions", async () => {
+    at('/')
+    expect(await screen.findByRole('heading', { name: '2026 · Week 2' })).toBeInTheDocument()
+    expect(screen.getByText('Being played now')).toBeInTheDocument()
+    const champions = await screen.findByRole('heading', { name: 'Champions' })
+    const list = within(champions.closest('section')!).getByRole('list')
+    expect(within(list).getByText('2025')).toBeInTheDocument()
+    expect(within(list).getByText('Ham Steamers')).toBeInTheDocument()
+  })
+})
+
+describe('Matchups', () => {
+  it("shows a week's games, labels bracket games, and opens a box score", async () => {
+    at('/matchups?year=2025&week=3')
+    expect(await screen.findByText('Championship')).toBeInTheDocument()
+    expect(screen.getByText('3rd place')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: /Ham Steamers vs TheMurdockle/ }))
+    const dialog = await screen.findByRole('dialog', { name: /Box score/ })
+    expect(await within(dialog).findByText('Player 101')).toBeInTheDocument()
+    expect(within(dialog).getAllByText('Empty')).toHaveLength(2)
+  })
+
+  it('shows the median line for a final regular-season week', async () => {
+    at('/matchups?year=2025&week=1')
+    expect(await screen.findByText('95.00')).toBeInTheDocument()
+  })
+})
+
+describe('Standings', () => {
+  it('orders a complete season by finish, with the median split', async () => {
+    at('/standings?year=2025')
+    const table = await screen.findByRole('table')
+    const rows = within(table).getAllByRole('row').slice(1)
+    expect(within(rows[0]!).getByText('Champion')).toBeInTheDocument()
+    expect(within(table).getByRole('columnheader', { name: 'Median' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Playoffs' })).toBeInTheDocument()
+  })
+})
+
+describe('Drafts', () => {
+  it('lists picks with traded ones marked', async () => {
+    at('/drafts?year=2025')
+    expect(await screen.findByText('Rookie Runner')).toBeInTheDocument()
+    expect(screen.getByText('1.01')).toBeInTheDocument()
+    expect(screen.getByText('via yensen', { exact: false })).toBeInTheDocument()
+  })
+})
+
+describe('Members', () => {
+  it('lists managers and franchise lineages, and opens a manager', async () => {
+    at('/members')
+    const table = await screen.findByRole('table')
+    expect(within(table).getByRole('link', { name: 'JoshC94' })).toBeInTheDocument()
+    expect(within(table).getByText('Former')).toBeInTheDocument()
+    await userEvent.click(within(table).getByRole('link', { name: 'JoshC94' }))
+    expect(await screen.findByRole('heading', { name: 'JoshC94', level: 1 })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Head-to-head' })).toBeInTheDocument()
+  })
+
+  it('says so for a manager who does not exist', async () => {
+    at('/members/nobody')
+    expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
+  })
+})
+
+describe('Transactions', () => {
+  it('describes trades and waiver claims', async () => {
+    at('/transactions?year=2025')
+    expect(await screen.findByText('Trade')).toBeInTheDocument()
+    expect(screen.getByText(/2027 round 1 pick/)).toBeInTheDocument()
+    expect(screen.getByText(/\(\$12\)/)).toBeInTheDocument()
+  })
+})

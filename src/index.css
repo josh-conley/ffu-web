@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+/* Class-based dark mode (toggled via `.dark` on <html>) so the header's toggle can override the OS. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Design tokens. The system is ffu-web's (same names, same roles) so the two sites read as
+   siblings; the identity is the Empire's own: imperial purple where FFU is red, gold for titles.
+   LIGHT values here; dark overrides in `.dark`. Plain `@theme` so utilities compile to
+   var(--color-*) and the dark overrides cascade at runtime. */
+@theme {
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* Imperial purple. #fff on #6b21a8 ≈ 9.3:1 (AA). */
+  --color-accent: #6b21a8;
+  --color-accent-hover: #581c87;
+  --color-accent-fg: #ffffff;
+  /* Accent as TEXT (links, active labels) — lifted in dark mode where #6b21a8 is too dim to read. */
+  --color-accent-text: #6b21a8;
+
+  /* The header bar: always dark, in light mode too. */
+  --color-header: #0d0a12;
+  /* The Empire's gold: the header rule and titles. */
+  --color-gold: #d4a017;
+
+  --color-bg: #f9fafb;
+  --color-surface: #ffffff;
+  --color-surface-2: #f3f4f6;
+  --color-border: #e5e7eb;
+  --color-text: #111827;
+  --color-muted: #6b7280;
+  --color-dim: #4b5563;
+
+  --color-positive: #15803d;
+  --color-negative: #dc2626;
+  /* Titles and other notable-but-good things; darkened for AA on white (#a16207 ≈ 4.9:1). */
+  --color-notable: #a16207;
+  --color-notable-bg: #fef3c7;
+  /* Errors. */
+  --color-danger-bg: #fee2e2;
+  --color-danger-fg: #991b1b;
+}
+
+.dark {
+  --color-accent-text: #c4b5fd;
+  --color-bg: #141416;
+  --color-surface: #1c1c1f;
+  --color-surface-2: #242428;
+  --color-border: #34343a;
+  --color-text: #f3f4f6;
+  --color-muted: #9ca3af;
+  --color-dim: #9ca3af;
+  --color-positive: #4ade80;
+  --color-negative: #f87171;
+  --color-notable: #fbbf24;
+  --color-notable-bg: #3d2a00;
+  --color-danger-bg: #450a0a;
+  --color-danger-fg: #fecaca;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+}
+
+/* Page headings take focus after a navigation (useRouteFocus) for screen readers; no ring. */
+main h1[tabindex='-1']:focus {
+  outline: none;
+}

@@ -1,0 +1,81 @@
+# CLAUDE.md — FFU Empire Web
+
+Loaded into context every session. It governs how work is done in this repo.
+
+## What this is
+A deliberately small site for the **FFU Empire League**, the 12-team Sleeper dynasty that is the
+sister league of the Fantasy Football Union (sibling repo `ffu-web`, which this one follows in
+stack, conventions and look). It covers four things: **this season's matchups** (live from
+Sleeper), **every matchup in league history** with box scores, **every draft** (the 2019 startup
+and each rookie draft), and **member history** (every manager, every franchise's line of managers,
+head-to-head). Standings and a transaction log come along because those four need them.
+
+Local only for now (no GitHub remote yet); see ai-docs/TODO.md for hosting.
+
+## The league, as the data shows it (details in ai-docs/DECISIONS.md)
+- 2019–present, one Sleeper league per season, chained by `previous_league_id`
+  (`src/config/seasons.ts`). Superflex, 4 taxi, 3 IR, FAAB waivers.
+- **Median game**: every regular-season week is two results, head-to-head plus one against the
+  league median. Sleeper's W-L includes both (14 weeks → 28 results).
+- Playoffs: 6 teams, 3 rounds (weeks 14–16 in 2019–20, 15–17 since); division winners get in.
+  The losers bracket is a **consolation** bracket (winners advance) that decides 7th–12th.
+- A **franchise** is a roster slot (`rosterId` 1–12): it keeps its players and picks season to
+  season while managers come and go. Draft picks can be traded.
+- **Second-chance drafts**: when new members replace old ones, the departing rosters (plus those
+  of any existing members who opt in) are pooled with their picks and redrafted in Google
+  Sheets. Sleeper only shows the result, as a day of commissioner moves among those rosters
+  (2020-01-30/31, 2022-03-16, 2023-03-05, 2025-03-31, 2026-04-02). The drafts themselves are a
+  later addition (TODO).
+
+## Engineering charter
+Same charter as ffu-web, same reasons: no "just make it work", small single-purpose units,
+DRY by construction, types first with no `any`, a pure tested core, strict layering, document the
+why, honesty over agreeableness. ESLint enforces `max-lines` 300, `max-lines-per-function` 80,
+`complexity` 12, `no-explicit-any`.
+
+## Architecture (strict layers)
+```
+config (managers registry + season registry; Sleeper ids live here only)
+  → data (EmpireDataProvider: the ONLY data boundary)
+      src/data/sleeper/  Sleeper → domain mapping, used by BOTH the sync script and the live provider
+      staticProvider     the synced files in public/data (validated on load: validate.ts)
+      liveProvider       LIVE_YEAR straight from Sleeper in the browser
+  → selectors (pure, derived, never stored: standings, H2H/median, places, careers, lineage)
+  → components → pages
+```
+- **One identity per thing**: a manager is a `managerId` (config/managers.ts); a team is a
+  `rosterId`. No Sleeper ids above the data layer.
+- **Facts stored, notions derived**: Sleeper's W-L and points totals are stored as-is (points can
+  differ by a few from the games: stat corrections). H2H, median record, final places, careers,
+  lineage and head-to-head are derived from games every time.
+- Each team-season records **how its manager is known** (`managerSource`): Sleeper's owner, or for
+  managers who left (Sleeper unlinks them) whoever made its moves, else its draft picks.
+
+## Commands
+```bash
+npm run dev        # http://localhost:5174 (ffu-web has 5173; an agent's server uses 5299)
+npm run sync       # pull every season from Sleeper into public/data (-- --year 2026 for one)
+npm run build      # tsc -b && vite build
+npm run lint / typecheck / test / knip
+```
+`npm run sync` stops, printing the line to add, if a Sleeper account isn't in config/managers.ts,
+and reports any season whose derived W-L disagrees with Sleeper's.
+
+## Season lifecycle
+- In season: `LIVE_YEAR` (config/seasons.ts) = that year → the browser reads it from Sleeper,
+  re-reading the season every minute while a tab is visible.
+- League renews: add the new league id to `SEASONS`, set `LIVE_YEAR`, `npm run sync`.
+- Season over: `npm run sync`, then `LIVE_YEAR = null` (fully static until the next one).
+
+## Gates and git
+Before any commit: `npm run typecheck && npm run lint && npm test` (run them bare, never piped
+into the commit). Commit after every green change. No remote yet: don't push.
+
+## Look
+ffu-web's design system with the Empire's own identity: imperial purple accent, gold header rule
+and titles. Square corners, tables stay tables on a phone (horizontal scroll), semantic colors
+(green/red, position colors). Shared control styles in `src/components/controls.ts`.
+
+## ai-docs/
+`DECISIONS.md` (why things are the way they are: add an entry rather than re-decide),
+`TODO.md` (what's next; keep it current).

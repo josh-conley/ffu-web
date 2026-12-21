@@ -1,0 +1,8 @@
+node_modules
+dist
+coverage
+*.local
+.DS_Store
+*.log
+# Sleeper's full player database, downloaded by `npm run sync` (~5 MB; only a trimmed map is kept).
+.cache
