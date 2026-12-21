@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { NavLink, useSearchParams } from 'react-router-dom'
-import { FaBars, FaTimes } from 'react-icons/fa'
+import { FaBars, FaCrown, FaTimes } from 'react-icons/fa'
 import { NAV, type NavItem } from './nav'
 import { ThemeToggle } from './ThemeToggle'
 
@@ -16,7 +16,7 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
     isActive ? 'bg-white text-black' : 'text-white/70 hover:bg-white/10 hover:text-white'
   }`
 
-/** Always black, in light mode too, with a white rule underneath: the logo's colors. */
+/** Always black, in light mode too, with a white rule underneath: the Empire logo's colors. */
 export function Header() {
   const href = useHref()
   const [open, setOpen] = useState(false)
@@ -24,7 +24,7 @@ export function Header() {
     <header className="sticky top-0 z-20 border-b-2 border-header-rule bg-header">
       <div className="flex items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <NavLink to="/" className="flex items-center gap-2.5" onClick={() => setOpen(false)}>
-          <img src="/empire-logo.png" alt="" className="h-9 w-auto sm:h-11" />
+          <FaCrown aria-hidden className="size-7 text-white sm:size-8" />
           <span className="flex flex-col leading-none">
             <span className="text-xl font-extrabold uppercase italic tracking-tight text-white sm:text-2xl">FFU Empire</span>
             <span className="mt-0.5 text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-white/70">Dynasty league · est. 2019</span>

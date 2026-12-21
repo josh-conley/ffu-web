@@ -80,7 +80,8 @@ Before any commit: `npm run typecheck && npm run lint && npm test` (run them bar
 into the commit). Commit after every green change. No remote yet: don't push.
 
 ## Look
-ffu-web's design system in the Empire logo's black and white (`public/empire-logo.png`): a
+ffu-web's design system in the Empire logo's black and white (its colors only; the logo image
+itself isn't used, Josh's call): a
 near-black accent that flips to white in dark mode, a black header with a white rule. Color only
 where it means something: gold for titles, green/red results, position colors. Square corners, tables stay tables on a phone (horizontal scroll), semantic colors
 (green/red, position colors). Shared control styles in `src/components/controls.ts`.
