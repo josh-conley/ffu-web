@@ -16,8 +16,10 @@ export interface NameplateProps {
   name: string
   /** The full description, for the tooltip. */
   title: string
-  /** The footer: left (NFL team), middle (e.g. a traded pick's maker), right (overall number). */
-  footer: [ReactNode, ReactNode, ReactNode]
+  /** The footer's two ends: the overall number (left) and the NFL team (right). */
+  footer: [ReactNode, ReactNode]
+  /** A last line of its own (who made a traded pick). Blank otherwise, so every plate is one height. */
+  note?: ReactNode
   selected: boolean
   dimmed: boolean
   onClick: () => void
@@ -25,11 +27,13 @@ export interface NameplateProps {
 
 /**
  * A draft selection as a broadcast nameplate (as in ffu-web): tinted its position's color, a chyron
- * with the pick and position over the name, and a three-part footer. Every draft board's cells are
- * this, so the boards can't drift apart. A click spotlights the team that made it.
+ * with the pick and position, the name, a footer, and a note line. Laid out for a phone first: each
+ * line holds at most two short things, so at a phone board's ~78px nothing is squeezed out (the
+ * overall number used to share the footer with the NFL team and a traded pick's maker). Every
+ * draft board's cells are this, so the boards can't drift apart. A click spotlights the team.
  */
-export function Nameplate({ tag, position, name, title, footer, selected, dimmed, onClick }: NameplateProps) {
-  const [left, middle, right] = footer
+export function Nameplate({ tag, position, name, title, footer, note, selected, dimmed, onClick }: NameplateProps) {
+  const [left, right] = footer
   return (
     <button
       type="button"
@@ -42,13 +46,13 @@ export function Nameplate({ tag, position, name, title, footer, selected, dimmed
         <span className="font-mono text-[10px] font-bold tabular-nums">{tag}</span>
         <span className="text-[10px] font-extrabold uppercase tracking-wide">{position}</span>
       </span>
-      <span className="flex flex-col gap-0.5 px-2 py-1.5">
+      <span className="flex flex-col gap-0.5 px-1.5 py-1 sm:px-2 sm:py-1.5">
         <span className="truncate text-xs font-bold leading-tight tracking-tight">{name}</span>
-        <span className="grid min-h-3.5 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1 font-mono text-[9px] uppercase tracking-wide text-muted sm:text-[10px]">
-          <span>{left}</span>
-          {middle ?? <span aria-hidden />}
-          <span className="tabular-nums">{right}</span>
+        <span className="flex min-h-3.5 items-center justify-between gap-1 font-mono text-[10px] uppercase tracking-wide text-muted">
+          <span className="tabular-nums">{left}</span>
+          <span>{right}</span>
         </span>
+        <span className="min-h-3.5 truncate text-[10px] leading-tight">{note ?? '\u00a0'}</span>
       </span>
     </button>
   )
