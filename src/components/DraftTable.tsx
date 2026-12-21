@@ -1,6 +1,6 @@
 import type { Draft, DraftPick, SeasonData } from '@/data'
 import { drafterOf, isTraded, pickLabel, teamAtDraft, teamOf } from '@/selectors'
-import { PosBadge } from './positions'
+import { PosBadge } from './PosBadge'
 import { TeamName } from './TeamName'
 
 const TH = 'px-3 py-2 text-left text-xs font-bold uppercase tracking-wide'

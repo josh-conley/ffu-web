@@ -71,11 +71,23 @@ describe('Standings', () => {
 })
 
 describe('Drafts', () => {
-  it('lists picks with traded ones marked', async () => {
+  it('shows a board by default, and spotlights a team on click', async () => {
     at('/drafts?year=2025')
+    const pick = await screen.findByRole('button', { name: /1\.01.*R\. Runner.*Traded pick, made by.*Ham Steamers/ })
+    // Due to roster 3 (Yensen), made by Ham Steamers: it sits in Yensen's column, marked traded.
+    expect(within(pick).getByLabelText(/Traded pick/)).toBeInTheDocument()
+    await userEvent.click(pick)
+    expect(pick).toHaveAttribute('aria-pressed', 'true')
+    // Ham Steamers' column header lights up with it.
+    expect(within(screen.getByRole('columnheader', { name: /Ham Steamers/ })).getByRole('button')).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('switches to the list, with traded picks marked', async () => {
+    at('/drafts?year=2025')
+    await userEvent.click(await screen.findByRole('button', { name: 'List' }))
     expect(await screen.findByText('Rookie Runner')).toBeInTheDocument()
-    expect(screen.getByText('1.01')).toBeInTheDocument()
     expect(screen.getByText('via Yensen')).toBeInTheDocument()
+    expect(window.location.search).toContain('view=list')
   })
 })
 

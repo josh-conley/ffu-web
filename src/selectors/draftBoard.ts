@@ -1,0 +1,41 @@
+import type { Draft, DraftPick, DraftPlayer } from '@/data/types'
+
+/** A draft laid out as a board: one column per draft slot, one row per round. */
+export interface DraftBoardLayout {
+  /** The teams across the top, in slot order (the slot's original owner). */
+  columns: number[]
+  rounds: number[]
+  /** The pick in a round's slot column, if one was made. */
+  pickAt: (round: number, column: number) => DraftPick | undefined
+}
+
+/**
+ * Each pick goes in the column of the slot it belonged to, whoever made it, so a column reads as
+ * that slot's picks down the rounds (snake or linear alike) and a traded pick sits where it was
+ * originally due.
+ */
+export function draftBoard(draft: Draft): DraftBoardLayout {
+  const columns = draft.teams.map((t) => t.rosterId)
+  const byCell = new Map<string, DraftPick>()
+  for (const p of draft.picks) byCell.set(`${p.round}-${columns.indexOf(p.originalRosterId)}`, p)
+  return {
+    columns,
+    rounds: Array.from({ length: draft.rounds }, (_, i) => i + 1),
+    pickAt: (round, column) => byCell.get(`${round}-${column}`),
+  }
+}
+
+/** "C. McCaffrey": a name short enough for a board cell (a defense keeps its team). */
+export function shortPlayerName(player: DraftPlayer): string {
+  if (player.position === 'DEF') return player.nflTeam ?? player.name
+  const [first, ...rest] = player.name.trim().split(/\s+/)
+  return rest.length === 0 || !first ? player.name : `${first[0]}. ${rest.join(' ')}`
+}
+
+const POS_ORDER = ['QB', 'RB', 'WR', 'TE', 'K', 'DEF']
+
+/** The positions drafted, in the usual order, then anything else alphabetically. */
+export function draftPositions(draft: Draft): string[] {
+  const rank = (p: string) => (POS_ORDER.includes(p) ? POS_ORDER.indexOf(p) : Infinity)
+  return [...new Set(draft.picks.map((p) => p.player.position))].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
+}

@@ -3,7 +3,7 @@ import type { LineupPlayer, PlayerMap, SeasonData, SeasonTeam, TeamLineup } from
 import { formatPoints } from '@/lib/format'
 import { benchByPoints } from '@/selectors'
 import { TeamName } from './TeamName'
-import { PosBadge } from './positions'
+import { PosBadge } from './PosBadge'
 
 // The head-to-head box score: the two lineups slot by slot (name | pts | slot | pts | name), then
 // each bench. Everything on a team that week, taxi squad and IR included, is in one or the other,

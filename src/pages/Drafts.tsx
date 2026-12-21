@@ -3,6 +3,7 @@ import type { Draft, SeasonData, SeasonDrafts as SeasonDraftsData, SeasonSummary
 import { Async } from '@/components/Async'
 import { H1, SELECT, segButton } from '@/components/controls'
 import { DraftTable } from '@/components/DraftTable'
+import { DraftBoard } from '@/components/draft/DraftBoard'
 import { SeasonSelect } from '@/components/Pickers'
 import { both, failed } from '@/hooks/useAsyncData'
 import { useDrafts, useSeason } from '@/hooks/useData'
@@ -10,6 +11,24 @@ import { useUpdateUrlParams, useUrlState } from '@/hooks/useUrlState'
 import { useYearParam } from '@/hooks/useYearParam'
 import { draftTitle, teamWithUsername } from '@/selectors'
 import { formatDate } from '@/lib/format'
+
+const VIEWS = [
+  { id: 'board', label: 'Board' },
+  { id: 'list', label: 'List' },
+] as const
+
+/** Board or list, as on ffu-web. Kept in the URL (?view=list), so either is linkable. */
+function ViewToggle({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  return (
+    <div role="group" aria-label="View" className="flex gap-1">
+      {VIEWS.map((v) => (
+        <button key={v.id} type="button" aria-pressed={v.id === value} className={segButton(v.id === value)} onClick={() => onChange(v.id)}>
+          {v.label}
+        </button>
+      ))}
+    </div>
+  )
+}
 
 function DraftPicker({ drafts, value, onChange }: { drafts: Draft[]; value: string; onChange: (id: string) => void }) {
   if (drafts.length < 2) return null
@@ -40,31 +59,39 @@ function TeamFilter({ season, value, onChange }: { season: SeasonData; value: st
   )
 }
 
+/** One draft: a line about it, then its picks as a board or a list. */
+function DraftView({ season, draft, view, team }: { season: SeasonData; draft: Draft; view: 'board' | 'list'; team: string }) {
+  const picks = useMemo(() => draft.picks.filter((p) => team === '' || p.rosterId === Number(team)), [draft, team])
+  const body =
+    draft.picks.length === 0 ? <p className="text-muted">No picks yet.</p> : view === 'board' ? <DraftBoard season={season} draft={draft} /> : <DraftTable season={season} draft={draft} picks={picks} />
+  return (
+    <>
+      <p className="text-sm text-muted">
+        {draftTitle(draft)} · {draft.rounds} rounds, {draft.format}
+        {draft.startTime !== null && ` · ${formatDate(draft.startTime)}`}
+        {!draft.complete && ' · not complete'}
+      </p>
+      {body}
+    </>
+  )
+}
+
 function SeasonDrafts({ season, drafts, seasons }: { season: SeasonData; drafts: Draft[]; seasons: SeasonSummary[] }) {
   const update = useUpdateUrlParams()
   const [draftId] = useUrlState('draft', drafts[0]?.id ?? '')
   const [team, setTeam] = useUrlState('team', '')
+  const [rawView, setView] = useUrlState('view', 'board')
+  const view = rawView === 'list' ? 'list' : 'board'
   const draft = drafts.find((d) => d.id === draftId) ?? drafts[0]
-  const picks = useMemo(() => (draft ? draft.picks.filter((p) => team === '' || p.rosterId === Number(team)) : []), [draft, team])
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
         <SeasonSelect seasons={seasons} year={season.year} onChange={(year) => update({ year, draft: null, team: null })} />
         <DraftPicker drafts={drafts} value={draft?.id ?? ''} onChange={(id) => update({ draft: id, team: null })} />
-        <TeamFilter season={season} value={team} onChange={setTeam} />
+        <ViewToggle value={view} onChange={setView} />
+        {view === 'list' && <TeamFilter season={season} value={team} onChange={setTeam} />}
       </div>
-      {!draft ? (
-        <p className="text-muted">No draft in {season.year}.</p>
-      ) : (
-        <>
-          <p className="text-sm text-muted">
-            {draftTitle(draft)} · {draft.rounds} rounds, {draft.format}
-            {draft.startTime !== null && ` · ${formatDate(draft.startTime)}`}
-            {!draft.complete && ' · not complete'}
-          </p>
-          {picks.length === 0 ? <p className="text-muted">No picks yet.</p> : <DraftTable season={season} draft={draft} picks={picks} />}
-        </>
-      )}
+      {draft ? <DraftView season={season} draft={draft} view={view} team={team} /> : <p className="text-muted">No draft in {season.year}.</p>}
     </div>
   )
 }
