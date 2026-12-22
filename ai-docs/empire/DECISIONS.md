@@ -1,6 +1,16 @@
 # Decisions
 
-Short notes on choices that aren't obvious from the code. Newest first.
+Short notes on choices that aren't obvious from the code. Newest first. Paths in entries before
+2026-12-22 are from when this was its own repo (`src/x` is now `src/empire/x`, `public/data` is
+now `public/empire/data`, `npm run sync` is now `npm run empire:sync`).
+
+## 2026-12-22: Moved into ffu-web, as the /empire section
+
+Josh wanted Empire at ffunion.com/empire with one "Empire" menu in FFU's header. It moved into the
+ffu-web repo (history kept) rather than staying a separate build copied into the same deploy: two
+builds would mean two headers and two theme systems kept in step by hand, and a full page load
+between the sites. His worry, that the two leagues' concepts get merged by accident, is answered
+by an enforced boundary (ffu-web DECISIONS 2026-12-22, src/empire/CLAUDE.md), not by care.
 
 ## 2026-12-22: "Own 1st" in the losers bracket
 

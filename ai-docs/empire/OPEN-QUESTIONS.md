@@ -9,7 +9,7 @@ delete it here.
 Whose pick each of these was. The 2020 team tabs don't say; the league's record (Sleeper's
 end-of-2020 pick ownership with every 2020 pick trade undone, see DECISIONS "Second-chance drafts
 imported") settled every other 2020 pick, but doesn't fit these. Until answered they show only
-their year and round. Answer goes in `public/data/second-chance.json` (`pick.originalRosterId`; Nathan
+their year and round. Answer goes in `public/empire/data/second-chance.json` (`pick.originalRosterId`; Nathan
 6, Zach 7, Marcus 8, John 12, Jonathan 1, Jensen 2, Josh 3, Jake 4).
 
 1. **Zach's 2021 3rds.** His tab lists three: "2021 3rd Round rookie draft slot" (round 20),
@@ -54,8 +54,3 @@ Answers go in `src/config/managers.ts` (first names) and `src/config/teamNames.t
    e.g. a records page.)
 9. **Bylaws for 2019-2023**, if they exist. The data fits the 2024/2026 seeding rule every season,
    so this is confirmation, not a gap.
-
-## Hosting
-
-10. **Where the site lives.** A GitHub repo plus GitHub Pages or Cloudflare (a permanent address),
-    and whether it gets a custom domain.

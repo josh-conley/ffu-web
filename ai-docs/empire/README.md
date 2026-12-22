@@ -1,13 +1,14 @@
 # FFU Empire League
 
-The site for the FFU Empire League, a 12-team Sleeper dynasty since 2019 (sister league of the
-[Fantasy Football Union](https://ffunion.com)): this week's matchups, every game in league
-history with box scores, every draft, and every member's history.
+The `/empire` section of ffunion.com, for the FFU Empire League, a 12-team Sleeper dynasty since
+2019: this week's matchups, every game in league history with box scores, every draft, and every
+member's history. Until 2026-12-22 it was its own local project (`ffu-empire-web`); its git history
+came with it into this repo.
 
 ```bash
-npm install
-npm run sync   # pull the league from Sleeper into public/data
-npm run dev    # http://localhost:5174
+npm run empire:sync   # pull the league from Sleeper into public/empire/data
+npm run dev           # then open /empire
 ```
 
-See CLAUDE.md for how the project is built, and ai-docs/ for decisions and what's next.
+See `src/empire/CLAUDE.md` for how the section is built and kept apart from FFU, and this folder for
+its decisions, open questions and what's next.

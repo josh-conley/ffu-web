@@ -11,6 +11,14 @@ unmaintainable: huge files, duplicated logic, dual IDs everywhere, ad-hoc era br
 **The data is the asset; the code is the liability.** This rebuild exists to make future changes cheap,
 correct, and safe — and is deliberate practice in building software *responsibly* with AI tooling.
 
+## Two leagues: FFU and the Empire section
+Since 2026-12-22 this repo also serves the **FFU Empire League** (Josh's 12-team Sleeper dynasty)
+at `/empire`: code in `src/empire`, data in `public/empire/data`, sync in `scripts/empire`
+(`npm run empire:sync`), docs in `ai-docs/empire` and `src/empire/CLAUDE.md`. It's a different
+league with different rules: **never mix the two.** ESLint walls them off both ways (Empire imports
+only `@/empire/...`; FFU only `@/empire/EmpireApp` and `@/empire/nav`). Everything below about the
+league, its data and its pages means FFU unless it says Empire. Details: DECISIONS 2026-12-22.
+
 ## Background docs (don't read wholesale by default)
 Per-phase build history lives in `git log`, not here. Two older sources exist **only on Josh's
 laptop**, and a cloud session (the commissioner's, or Josh's own) has neither, so don't go looking:
