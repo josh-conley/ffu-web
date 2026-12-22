@@ -51,10 +51,12 @@ export function Nameplate({ tag, position, name, title, footer, note, wrap = fal
         <span className="font-mono text-[10px] font-bold tabular-nums">{tag}</span>
         <span className="text-[10px] font-extrabold uppercase tracking-wide">{position}</span>
       </span>
-      {/* A fixed-height body, so a wrapped plate and a lined one are the same size. */}
-      <span className={`flex h-[3.25rem] flex-col gap-0.5 px-1.5 sm:px-2 ${wrap ? 'py-0.5' : 'py-1 sm:py-1.5'}`}>
+      {/* A fixed-height body, so a wrapped plate and a lined one are the same size. It must hold its
+          lines whole: three lines (15 + 14 + 14px), two 2px gaps and 8px of padding make 55px. A body
+          shorter than that squeezed each line and clipped its descenders (Aiyuk read "Aivuk"). */}
+      <span className="flex h-14 flex-col gap-0.5 px-1.5 py-1 *:shrink-0 sm:px-2">
         {wrap ? (
-          <span className="line-clamp-4 break-words text-[10px] font-bold leading-[1.15] tracking-tight">{name}</span>
+          <span className="line-clamp-4 break-words text-[10px] font-bold leading-tight tracking-tight">{name}</span>
         ) : (
           <>
             <span className="truncate text-xs font-bold leading-tight tracking-tight">{name}</span>
