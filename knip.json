@@ -1,6 +1,0 @@
-{
-  "$schema": "https://unpkg.com/knip@5/schema.json",
-  "entry": ["scripts/*.ts"],
-  "ignoreExportsUsedInFile": true,
-  "include": ["files", "exports", "dependencies", "unlisted", "binaries"]
-}
