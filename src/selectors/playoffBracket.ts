@@ -212,8 +212,8 @@ export interface TierStakes {
 /**
  * The games that move teams between leagues: three up, three down.
  *   Promotion (top three): both teams in the Championship, and the winner of the 3rd Place game.
- *   Relegation (bottom three, 10th–12th): the loser of either toilet bowl semifinal (both go on to
- *   the Last Place game, so it has both teams already down) and the loser of the 9th Place game.
+ *   Relegation (bottom three, 10th–12th): both teams in the Last Place game (each semifinal's loser,
+ *   so the semifinals needn't say it too: Josh, 2026-12-22) and the loser of the 9th Place game.
  * Null for every other game. Whether the league can go up or down is the caller's (config).
  */
 export function tierStakes(kind: BracketKind, game: BracketGame): TierStakes | null {
@@ -221,7 +221,6 @@ export function tierStakes(kind: BracketKind, game: BracketGame): TierStakes | n
   const move = kind === 'playoffs' ? 'promotion' : 'relegation'
   if (!game.placement && game.label === main[2]) return { move, who: 'both' }
   if (game.placement && game.label === placement[2]) return { move, who: kind === 'playoffs' ? 'winner' : 'loser' }
-  if (kind === 'toilet' && !game.placement && game.label === main[1]) return { move, who: 'loser' }
   return null
 }
 

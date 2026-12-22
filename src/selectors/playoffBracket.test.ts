@@ -129,10 +129,8 @@ describe('promotion and relegation', () => {
     expect(new Set(up)).toEqual(new Set(['t1', 't4', 't6']))
   })
 
-  it('relegates each toilet bowl semifinal loser (both play for last) and the 9th Place loser', () => {
+  it('relegates both teams in the Last Place game (the semifinal losers) and the 9th Place loser', () => {
     expect(brackets.toilet.rounds.flatMap((r) => r.games.map(stakes('toilet'))).filter(([, s]) => s !== null)).toEqual([
-      ['Semifinal', { move: 'relegation', who: 'loser' }],
-      ['Semifinal', { move: 'relegation', who: 'loser' }],
       ['Last Place', { move: 'relegation', who: 'both' }],
       ['9th Place', { move: 'relegation', who: 'loser' }],
     ])
@@ -141,7 +139,7 @@ describe('promotion and relegation', () => {
   })
 
   it('names nobody before a winner-or-loser game is final', () => {
-    const { toilet } = leagueBrackets(SEEDS, [wk15, week(16, { 7: 50, 12: 60 }, false)], 15)
-    expect(toilet.rounds[1]!.games.flatMap((g) => movedBy('toilet', g))).toEqual([])
+    const { playoffs } = leagueBrackets(SEEDS, [wk15, wk16, week(17, { 2: 80, 6: 90 }, false)], 15)
+    expect(playoffs.rounds[2]!.games.filter((g) => g.placement).flatMap((g) => movedBy('playoffs', g))).toEqual([])
   })
 })

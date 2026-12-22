@@ -19,8 +19,8 @@ which is reseeded (its header says "Reseeded"), so who meets whom isn't fixed un
 
 The bracket also says which games move teams between leagues (Josh): **promotion** (Masters and
 National) for both teams in the Championship and the winner of the 3rd Place game; **relegation**
-(Premier and Masters) for the loser of either toilet bowl semifinal (both go on to the Last Place
-game, which is marked "Both relegated") and the loser of the 9th Place game: three up, three down.
+(Premier and Masters) for both teams in the Last Place game (the two semifinal losers; the
+semifinals don't repeat it, Josh) and the loser of the 9th Place game: three up, three down.
 A line under each such game says so (green up, red down), and a Promoted / Relegated tag appears by a
 team once its game is final. The rule is `tierStakes` / `movedBy` (selectors/playoffBracket.ts),
 keyed to the bracket's own game names; which leagues can move is `canBePromoted` /
