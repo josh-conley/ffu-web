@@ -2,12 +2,12 @@
 # public/data/second-chance.json. Kept for provenance, not part of any pipeline. To re-run: export
 # each sheet as .xlsx, convert with xlsx_to_json.py beside this file into <dir>/<year>.json, run
 #   python3 -I import_second_chance.py <dir> <repo root>
-# (after `npm run sync`, which it reads from), then assemble the out-<year>.json files it writes.
-# Sheet links: ai-docs/DECISIONS.md, "Second-chance drafts imported".
+# (after `npm run sync`, which it reads from), then audit_second_chance.py and
+# parse_second_chance_picks.py, and assemble. Sheet links: DECISIONS "Second-chance drafts imported".
 #
-# What it does: matches each drafted player to a Sleeper id among the players on (or moved onto)
-# that roster: its week-1 roster that season and the commissioner moves applying the draft, then an
-# exact (or near-exact) name match in Sleeper's player database. Prints every non-roster match.
+# What it does: Matches each drafted player to a Sleeper id using the commissioner moves that
+# applied that draft in Sleeper (the players moved onto that roster), falling back to an exact
+# name match in Sleeper's player database. Prints anything it couldn't match.
 import json, re, sys, difflib, datetime
 SHEETS, REPO = sys.argv[1], sys.argv[2]
 TABS = {
@@ -29,16 +29,24 @@ for pid, p in DB.items():
         BY_NAME.setdefault(norm(full(p)), []).append(pid)
 
 def selections(rows):
-    out, last = [], 0
+    """Each round's selection, in order. After the numbered rounds, a tab can carry a few more with
+    no number (2020: Zach's rounds 31-32, John's 30-32): they continue the count, up to the next
+    titled section (a duplicate layout further down)."""
+    out, last, started = [], 0, False
     for r in rows[2:]:
-        if len(r) < 4: continue
+        if len(r) < 2: continue
         rd = r[1].strip()
-        if not re.fullmatch(r'\d+(\.0)?', rd): continue
-        n = int(float(rd))
-        if n <= last: break
-        last = n
-        if not r[3].strip(): continue
-        out.append((n, r[2].strip(), r[3].strip()))
+        if re.fullmatch(r'\d+(\.0)?', rd):
+            n = int(float(rd))
+            if n <= last: break
+            last, started = n, True
+            if len(r) > 3 and r[3].strip(): out.append((n, r[2].strip(), r[3].strip()))
+            continue
+        if not started: continue
+        if rd: break  # a titled section: the duplicate layout below
+        if len(r) > 3 and r[3].strip():
+            last += 1
+            out.append((last, r[2].strip(), r[3].strip()))
     return out
 
 def batch(year):

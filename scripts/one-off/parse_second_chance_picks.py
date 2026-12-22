@@ -63,9 +63,14 @@ json.dump(out, open(f'{sys.argv[1]}/picks.json', 'w'))
 print('picks', len(out), 'resolved', sum(1 for o in out if o['pick']['round'] and o['pick']['originalRosterId']), 'with a player', sum(1 for o in out if o['became']))
 print('\n'.join(problems))
 
-# The 2020 sheet's "picks" tab names the original team where the team tabs don't (Nathan r6, Zach r7,
-# Marcus r8, John r12). Applied where it's unambiguous; the rest stay open for Josh.
+# 2020's future picks, whose they were: from the league's 2020 transactions, rewound (every 2020
+# pick trade undone, newest first, from Sleeper's end-of-season pick ownership) to just after the
+# commissioner applied the draft (Jan 30-31, 2020). It agrees with the sheet's "picks" tab wherever
+# that tab is unambiguous, and settles its "(or ...)" entries. Nathan r6, Zach r7, Marcus r8, John r12.
 TAB_2020 = {
+    (7, 14): 12,               # Zach: 2021 1st, John's
+    (12, 13): 7, (12, 14): 8,  # John: 2021 1sts, Zach's and Marcus's
+    (6, 14): 8, (6, 18): 12,   # Nathan: 2021 2nds, Marcus's and John's
     (6, 19): 7, (6, 21): 12,   # Nathan: 2022 1sts, Zach's and John's
     (12, 20): 8, (12, 22): 6,  # John: 2022 1sts, Marcus's and Hersh's
     (7, 22): 8,                # Zach: 2022 2nd, Marcus's

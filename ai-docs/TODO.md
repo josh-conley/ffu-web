@@ -1,9 +1,11 @@
 # TODO
 
 ## Next
-- [ ] **Ask Josh: 8 open 2020 second-chance picks** (whose pick each was): Zach's 2021 1st, John's
-      two 2021 1sts, Nathan's two 2021 2nds, Zach's two 2021 3rds (one is Marcus's), Marcus's 2022
-      2nd. Fill `originalRosterId` in public/data/second-chance.json.
+- [ ] **Ask Josh: 4 2020 second-chance picks the league's record doesn't support** (whose pick each
+      was): Zach lists three 2021 3rds but held two after the draft (Jonathan's, Marcus's), so of
+      "2021 3rd Round rookie draft slot" and "2021 3rd Round" one is Marcus's and one is unaccounted
+      for; Zach's "2022 3rd Round pick" (he held his own and John's); Marcus's "2022, 2nd round" (he
+      held no 2022 2nd). Fill `originalRosterId` in public/data/second-chance.json.
 - [ ] **Second-chance draft pools**: the sheets also list everything that went into each pool
       (with its old team), including what nobody drafted. Not imported yet (DECISIONS
       "Second-chance drafts imported").

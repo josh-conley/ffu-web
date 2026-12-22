@@ -27,9 +27,13 @@ the provider). The one-off importer and its xlsx reader are kept in `scripts/one
   free text (`scripts/one-off/parse_second_chance_picks.py`): owners from names, nicknames and
   abbreviations (Shton, Austin-SBK, Bob (Tyler), DoS, BBB...); "X via Y" means the pick was Y's. Where
   the draft has since been held and the slot is known, the draft says whose it was and who was taken
-  with it. The 2020 sheet's "picks" tab supplied 12 owners the team tabs don't name. 8 picks (2020's
-  2021 1sts and 2nds, two 2021 3rds, a 2022 2nd) are still open: asked Josh (TODO). The sheet's
-  wording stays in `name`, shown in the tooltip.
+  with it. 2020's future picks (the tabs just say "2021 First Round") come from the league's own
+  record: Sleeper's end-of-2020 pick ownership with every 2020 pick trade undone, newest first (42,
+  all consistent), which gives the allocation right after the commissioner applied the draft. It
+  agrees with the 2020 sheet's "picks" tab wherever that's unambiguous and settles its "(or ...)"s.
+  158 of 162 picks have an owner; 4 conflict with that record and are asked of Josh (TODO).
+- The 2020 tabs carry a few selections past the numbered rounds (Zach 31-32, John 30-32); they're
+  imported as the rounds they continue.
 - **"Typos" turned out to be clipping**: every player is stored under Sleeper's exact name (380/380;
   the sheets misspelled 28, all matched, nearly all confirmed by the commissioner's moves). The
   nameplate body was 3px too short and cut descenders (Aiyuk read "Aivuk"); fixed.
