@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { FaToilet, FaTrophy } from 'react-icons/fa'
+import { FaTrophy } from 'react-icons/fa'
 import type { Game, SeasonData } from '@/data'
-import { championOf, consolationFormat, rosterName, sleeperName, teamOf, weekLabel, weekStatus } from '@/selectors'
+import { championOf, rosterName, sleeperName, teamOf, weekLabel, weekStatus } from '@/selectors'
 import { BoxScoreDialog } from './BoxScoreDialog'
 import { BracketTree } from './bracket/BracketTree'
 
@@ -33,7 +33,6 @@ function ChampionBanner({ season }: { season: SeasonData }) {
  */
 export function PlayoffCenter({ season, week }: { season: SeasonData; week: number }) {
   const [open, setOpen] = useState<Game | null>(null)
-  const toilet = consolationFormat(season) === 'toilet_bowl'
   const round = season.playoffWeeks.indexOf(week) + 1
   return (
     <section aria-labelledby="playoffs-title" className="space-y-6">
@@ -47,14 +46,10 @@ export function PlayoffCenter({ season, week }: { season: SeasonData; week: numb
         </p>
       </header>
       <ChampionBanner season={season} />
-      <BracketTree season={season} kind="playoff" title="Championship bracket" icon={<FaTrophy aria-hidden className="text-notable" />} onOpen={setOpen} />
-      <BracketTree
-        season={season}
-        kind="consolation"
-        title={toilet ? 'Toilet Bowl · losers advance' : 'Consolation bracket'}
-        icon={toilet ? <FaToilet aria-hidden className="text-muted" /> : undefined}
-        onOpen={setOpen}
-      />
+      <div className="space-y-10">
+        <BracketTree season={season} kind="playoff" onOpen={setOpen} />
+        <BracketTree season={season} kind="consolation" onOpen={setOpen} />
+      </div>
       {open && <BoxScoreDialog season={season} game={open} onClose={() => setOpen(null)} />}
     </section>
   )
