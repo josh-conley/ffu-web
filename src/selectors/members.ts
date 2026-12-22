@@ -21,6 +21,8 @@ export interface ManagerCareer {
   name: string
   /** Their Sleeper display name, which members know each other by too. */
   sleeperName: string
+  /** Their team's name in their latest season (see teamLabel): their current team, or a former member's last. */
+  latestTeamName: string
   /** Oldest first. */
   seasons: ManagerSeason[]
   firstYear: string
@@ -81,6 +83,7 @@ function career(managerId: string, list: ManagerSeason[], latestYear: string, na
     managerId,
     name: managerName(managerId),
     sleeperName: sleeperName(managerId) ?? managerId,
+    latestTeamName: teamLabel(list.at(-1)!.year, list.at(-1)!.team),
     seasons: list,
     firstYear: list[0]!.year,
     lastYear: list.at(-1)!.year,

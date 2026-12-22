@@ -108,7 +108,11 @@ describe('Members', () => {
   it('lists managers and franchise lineages, and opens a manager', async () => {
     at('/members')
     const table = await screen.findByRole('table')
-    expect(within(table).getByRole('link', { name: 'Josh' })).toBeInTheDocument()
+    // Team, member and username, each in its own column.
+    const josh = within(table).getByRole('link', { name: 'Josh' }).closest('tr')!
+    expect(within(josh).getByText('Ham Steamers')).toBeInTheDocument()
+    expect(within(josh).getByText('JoshC94')).toBeInTheDocument()
+    expect(within(table).getByRole('columnheader', { name: 'Username' })).toBeInTheDocument()
     expect(within(table).getByText('Former')).toBeInTheDocument()
     await userEvent.click(within(table).getByRole('link', { name: 'Josh' }))
     expect(await screen.findByRole('heading', { name: 'Josh', level: 1 })).toBeInTheDocument()
