@@ -1,4 +1,4 @@
-import { isBracketTeam, leagueBrackets, type BracketGame, type BracketSide, type PlayoffWeek } from './playoffBracket'
+import { isBracketTeam, leagueBrackets, movedBy, tierStakes, type BracketGame, type BracketSide, type PlayoffWeek } from './playoffBracket'
 import type { SeedRow } from './playoffSeeding'
 
 // Twelve seeds, team `t<seed>`; regular-season points fall with the seed unless a test says otherwise.
@@ -107,5 +107,39 @@ describe('leagueBrackets results', () => {
     expect(game!.winnerId).toBeUndefined()
     expect(game!.sides.map((s) => (isBracketTeam(s) ? s.score : undefined))).toEqual([40.5, 12])
     expect(other!.status).toBe('upcoming')
+  })
+})
+
+describe('promotion and relegation', () => {
+  // Playoffs: week 15 6 and 4 win; week 16 1v6 (1 wins), 2v4 (4 wins), 3v5 for 5th; week 17 1v4 for
+  // the title, 2v6 for 3rd (6 wins). Toilet bowl: week 15 10 and 8 win (7 and 9 move on); week 16
+  // 7v12 (7 loses), 9v11 (11 loses), 8v10 for 7th; week 17 7v11 for last, 9v12 for 9th (12 loses).
+  const wk15 = week(15, { 3: 90, 6: 120, 4: 120, 5: 90, 7: 80, 10: 130, 8: 140, 9: 70 })
+  const wk16 = week(16, { 1: 100, 6: 90, 2: 80, 4: 95, 3: 1, 5: 2, 7: 50, 12: 60, 9: 70, 11: 40, 8: 1, 10: 2 })
+  const wk17 = week(17, { 1: 1, 4: 2, 2: 80, 6: 90, 7: 10, 11: 20, 9: 90, 12: 30 })
+  const brackets = leagueBrackets(SEEDS, [wk15, wk16, wk17], 15)
+  const stakes = (kind: 'playoffs' | 'toilet') => (g: BracketGame) => [g.label, tierStakes(kind, g)]
+
+  it('promotes both finalists and the 3rd Place winner', () => {
+    expect(brackets.playoffs.rounds.flatMap((r) => r.games.map(stakes('playoffs'))).filter(([, s]) => s !== null)).toEqual([
+      ['Championship', { move: 'promotion', who: 'both' }],
+      ['3rd Place', { move: 'promotion', who: 'winner' }],
+    ])
+    const up = brackets.playoffs.rounds.flatMap((r) => r.games.flatMap((g) => movedBy('playoffs', g)))
+    expect(new Set(up)).toEqual(new Set(['t1', 't4', 't6']))
+  })
+
+  it('relegates both teams in the Last Place game (the semifinal losers) and the 9th Place loser', () => {
+    expect(brackets.toilet.rounds.flatMap((r) => r.games.map(stakes('toilet'))).filter(([, s]) => s !== null)).toEqual([
+      ['Last Place', { move: 'relegation', who: 'both' }],
+      ['9th Place', { move: 'relegation', who: 'loser' }],
+    ])
+    const down = brackets.toilet.rounds.flatMap((r) => r.games.flatMap((g) => movedBy('toilet', g)))
+    expect(new Set(down)).toEqual(new Set(['t7', 't11', 't12']))
+  })
+
+  it('names nobody before a winner-or-loser game is final', () => {
+    const { playoffs } = leagueBrackets(SEEDS, [wk15, wk16, week(17, { 2: 80, 6: 90 }, false)], 15)
+    expect(playoffs.rounds[2]!.games.filter((g) => g.placement).flatMap((g) => movedBy('playoffs', g))).toEqual([])
   })
 })

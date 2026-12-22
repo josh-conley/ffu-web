@@ -14,6 +14,12 @@ const TIER_ORDER: Record<Tier, number> = { PREMIER: 0, MASTERS: 1, NATIONAL: 2 }
 /** A tier's place in promotion/relegation order: 0 is the top (Premier). */
 export const tierRank = (tier: Tier): number => TIER_ORDER[tier]
 
+/** Whether a tier has one below it to be relegated to (National, the bottom, doesn't). */
+export const canBeRelegated = (tier: Tier): boolean => TIER_ORDER[tier] < Math.max(...Object.values(TIER_ORDER))
+
+/** Whether a tier has one above it to be promoted to (Premier, the top, doesn't). */
+export const canBePromoted = (tier: Tier): boolean => TIER_ORDER[tier] > 0
+
 const byFfuId = new Map<string, Member>(MEMBERS.map((m) => [m.ffuId, m]))
 const ownersById = new Map<string, Owner>(OWNERS.map((o) => [o.id, o]))
 const bySleeper = new Map<string, Member>()

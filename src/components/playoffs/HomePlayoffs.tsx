@@ -5,6 +5,7 @@ import type { PlayoffBracket, BracketGame, ClinchStatus, SeedRow } from '@/selec
 import { leagueSegButton } from '../controls'
 import { LEAGUE_STYLES } from '../leagues'
 import { TabPanel, Tabs } from '../Tabs'
+import { ChampionBanner } from './ChampionBanner'
 import { LeagueBracket } from './LeagueBracket'
 import { PlayoffSeedTable } from './PlayoffSeedTable'
 
@@ -52,16 +53,18 @@ function Seeds({ league: { tier, divisions, rows, brackets }, year }: { league: 
   )
 }
 
-function Brackets({ league: { tier, brackets, upr }, year, canOpen, onOpen }: {
+function Brackets({ league: { tier, brackets, upr, rows }, year, canOpen, onOpen }: {
   league: PlayoffLeague
   year: string
   canOpen: (game: BracketGame) => boolean
   onOpen: (tier: Tier, game: BracketGame) => void
 }) {
+  const facts = { upr, records: new Map(rows.map((r) => [r.memberId, r])) }
   return (
     <div className="space-y-10">
-      <LeagueBracket bracket={brackets.playoffs} tier={tier} year={year} upr={upr} canOpen={canOpen} onOpen={(g) => onOpen(tier, g)} />
-      <LeagueBracket bracket={brackets.toilet} tier={tier} year={year} upr={upr} canOpen={canOpen} onOpen={(g) => onOpen(tier, g)} />
+      <ChampionBanner tier={tier} year={year} bracket={brackets.playoffs} />
+      <LeagueBracket bracket={brackets.playoffs} tier={tier} year={year} facts={facts} canOpen={canOpen} onOpen={(g) => onOpen(tier, g)} />
+      <LeagueBracket bracket={brackets.toilet} tier={tier} year={year} facts={facts} canOpen={canOpen} onOpen={(g) => onOpen(tier, g)} />
     </div>
   )
 }
@@ -86,7 +89,7 @@ export function HomePlayoffs({ year, leagues, view, onView, tier, onTier, canOpe
   const leagueTabs = leagues.map((l) => ({ id: l.tier, label: LEAGUE_STYLES[l.tier].label }))
   return (
     <section className="space-y-3" aria-labelledby="home-playoffs">
-      <h2 id="home-playoffs" className={HEADING}>
+      <h2 id="home-playoffs" className={`border-l-4 pl-3 text-2xl font-extrabold uppercase tracking-tight sm:text-3xl ${LEAGUE_STYLES[league.tier].border}`}>
         {year} Playoffs
       </h2>
       <div className="flex flex-wrap items-center justify-between gap-2">
