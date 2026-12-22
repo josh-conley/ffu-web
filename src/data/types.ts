@@ -110,6 +110,18 @@ export interface SeasonData {
   /** Every game played or scheduled so far, all weeks, in week order. */
   games: Game[]
   brackets: { winners: BracketMatch[]; consolation: BracketMatch[] }
+  /**
+   * Future draft picks held by a team other than their original one, as Sleeper has them: for the
+   * live season, now; for a finished one, as its league ended. Any pick not listed is its own team's.
+   */
+  tradedPicks: HeldPick[]
+}
+
+export interface HeldPick {
+  season: string
+  round: number
+  originalRosterId: number
+  ownerRosterId: number
 }
 
 /** A player in a lineup: `playerId` null for a starting slot left empty. */

@@ -2,6 +2,17 @@
 
 Short notes on choices that aren't obvious from the code. Newest first.
 
+## 2026-12-22: "Own 1st" in the losers bracket
+
+Tanking is allowed and draft order is the standings reversed, so a losers-bracket team holding its
+own next-year 1st gains from finishing low. The home page's losers bracket tags such a team "Own 1st"
+(`nextFirstHolder`). Each season now stores Sleeper's `traded_picks` (`SeasonData.tradedPicks`): the
+live season's as they are now, a finished season's as its league ended, which is when that season's
+toilet bowl was played. Sleeper also lists picks traded away and back; their holder is the team
+itself, so they count as owned. Considered and not built yet (Josh picked this one): the draft slots
+each losers-bracket game decides, a projected next-year draft order, rooting interests (holding
+another toilet-bowl team's 1st), a bench-points "tank meter".
+
 ## 2026-12-22: Don't wait for Sleeper to roll the week over
 
 After a week's games, Sleeper's season-wide week (`/state/nfl` leg) moves on at once, but a

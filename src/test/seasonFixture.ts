@@ -42,6 +42,7 @@ export function season(overrides: Partial<SeasonData> = {}): SeasonData {
     teams: [team(1, 'a'), team(2, 'b'), team(3, 'c'), team(4, 'd')],
     games: [],
     brackets: { winners: [], consolation: [] },
+    tradedPicks: [],
     ...overrides,
   }
 }

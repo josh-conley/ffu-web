@@ -1,5 +1,6 @@
 import type { SeasonDrafts } from '@/data/types'
 import { fourTeamSeason } from '@/test/seasonFixture'
+import { nextFirstHolder } from './drafts'
 import { pickValue } from './pickValue'
 
 const drafts: SeasonDrafts = {
@@ -35,5 +36,13 @@ describe('pickValue', () => {
   it('is future until then', () => {
     expect(pickValue({ round: 1, originalRosterId: 3 }, undefined, undefined)).toEqual({ kind: 'future' })
     expect(pickValue({ round: 1, originalRosterId: 3 }, undefined, fourTeamSeason({ brackets: { winners: [], consolation: [] } }))).toEqual({ kind: 'future' })
+  })
+})
+
+describe('nextFirstHolder', () => {
+  it("is the team itself unless Sleeper lists its next year's 1st as traded", () => {
+    const s = fourTeamSeason({ year: '2026', tradedPicks: [{ season: '2027', round: 1, originalRosterId: 2, ownerRosterId: 4 }, { season: '2028', round: 1, originalRosterId: 1, ownerRosterId: 3 }] })
+    expect(nextFirstHolder(s, 1)).toBe(1)
+    expect(nextFirstHolder(s, 2)).toBe(4)
   })
 })

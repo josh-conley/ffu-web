@@ -32,3 +32,12 @@ export function teamAtDraft(season: SeasonData, draft: Draft, rosterId: number):
 export function pickName(pick: { season: string; round: number; pickInRound: number | null }): string {
   return pick.pickInRound !== null ? `${pick.season} ${pickLabel({ round: pick.round, pickInRound: pick.pickInRound })}` : `${pick.season} ${ordinal(pick.round)} round`
 }
+
+/**
+ * Who holds a team's first-round pick in the next rookie draft (the one its final place this season
+ * decides: draft order is the standings reversed). The team itself unless Sleeper lists it as traded.
+ */
+export function nextFirstHolder(season: SeasonData, rosterId: number): number {
+  const next = String(Number(season.year) + 1)
+  return season.tradedPicks.find((p) => p.season === next && p.round === 1 && p.originalRosterId === rosterId)?.ownerRosterId ?? rosterId
+}

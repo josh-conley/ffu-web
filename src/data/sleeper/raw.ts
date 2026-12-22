@@ -133,6 +133,8 @@ export interface RawSeason {
   matchups: RawMatchup[][]
   winners: RawBracketMatch[]
   losers: RawBracketMatch[]
+  /** Every future pick that isn't with its original team, and who holds it (Sleeper's current state). */
+  tradedPicks: RawTradedPick[]
   /**
    * Evidence for recovering who ran a roster Sleeper no longer lists an owner for (see
    * managers.ts). Only needed when some roster has no owner; empty otherwise.

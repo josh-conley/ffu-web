@@ -1,5 +1,5 @@
 import type { RawDraftWithPicks } from './drafts'
-import type { RawBracketMatch, RawDraft, RawDraftPick, RawLeague, RawMatchup, RawRoster, RawSeason, RawTransaction, RawUser } from './raw'
+import type { RawBracketMatch, RawDraft, RawDraftPick, RawLeague, RawMatchup, RawRoster, RawSeason, RawTradedPick, RawTransaction, RawUser } from './raw'
 import { playoffRounds, seasonWeeks } from './season'
 
 /**
@@ -37,15 +37,16 @@ export async function fetchRawDrafts(get: SleeperGet, leagueId: string): Promise
 
 /** The league and its season-level reads. Sleeper answers null for what doesn't exist yet (a bracket before the playoffs). */
 async function fetchLeague(get: SleeperGet, base: string) {
-  const [league, users, rosters, winners, losers] = await Promise.all([
+  const [league, users, rosters, winners, losers, tradedPicks] = await Promise.all([
     get<RawLeague | null>(base),
     get<RawUser[] | null>(`${base}/users`),
     get<RawRoster[] | null>(`${base}/rosters`),
     get<RawBracketMatch[] | null>(`${base}/winners_bracket`),
     get<RawBracketMatch[] | null>(`${base}/losers_bracket`),
+    get<RawTradedPick[] | null>(`${base}/traded_picks`),
   ])
   if (!league?.league_id) throw new Error(`Sleeper has no league at ${base}`)
-  return { league, users: users ?? [], rosters: rosters ?? [], winners: winners ?? [], losers: losers ?? [] }
+  return { league, users: users ?? [], rosters: rosters ?? [], winners: winners ?? [], losers: losers ?? [], tradedPicks: tradedPicks ?? [] }
 }
 
 /**

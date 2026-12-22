@@ -69,6 +69,7 @@ export const assertSeason: Guard<SeasonData> = shape({
   teams: arrayOf(team),
   games: arrayOf(game),
   brackets: shape({ winners: arrayOf(bracketMatch), consolation: arrayOf(bracketMatch) }),
+  tradedPicks: arrayOf(shape({ season: str, round: num, originalRosterId: num, ownerRosterId: num })),
 })
 
 const lineupPlayer = shape({ playerId: nullable(str), points: num })

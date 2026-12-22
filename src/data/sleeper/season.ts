@@ -85,5 +85,8 @@ export function normalizeSeason(raw: RawSeason, resolve: ResolveManager): Season
     teams: raw.rosters.map((r) => seasonTeam(r, raw, resolve)).sort((a, b) => a.rosterId - b.rosterId),
     games: normalizeGames(raw.matchups, brackets, league.settings.playoff_week_start, weeks.lastWeek),
     brackets,
+    tradedPicks: raw.tradedPicks
+      .map((p) => ({ season: p.season, round: p.round, originalRosterId: p.roster_id, ownerRosterId: p.owner_id }))
+      .sort((a, b) => a.season.localeCompare(b.season) || a.round - b.round || a.originalRosterId - b.originalRosterId),
   }
 }
