@@ -20,6 +20,11 @@ export interface NameplateProps {
   footer: [ReactNode, ReactNode]
   /** A last line of its own (who made a traded pick). Blank otherwise, so every plate is one height. */
   note?: ReactNode
+  /**
+   * A long name with nothing else to show (a second-chance pick: "2026 1.01 / Austin-SBK"): it wraps
+   * over the space the footer and note would take, up to four lines, instead of being cut to one.
+   */
+  wrap?: boolean
   selected: boolean
   dimmed: boolean
   onClick: () => void
@@ -32,7 +37,7 @@ export interface NameplateProps {
  * overall number used to share the footer with the NFL team and a traded pick's maker). Every
  * draft board's cells are this, so the boards can't drift apart. A click spotlights the team.
  */
-export function Nameplate({ tag, position, name, title, footer, note, selected, dimmed, onClick }: NameplateProps) {
+export function Nameplate({ tag, position, name, title, footer, note, wrap = false, selected, dimmed, onClick }: NameplateProps) {
   const [left, right] = footer
   return (
     <button
@@ -46,13 +51,20 @@ export function Nameplate({ tag, position, name, title, footer, note, selected, 
         <span className="font-mono text-[10px] font-bold tabular-nums">{tag}</span>
         <span className="text-[10px] font-extrabold uppercase tracking-wide">{position}</span>
       </span>
-      <span className="flex flex-col gap-0.5 px-1.5 py-1 sm:px-2 sm:py-1.5">
-        <span className="truncate text-xs font-bold leading-tight tracking-tight">{name}</span>
-        <span className="flex min-h-3.5 items-center justify-between gap-1 font-mono text-[10px] uppercase tracking-wide text-muted">
-          <span className="tabular-nums">{left}</span>
-          <span>{right}</span>
-        </span>
-        <span className="min-h-3.5 truncate text-[10px] leading-tight">{note ?? '\u00a0'}</span>
+      {/* A fixed-height body, so a wrapped plate and a lined one are the same size. */}
+      <span className={`flex h-[3.25rem] flex-col gap-0.5 px-1.5 sm:px-2 ${wrap ? 'py-0.5' : 'py-1 sm:py-1.5'}`}>
+        {wrap ? (
+          <span className="line-clamp-4 break-words text-[10px] font-bold leading-[1.15] tracking-tight">{name}</span>
+        ) : (
+          <>
+            <span className="truncate text-xs font-bold leading-tight tracking-tight">{name}</span>
+            <span className="flex min-h-3.5 items-center justify-between gap-1 font-mono text-[10px] uppercase tracking-wide text-muted">
+              <span className="tabular-nums">{left}</span>
+              <span>{right}</span>
+            </span>
+            <span className="min-h-3.5 truncate text-[10px] leading-tight">{note ?? '\u00a0'}</span>
+          </>
+        )}
       </span>
     </button>
   )

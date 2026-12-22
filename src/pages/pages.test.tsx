@@ -90,7 +90,7 @@ describe('Drafts', () => {
     expect(screen.getByText('2025 First Round')).toBeInTheDocument()
     await userEvent.click(star)
     expect(star).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByText(/applied in Sleeper on Mar 31, 2025/)).toBeInTheDocument()
+    expect(screen.getByText(/Redrafted in Google Sheets, applied Mar 31, 2025/)).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'List' }))
     expect(within(screen.getByRole('table')).getByText('Pooled Back')).toBeInTheDocument()
   })

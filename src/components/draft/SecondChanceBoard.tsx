@@ -25,6 +25,7 @@ function Cell({ s, spotlight, onToggle }: { s: SecondChanceSelection; spotlight:
       name={name}
       title={`Round ${s.round}: ${s.name}`}
       footer={['', '']}
+      wrap={s.kind === 'pick'}
       selected={spotlight === s.rosterId}
       dimmed={spotlight !== null && spotlight !== s.rosterId}
       onClick={() => onToggle(s.rosterId)}
