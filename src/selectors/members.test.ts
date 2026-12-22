@@ -1,5 +1,6 @@
 import { fourTeamSeason, game, team } from '@/test/seasonFixture'
 import { headToHead } from './headToHead'
+import { franchises } from './franchises'
 import { latestTeamNames, managerCareers, teamLineages } from './members'
 import { displayName, managerName, rosterName, seasonTeamName, sleeperName, teamLabel } from './names'
 
@@ -98,5 +99,16 @@ describe('names', () => {
     expect(seasonTeamName('2025', { rosterId: 3, teamName: 'Ham Steamers' })).toBe('Ham Steamers')
     expect(seasonTeamName('2019', { rosterId: 7, teamName: null })).toBe('Professional Fun Raisers')
     expect(seasonTeamName('2019', { rosterId: 6, teamName: null })).toBeNull()
+  })
+})
+
+describe('franchises', () => {
+  it('keys the league by roster: its name now, managers in order, former names, record and titles', () => {
+    const renamed = fourTeamSeason({ year: '2025', teams: [team(1, 'a', { teamName: 'New Name', record: { wins: 3, losses: 1, ties: 0 } }), ...y2025.teams.slice(1)] })
+    const list = franchises([y2024, renamed])
+    expect(list.map((f) => f.name)).toEqual(['New Name', 'Team 2', 'Team 3', 'Team 4'])
+    const one = list[0]!
+    expect(one).toMatchObject({ rosterId: 1, formerNames: [{ name: 'Team 1', years: ['2024'] }], record: { wins: 7, losses: 1, ties: 0 }, titles: ['2024', '2025'], playoffApps: 2 })
+    expect(list[3]!.managers.map((m) => m.managerId)).toEqual(['d', 'e'])
   })
 })

@@ -7,8 +7,9 @@ A deliberately small site for the **FFU Empire League**, the 12-team Sleeper dyn
 sister league of the Fantasy Football Union (sibling repo `ffu-web`, which this one follows in
 stack, conventions and look). It covers four things: **this season's matchups** (live from
 Sleeper), **every matchup in league history** with box scores, **every draft** (the 2019 startup
-and each rookie draft), and **member history** (every manager, every franchise's line of managers,
-head-to-head). Standings and a transaction log come along because those four need them.
+and each rookie draft), and **member history**: the Members page is keyed by the twelve franchises
+(they outlive their managers), each card with its managers, former names, record and titles; each
+manager has their own page (seasons, head-to-head). Standings and a transaction log come along because those four need them.
 
 Local only for now (no GitHub remote yet); see ai-docs/TODO.md for hosting.
 

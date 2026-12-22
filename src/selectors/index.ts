@@ -14,3 +14,4 @@ export { draftBoard, shortPlayerName, draftPositions, orderedPositions, type Dra
 export { seeds, consolationFormat, byRecord, type ConsolationFormat } from './seeds'
 export { pickValue, type PickValue } from './pickValue'
 export { byeTeams, enteredOnBye } from './brackets'
+export { franchises, type Franchise } from './franchises'

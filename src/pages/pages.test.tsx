@@ -118,19 +118,24 @@ describe('Drafts', () => {
 })
 
 describe('Members', () => {
-  it('lists managers and franchise lineages, and opens a manager', async () => {
+  it('shows a card per franchise, and opens a manager', async () => {
     at('/members')
-    const table = await screen.findByRole('table')
-    // Team, member and username, each in its own column.
-    const josh = within(table).getByRole('link', { name: 'Josh' }).closest('tr')!
-    expect(within(josh).getByText('Ham Steamers')).toBeInTheDocument()
-    expect(within(josh).getByText('JoshC94')).toBeInTheDocument()
-    expect(within(table).getByRole('columnheader', { name: 'Username' })).toBeInTheDocument()
-    expect(within(table).getByText('Former')).toBeInTheDocument()
-    await userEvent.click(within(table).getByRole('link', { name: 'Josh' }))
+    const ham = await screen.findByRole('article', { name: 'Ham Steamers' })
+    expect(within(ham).getByText('JoshC94')).toBeInTheDocument()
+    expect(within(ham).getByText('Now')).toBeInTheDocument()
+    expect(within(ham).getByText(/Champion 2025/)).toBeInTheDocument()
+    expect(screen.getAllByRole('article')).toHaveLength(4)
+    await userEvent.click(within(ham).getByRole('link', { name: 'Josh' }))
     expect(await screen.findByRole('heading', { name: 'Josh', level: 1 })).toBeInTheDocument()
     expect(screen.getByText(/JoshC94 on Sleeper/)).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Head-to-head' })).toBeInTheDocument()
+  })
+
+  it('names a franchise\'s former managers and names', async () => {
+    at('/members')
+    const gremlins = await screen.findByRole('article', { name: 'Lombard Gremlins' })
+    // Roster 4: jvermeulen ran it in 2025, Tyler S. (tboiz) now.
+    expect(within(gremlins).getByRole('link', { name: 'Jake' })).toBeInTheDocument()
+    expect(within(gremlins).getByRole('link', { name: 'Tyler S.' })).toBeInTheDocument()
   })
 
   it('says so for a manager who does not exist', async () => {
