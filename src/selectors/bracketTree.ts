@@ -4,7 +4,7 @@ import type { BracketMatch } from '@/data/types'
 export interface BracketTree {
   /** Each round's matches on the path to the final, ordered so each sits beside what feeds it. */
   rounds: BracketMatch[][]
-  /** Everything else: the games for 3rd, 5th, ... (the consolation bracket's 9th, 11th, ...). */
+  /** Everything else, in the order they're played: the games for 5th, 3rd (the consolation bracket's 7th, 9th). */
   placement: BracketMatch[]
   /** The tree is the classic 2-2-1 shape (6 teams, two byes), which can be drawn with connectors. */
   standardShape: boolean
@@ -28,6 +28,7 @@ export function bracketTree(matches: readonly BracketMatch[]): BracketTree {
     const previous = rounds.at(-1) ?? []
     rounds.push(matches.filter((m) => m.round === r && main(m)).sort((a, b) => feedOrder(a, previous) - feedOrder(b, previous)))
   }
-  const placement = matches.filter((m) => !main(m)).sort((a, b) => (a.place ?? 0) - (b.place ?? 0))
+  // In the order they're played (5th place in week 16 before 3rd place in week 17), then by place.
+  const placement = matches.filter((m) => !main(m)).sort((a, b) => a.round - b.round || (a.place ?? 0) - (b.place ?? 0))
   return { rounds, placement, standardShape: rounds.map((r) => r.length).join() === '2,2,1' }
 }
