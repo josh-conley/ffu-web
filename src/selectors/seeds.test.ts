@@ -1,5 +1,6 @@
 import type { BracketMatch } from '@/data/types'
 import { decided, game, season, team } from '@/test/seasonFixture'
+import { byeTeams } from './brackets'
 import { seedingDiscrepancies } from './consistency'
 import { finalPlaces } from './placements'
 import { consolationFormat, seeds } from './seeds'
@@ -88,5 +89,12 @@ describe('seedingDiscrepancies', () => {
     expect(seedingDiscrepancies(season({ teams, brackets: { winners: drawn, consolation: [] } }))).toEqual([])
     const wrong = [bracket(1, 1, [3, 4]), bracket(1, 2, [5, 8]), bracket(2, 3, [1, null], null, [null, fromWinner(1)]), bracket(2, 4, [2, null], null, [null, fromWinner(2)])]
     expect(seedingDiscrepancies(season({ teams, brackets: { winners: wrong, consolation: [] } }))).toHaveLength(2)
+  })
+})
+
+describe('byeTeams', () => {
+  it("lists the teams placed straight into the next round, and nobody once they've entered", () => {
+    expect(byeTeams(winners, 1)).toEqual([1, 5])
+    expect(byeTeams(winners, 2)).toEqual([])
   })
 })

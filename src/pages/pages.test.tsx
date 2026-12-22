@@ -30,8 +30,10 @@ describe('Home', () => {
 describe('Matchups', () => {
   it("shows a week's games, labels bracket games, and opens a box score", async () => {
     at('/matchups?year=2025&week=3')
-    expect(await screen.findByText('Championship')).toBeInTheDocument()
-    expect(screen.getByText('3rd place')).toBeInTheDocument()
+    // On the cards (the bracket below names the games too).
+    const final = await screen.findByRole('button', { name: /Ham Steamers vs TheMurdockle/ })
+    expect(within(final).getByText('Championship')).toBeInTheDocument()
+    expect(screen.getAllByText('3rd place').length).toBeGreaterThan(0)
     await userEvent.click(screen.getByRole('button', { name: /Ham Steamers vs TheMurdockle/ }))
     const dialog = await screen.findByRole('dialog', { name: /Box score/ })
     expect(await within(dialog).findByText('Player 101')).toBeInTheDocument()
@@ -49,8 +51,15 @@ describe('Matchups', () => {
 
   it('has no median results in the playoffs', async () => {
     at('/matchups?year=2025&week=3')
-    expect(await screen.findByText('Championship')).toBeInTheDocument()
+    expect((await screen.findAllByText('Championship')).length).toBeGreaterThan(0)
     expect(screen.queryByText(/MED/)).not.toBeInTheDocument()
+  })
+
+  it('shows the brackets under a playoff week, its round marked', async () => {
+    at('/matchups?year=2025&week=3')
+    const playoffs = await screen.findByRole('region', { name: 'Playoffs' })
+    expect(within(playoffs).getByText('This week')).toBeInTheDocument()
+    expect(screen.queryByText(/Not playing/)).not.toBeInTheDocument()
   })
 })
 

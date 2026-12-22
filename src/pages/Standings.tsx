@@ -1,6 +1,6 @@
 import type { SeasonData, SeasonSummary } from '@/data'
 import { Async } from '@/components/Async'
-import { Bracket } from '@/components/Bracket'
+import { PlayoffBrackets } from '@/components/PlayoffBrackets'
 import { H1, segButton } from '@/components/controls'
 import { SeasonSelect } from '@/components/Pickers'
 import { StandingsTable } from '@/components/StandingsTable'
@@ -8,7 +8,7 @@ import { failed } from '@/hooks/useAsyncData'
 import { useSeason } from '@/hooks/useData'
 import { useUrlState } from '@/hooks/useUrlState'
 import { useYearParam } from '@/hooks/useYearParam'
-import { consolationFormat, defaultStandingsOrder, type StandingsOrder } from '@/selectors'
+import { defaultStandingsOrder, type StandingsOrder } from '@/selectors'
 
 const ORDERS: { id: StandingsOrder; label: string }[] = [
   { id: 'finish', label: 'Final' },
@@ -36,8 +36,7 @@ function SeasonStandings({ season, seasons, setYear }: { season: SeasonData; sea
         champion and the best three remaining records are 3–6, and everyone else follows by record (ties on points). Before the regular season ends, that&apos;s the
         seeding if it ended today.
       </p>
-      <Bracket season={season} kind="playoff" title="Playoffs" />
-      <Bracket season={season} kind="consolation" title={consolationFormat(season) === 'toilet_bowl' ? 'Toilet Bowl (7th–12th, losers advance)' : 'Consolation bracket (7th–12th)'} />
+      <PlayoffBrackets season={season} />
     </div>
   )
 }

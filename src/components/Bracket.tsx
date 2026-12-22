@@ -1,6 +1,7 @@
+import type { CSSProperties } from 'react'
 import type { BracketMatch, BracketSource, Game, SeasonData } from '@/data'
 import { formatPoints } from '@/lib/format'
-import { bracketLabel, consolationFormat, seeds, teamOf } from '@/selectors'
+import { bracketLabel, consolationFormat, enteredOnBye, seeds, teamOf } from '@/selectors'
 import { TeamName } from './TeamName'
 
 /** The game a bracket match was played as, once it has been. */
@@ -26,9 +27,11 @@ interface SlotProps {
   points?: number
   won: boolean | null
   seed?: number
+  /** Came into this round on a bye. */
+  bye: boolean
 }
 
-function Slot({ season, rosterId, source, toilet, points, won, seed }: SlotProps) {
+function Slot({ season, rosterId, source, toilet, points, won, seed, bye }: SlotProps) {
   const tone = won === true ? 'border-accent font-semibold' : won === false ? 'border-transparent text-muted' : 'border-transparent'
   return (
     <div className={`flex items-center justify-between gap-2 border-l-2 pl-2 ${tone}`}>
@@ -36,6 +39,7 @@ function Slot({ season, rosterId, source, toilet, points, won, seed }: SlotProps
         {seed !== undefined && <span className="mr-1.5 font-mono text-[11px] text-muted">#{seed}</span>}
         {rosterId === null ? <span className="italic text-muted">{sourceText(source, toilet)}</span> : <TeamName season={season} team={teamOf(season, rosterId)} bold={false} />}
       </span>
+      {bye && <span className="shrink-0 bg-surface-2 px-1 text-[10px] font-bold text-muted">BYE</span>}
       {points !== undefined && <span className="shrink-0 font-mono tabular-nums">{formatPoints(points)}</span>}
     </div>
   )
@@ -70,6 +74,7 @@ function MatchBox({ season, kind, m }: { season: SeasonData; kind: 'playoff' | '
           points={game?.sides.find((s) => s.rosterId === rosterId)?.points}
           won={winner === null || rosterId === null ? null : winner === rosterId}
           seed={rosterId === null ? undefined : seedOf.get(rosterId)}
+          bye={enteredOnBye(m, i)}
         />
       ))}
     </div>
@@ -77,31 +82,31 @@ function MatchBox({ season, kind, m }: { season: SeasonData; kind: 'playoff' | '
 }
 
 /**
- * A bracket as Sleeper recorded it, one column per round. Teams with a bye enter in round 2.
- * Each team carries its seed (the bylaws', seeds.ts).
+ * A bracket as Sleeper recorded it, a column per round (stacked on a phone, so it never scrolls
+ * sideways: it sits on the home page). Each team carries its seed (the bylaws', seeds.ts); a team
+ * that skipped a round is tagged BYE where it enters. `currentRound` marks the round being played.
  */
-export function Bracket({ season, kind, title }: { season: SeasonData; kind: 'playoff' | 'consolation'; title: string }) {
+export function Bracket({ season, kind, title, currentRound }: { season: SeasonData; kind: 'playoff' | 'consolation'; title: string; currentRound?: number }) {
   const matches = kind === 'playoff' ? season.brackets.winners : season.brackets.consolation
   if (matches.length === 0) return null
   const rounds = [...new Set(matches.map((m) => m.round))].sort((a, b) => a - b)
   return (
     <section aria-label={title} className="space-y-3">
       <h2 className="text-sm font-bold uppercase tracking-wide text-muted">{title}</h2>
-      <div className="overflow-x-auto">
-        <div className="grid min-w-[42rem] gap-3" style={{ gridTemplateColumns: `repeat(${rounds.length}, minmax(0, 1fr))` }}>
-          {rounds.map((r, i) => (
-            <div key={r} className="space-y-3">
-              <h3 className="text-xs font-semibold text-muted">
-                Round {r} · Week {season.playoffWeeks[i] ?? '?'}
-              </h3>
-              {matches
-                .filter((m) => m.round === r)
-                .map((m) => (
-                  <MatchBox key={m.match} season={season} kind={kind} m={m} />
-                ))}
-            </div>
-          ))}
-        </div>
+      <div className="grid gap-3 sm:[grid-template-columns:var(--rounds)]" style={{ '--rounds': `repeat(${rounds.length}, minmax(0, 1fr))` } as CSSProperties}>
+        {rounds.map((r, i) => (
+          <div key={r} className="space-y-3">
+            <h3 className={`text-xs font-semibold ${r === currentRound ? 'text-text' : 'text-muted'}`}>
+              Round {r} · Week {season.playoffWeeks[i] ?? '?'}
+              {r === currentRound && <span className="ml-2 bg-accent px-1.5 py-0.5 text-[10px] font-bold uppercase text-accent-fg">This week</span>}
+            </h3>
+            {matches
+              .filter((m) => m.round === r)
+              .map((m) => (
+                <MatchBox key={m.match} season={season} kind={kind} m={m} />
+              ))}
+          </div>
+        ))}
       </div>
     </section>
   )

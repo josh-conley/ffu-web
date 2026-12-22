@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import type { Game, SeasonData } from '@/data'
 import { formatPoints } from '@/lib/format'
-import { gamesInWeek, isPlayoffWeek, medianResults, seeds, teamLabel, weekStatus, weeklyMedians } from '@/selectors'
+import { gamesInWeek, isPlayoffWeek, medianResults, seeds, weekStatus, weeklyMedians } from '@/selectors'
+import { PlayoffBrackets } from './PlayoffBrackets'
 import { BoxScoreDialog } from './BoxScoreDialog'
 import { MatchupCard } from './MatchupCard'
 
@@ -15,14 +16,6 @@ function MedianNote({ season, week }: { season: SeasonData; week: number }) {
       League median <span className="font-mono font-semibold text-text">{formatPoints(median)}</span>: every team above it also banks a win this week (MED W), every team below it a loss (MED L).
     </p>
   )
-}
-
-/** Playoff weeks: who isn't playing (a bye, or already out of both brackets). */
-function SittingOut({ season, games }: { season: SeasonData; games: Game[] }) {
-  const playing = new Set(games.flatMap((g) => g.sides.map((s) => s.rosterId)))
-  const out = season.teams.filter((t) => !playing.has(t.rosterId))
-  if (out.length === 0) return null
-  return <p className="text-sm text-muted">Not playing: {out.map((t) => teamLabel(season.year, t)).join(', ')}</p>
 }
 
 /** Every game of one week as cards, each opening its box score. */
@@ -47,7 +40,7 @@ export function WeekGames({ season, week }: { season: SeasonData; week: number }
           </li>
         ))}
       </ul>
-      {isPlayoffWeek(season, week) && <SittingOut season={season} games={games} />}
+      {isPlayoffWeek(season, week) && <PlayoffBrackets season={season} week={week} />}
       {open && <BoxScoreDialog season={season} game={open} onClose={() => setOpen(null)} />}
     </div>
   )
