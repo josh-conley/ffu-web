@@ -18,6 +18,7 @@
     "backfill-adp": "node scripts/backfill-adp.mjs",
     "backfill-lineups": "node scripts/backfill-lineups.mjs",
     "draw-cup": "node scripts/draw-cup.mjs",
+    "empire:sync": "tsx --tsconfig tsconfig.empire-scripts.json scripts/empire/sync.ts",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -55,6 +56,7 @@
     "jsdom": "^29.1.1",
     "knip": "^5.88.1",
     "tailwindcss": "^4.3.0",
+    "tsx": "^4.23.16",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.59.2",
     "vite": "^8.0.12",

@@ -5,6 +5,33 @@ re-litigated. Newest first. Keep each entry to what was decided, why, and what i
 
 ---
 
+## 2026-12-22 — The Empire league is the /empire section, walled off from FFU
+
+The FFU Empire League (a 12-team Sleeper dynasty, Josh's other league) had its own site, built as a
+separate local project. Josh wanted it at `ffunion.com/empire` with one "Empire" menu in the header.
+It now lives in this repo (`src/empire`, `public/empire/data`, `scripts/empire`, `ai-docs/empire`,
+history imported), mounted by App.tsx at `/empire/*` as its own lazy chunk.
+
+- **Why one repo, not a second build copied into the deploy:** one header, one theme picker, no
+  full page load between the sites, nothing to keep in step by hand.
+- **The risk Josh raised, and the answer:** the leagues look alike (standings, drafts, members) but
+  their rules differ (Empire: median game, its own seeding, toilet bowl, franchises, second-chance
+  drafts), so an FFU calculation reused on Empire data would be quietly wrong. ESLint
+  `no-restricted-imports` forbids it both ways: Empire imports only `@/empire/...`; FFU imports
+  only `@/empire/EmpireApp` (App.tsx) and `@/empire/nav` (nav.ts). Empire's data is outside
+  `public/data`, so FFU's globs and providers can't see it. The Discord request bot may not touch
+  the Empire folders (its prompt says so and its workflow fails the run if it does).
+- **Nav:** Empire is an eighth top-level slot, the one exception to "new pages go in the menu":
+  it's a whole other league, not an FFU page. Below lg the bar's padding and letter-spacing tighten
+  so all eight fit at 768px. A `NavGroup` with a `section` gets its own tab titles
+  ("Drafts · FFU Empire") and never carries a season into or out of it (`useNavHref`).
+- **Look:** Empire keeps its black-and-white accent (`src/empire/empire.css`, on the section's
+  wrapper) and follows the visitor's Light/Dark choice; the header stays FFU's.
+- **Not shared (yet):** Empire keeps its own copies of a few generic pieces (Dialog, controls,
+  spinner, URL state). Sharing one means a deliberate shared folder and a boundary exception.
+
+---
+
 ## 2026-12-22 — The home page's playoff bracket, dressed in each league's color
 
 **Decision (Josh).** Brought over from the Empire site's bracket, in each league's color: a large

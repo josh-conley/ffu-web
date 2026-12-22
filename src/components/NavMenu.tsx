@@ -14,7 +14,7 @@ import type { NavGroup } from './nav'
 // pointerdown, and navigation.
 
 const TRIGGER_BASE =
-  'flex items-center gap-1.5 whitespace-nowrap px-1.5 py-1.5 text-xs lg:px-3 lg:text-sm font-bold uppercase tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60'
+  'flex items-center gap-1 whitespace-nowrap px-1 py-1.5 text-xs lg:gap-1.5 lg:px-3 lg:text-sm font-bold uppercase tracking-normal lg:tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60'
 
 function Chevron({ open }: { open: boolean }) {
   return (

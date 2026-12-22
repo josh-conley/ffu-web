@@ -36,3 +36,6 @@ legacy-source
 
 # wrangler dev/deploy local state (the pick-em Worker)
 .wrangler
+
+# Sleeper's full player database, downloaded by `npm run empire:sync` (~5 MB; only a trimmed map is kept).
+.cache

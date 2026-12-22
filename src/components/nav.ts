@@ -10,9 +10,12 @@
 // two menus ("Stats", "More") collapsed into one. Splitting six destinations across two dropdowns
 // asked people to guess which bucket a page was in; one menu is a single place to look.
 //
-// New pages should join the group rather than becoming an eighth top-level slot — seven is already
-// tight on smaller laptops (this is exactly seven), and the flat 10-link bar is what prompted the
-// grouping in the first place.
+// New pages should join the group rather than becoming another top-level slot — the bar is tight on
+// smaller laptops, and the flat 10-link bar is what prompted the grouping in the first place. The
+// one eighth slot (2026-12-22) is EMPIRE: a different league's whole site, not an FFU page, so it
+// gets its own menu instead of hiding in Stats & More (see DECISIONS 2026-12-22).
+import { EMPIRE_NAV, EMPIRE_SECTION } from '@/empire/nav'
+
 export interface NavItem {
   to: string
   label: string
@@ -28,6 +31,12 @@ export interface NavItem {
 export interface NavGroup {
   label: string
   items: readonly NavItem[]
+  /**
+   * Set when the group is a whole SECTION of the site living under one path (the Empire league at
+   * /empire): its pages' tab titles end in the section's title instead of "FFU", and a season
+   * carried between pages never crosses into or out of it (they're different leagues).
+   */
+  section?: { root: string; title: string }
 }
 
 export type NavEntry = NavItem | NavGroup
@@ -61,7 +70,15 @@ export const NAV: readonly NavEntry[] = [
       { to: '/lineal', label: 'Lineal Championship', end: false },
     ],
   },
+  { label: EMPIRE_SECTION.label, section: { root: EMPIRE_SECTION.root, title: EMPIRE_SECTION.title }, items: EMPIRE_NAV },
 ]
 
 /** Every linkable destination, flattened — for anything that needs the routes without the shape. */
 export const NAV_LINKS: readonly NavItem[] = NAV.flatMap((entry) => (isGroup(entry) ? entry.items : [entry]))
+
+const inside = (pathname: string, root: string) => pathname === root || pathname.startsWith(`${root}/`)
+
+/** The section group a path belongs to (e.g. /empire/drafts → Empire), or undefined for FFU's own pages. */
+export function sectionOf(pathname: string): NavGroup | undefined {
+  return NAV.find((entry): entry is NavGroup => isGroup(entry) && entry.section !== undefined && inside(pathname, entry.section.root))
+}

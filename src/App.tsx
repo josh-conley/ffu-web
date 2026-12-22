@@ -29,6 +29,8 @@ const UprExplorer = lazy(() => import('@/pages/UprExplorer').then((m) => ({ defa
 const PlayoffMachine = lazy(() => import('@/pages/PlayoffMachine').then((m) => ({ default: m.PlayoffMachine })))
 const PlayoffOdds = lazy(() => import('@/pages/PlayoffOdds').then((m) => ({ default: m.PlayoffOdds })))
 const CupDraw = lazy(() => import('@/pages/CupDraw').then((m) => ({ default: m.CupDraw })))
+// The Empire league's section (src/empire): a different league, kept apart by eslint.config.js.
+const Empire = lazy(() => import('@/empire/EmpireApp'))
 
 /** A lazy page's element, showing the same spinner the pages use while their data loads. */
 function page(Page: ComponentType): ReactNode {
@@ -68,6 +70,7 @@ export default function App() {
           <Route path="cup" element={<Cup />} />
           {/* Earlier path for this page; redirect stale bookmarks to the current /cup. */}
           <Route path="tournament" element={<Navigate to="/cup" replace />} />
+          <Route path="empire/*" element={page(Empire)} />
           <Route path="*" element={<NotFound />} />
         </Route>
         {/* Operator view for the live draw night: unlisted (reachable by URL, not via the nav) and

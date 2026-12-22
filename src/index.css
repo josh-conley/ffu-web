@@ -51,6 +51,10 @@
      reads as a warning, and NOT --color-premier, which must stay tier-only. Darkened here for AA
      on the light surface (#a16207 on #fff ≈ 4.9:1). */
   --color-notable: #a16207;
+  /* Soft fills for the gold above and for errors (the Empire section's title chips and error box). */
+  --color-notable-bg: #fef3c7;
+  --color-danger-bg: #fee2e2;
+  --color-danger-fg: #991b1b;
 
   /* Tier colors — solid (for colored headers/dots) + soft badge bg/fg, LIGHT defaults.
      Exact newsletter identity: Premier amber, Masters purple, National (bright) red. */
@@ -86,6 +90,9 @@
   --color-positive: #4ade80;
   --color-negative: #f87171;
   --color-notable: #fbbf24;
+  --color-notable-bg: #3d2a00;
+  --color-danger-bg: #450a0a;
+  --color-danger-fg: #fecaca;
 
   --color-premier-bg: #3d2600;
   --color-premier-fg: #ffc861;

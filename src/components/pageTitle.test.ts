@@ -11,9 +11,18 @@ describe('pageTitle', () => {
   })
 
   it('titles every nav page with its menu label, so the tab and the menu agree', () => {
-    for (const link of NAV_LINKS.filter((l) => l.to !== '/')) {
+    for (const link of NAV_LINKS.filter((l) => l.to !== '/' && !l.to.startsWith('/empire'))) {
       expect(at(link.to)).toBe(`${link.label} · FFU`)
     }
+  })
+
+  it("titles the Empire section's pages as Empire's, not FFU's", () => {
+    expect(at('/empire')).toBe('FFU Empire')
+    expect(at('/empire/drafts', 'year=2025')).toBe('Drafts · FFU Empire')
+    expect(at('/empire/members/123')).toBe('Members · FFU Empire')
+    expect(at('/empire/nowhere')).toBe('Page Not Found · FFU Empire')
+    // FFU's own page of the same name keeps FFU's title.
+    expect(at('/members')).toBe('Members · FFU')
   })
 
   it('adds the season a season-scoped page is showing', () => {

@@ -16,9 +16,10 @@ export function Header() {
     <header className="sticky top-0 z-20 border-b-2 border-accent bg-header">
       {/* Full-width (no max-w cap): the brand subtext + 7-item nav need the whole width on desktop.
           Between md and xl there still isn't room for both, so the subtext steps aside (the logo
-          and "FFU" stay) and the nav labels never wrap onto two lines. Below lg the labels drop a size so all seven
-          still fit at 768px. */}
-      <div className="flex items-center justify-between gap-4 px-4 py-3 sm:px-6">
+          and "FFU" stay) and the nav labels never wrap onto two lines. Below lg the labels drop a size
+          and their padding and letter-spacing tighten, so all eight (Empire joined 2026-12-22) still
+          fit at 768px. */}
+      <div className="flex items-center justify-between gap-2 px-4 py-3 sm:px-6 lg:gap-4">
         <NavLink to="/" className="flex min-w-0 items-center md:shrink-0 gap-2 sm:gap-2.5">
           <img src="/ffu-logo.png" alt="FFU" className="h-9 w-9 shrink-0 sm:h-11 sm:w-11" />
           <span className="flex min-w-0 flex-col leading-none">
@@ -45,7 +46,7 @@ export function Header() {
                 to={hrefFor(entry)}
                 end={entry.end}
                 className={({ isActive }) =>
-                  `whitespace-nowrap px-1.5 py-1.5 text-xs font-bold lg:px-3 lg:text-sm uppercase tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
+                  `whitespace-nowrap px-1 py-1.5 text-xs font-bold lg:px-3 lg:text-sm uppercase tracking-normal lg:tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
                     isActive
                       ? 'bg-accent text-accent-fg'
                       : 'text-white/70 hover:bg-white/10 hover:text-white'
