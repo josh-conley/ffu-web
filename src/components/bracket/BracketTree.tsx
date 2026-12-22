@@ -56,7 +56,7 @@ export function BracketTree({ season, kind, title, icon, onOpen }: { season: Sea
         <RoundHead season={season} kind={kind} round={round} matches={matches} current={round === currentRound} />
       </div>
       {matches.map((m) => (
-        <TreeMatch key={m.match} season={season} kind={kind} m={m} current={round === currentRound} onOpen={onOpen} />
+        <TreeMatch key={m.match} season={season} kind={kind} m={m} onOpen={onOpen} />
       ))}
     </div>
   )
@@ -88,7 +88,7 @@ export function BracketTree({ season, kind, title, icon, onOpen }: { season: Sea
       {tree.placement.length > 0 && (
         <div className="grid gap-3 sm:grid-cols-2">
           {tree.placement.map((m) => (
-            <TreeMatch key={m.match} season={season} kind={kind} m={m} current={m.round === currentRound} onOpen={onOpen} />
+            <TreeMatch key={m.match} season={season} kind={kind} m={m} onOpen={onOpen} />
           ))}
         </div>
       )}

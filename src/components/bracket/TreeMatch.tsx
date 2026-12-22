@@ -60,8 +60,6 @@ export interface TreeMatchProps {
   season: SeasonData
   kind: 'playoff' | 'consolation'
   m: BracketMatch
-  /** The round being played this week: drawn forward. */
-  current: boolean
   onOpen: (game: Game) => void
 }
 
@@ -83,10 +81,12 @@ function matchView(season: SeasonData, kind: 'playoff' | 'consolation', m: Brack
 }
 
 /** A bracket match as the home page shows it: the two teams in full, its status, and the trophy treatment for the final. */
-export function TreeMatch({ season, kind, m, current, onOpen }: TreeMatchProps) {
+export function TreeMatch({ season, kind, m, onOpen }: TreeMatchProps) {
   const { week, status, game, gameWinner, leader, pointsOf, toilet } = matchView(season, kind, m)
   const final = kind === 'playoff' && m.place === 1
-  const frame = final ? 'border-2 border-notable' : current ? 'border-2 border-accent' : 'border border-border'
+  // Only the final is framed; every other game keeps a plain border (outlining this week's round too
+  // was a frame too many, Josh 2026-12-22). This week's round is marked in its header instead.
+  const frame = final ? 'border-2 border-notable' : 'border border-border'
   const body = (
     <>
       <div className={`flex items-center justify-between gap-2 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide ${final ? 'bg-notable-bg text-notable' : 'bg-surface-2 text-muted'}`}>
