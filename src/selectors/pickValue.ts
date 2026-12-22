@@ -16,11 +16,16 @@ export type PickValue = { kind: 'drafted'; pick: DraftPick } | { kind: 'slotted'
  *
  * `drafts`: the pick's season's drafts, if held or under way. `previous`: the season before it.
  */
-export function pickValue(move: Pick<PickMove, 'round' | 'originalRosterId'>, drafts: SeasonDrafts | undefined, previous: SeasonData | undefined): PickValue {
+export function pickValue(
+  move: Pick<PickMove, 'round'> & { originalRosterId: number | null; pickInRound?: number | null },
+  drafts: SeasonDrafts | undefined,
+  previous: SeasonData | undefined,
+): PickValue {
   const rookie = drafts?.drafts.find((d) => d.kind === 'rookie')
-  const made = rookie?.picks.find((p) => p.round === move.round && p.originalRosterId === move.originalRosterId)
+  // By the original team, or by the slot when only that is known (a second-chance pick: "2020 1.02").
+  const made = rookie?.picks.find((p) => p.round === move.round && (move.originalRosterId !== null ? p.originalRosterId === move.originalRosterId : p.pickInRound === move.pickInRound))
   if (made) return { kind: 'drafted', pick: made }
-  const place = previous ? finalPlaces(previous).get(move.originalRosterId) : undefined
+  const place = previous && move.originalRosterId !== null ? finalPlaces(previous).get(move.originalRosterId) : undefined
   if (previous && place !== undefined) return { kind: 'slotted', round: move.round, pickInRound: previous.teams.length + 1 - place }
   return { kind: 'future' }
 }

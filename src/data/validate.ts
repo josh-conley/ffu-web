@@ -128,7 +128,17 @@ const secondChance: Guard<SecondChanceDraft> = shape({
   appliedOn: nullable(str),
   teams: arrayOf(num),
   rounds: num,
-  selections: arrayOf(shape({ round: num, rosterId: num, kind: oneOf('player', 'pick'), name: str, position: nullable(str), playerId: nullable(str) })),
+  selections: arrayOf(
+    shape({
+      round: num,
+      rosterId: num,
+      kind: oneOf('player', 'pick'),
+      name: str,
+      position: nullable(str),
+      playerId: nullable(str),
+      pick: nullable(shape({ season: str, round: num, pickInRound: nullable(num), originalRosterId: nullable(num) })),
+    }),
+  ),
 })
 
 export const assertSecondChance = shape({ schemaVersion: version, drafts: arrayOf(secondChance) })

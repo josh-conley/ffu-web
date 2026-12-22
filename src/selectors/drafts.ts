@@ -1,5 +1,6 @@
 import type { Draft, DraftPick, SeasonData } from '@/data/types'
 import { teamLabel, teamOf } from './names'
+import { ordinal } from '@/lib/format'
 
 /** "1.04": round and pick in the round, as dynasty leagues write picks. */
 export function pickLabel(pick: Pick<DraftPick, 'round' | 'pickInRound'>): string {
@@ -25,4 +26,9 @@ export function drafterOf(season: SeasonData, draft: Draft, rosterId: number): s
 export function teamAtDraft(season: SeasonData, draft: Draft, rosterId: number): string {
   if (!season.teams.some((t) => t.rosterId === rosterId)) return `Roster ${rosterId}`
   return teamLabel(season.year, teamOf(season, rosterId), drafterOf(season, draft, rosterId))
+}
+
+/** A pick's name: "2026 1.01" when its slot is known, else "2027 1st round". */
+export function pickName(pick: { season: string; round: number; pickInRound: number | null }): string {
+  return pick.pickInRound !== null ? `${pick.season} ${pickLabel({ round: pick.round, pickInRound: pick.pickInRound })}` : `${pick.season} ${ordinal(pick.round)} round`
 }

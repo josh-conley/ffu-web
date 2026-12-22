@@ -23,6 +23,16 @@ the provider). The one-off importer and its xlsx reader are kept in `scripts/one
   11; 2026 Andrew 5, Show Biz Kitten 7, Definition of Speed 10, Lombard Gremlins 11. Each matches
   the rosters in that offseason's commissioner batch.
 - The sheets' pools (everything that went in, including what nobody drafted) aren't imported yet.
+- **Picks are structured** (`pick`: season, round, slot, original team), read from the sheets'
+  free text (`scripts/one-off/parse_second_chance_picks.py`): owners from names, nicknames and
+  abbreviations (Shton, Austin-SBK, Bob (Tyler), DoS, BBB...); "X via Y" means the pick was Y's. Where
+  the draft has since been held and the slot is known, the draft says whose it was and who was taken
+  with it. The 2020 sheet's "picks" tab supplied 12 owners the team tabs don't name. 8 picks (2020's
+  2021 1sts and 2nds, two 2021 3rds, a 2022 2nd) are still open: asked Josh (TODO). The sheet's
+  wording stays in `name`, shown in the tooltip.
+- **"Typos" turned out to be clipping**: every player is stored under Sleeper's exact name (380/380;
+  the sheets misspelled 28, all matched, nearly all confirmed by the commissioner's moves). The
+  nameplate body was 3px too short and cut descenders (Aiyuk read "Aivuk"); fixed.
 
 Sheets: 2020 1G0j7obCn_oy7Tc_ixisC-DWic-oRlJx0M9HfUh87TyQ, 2022 1Ksykctn6ySLX9z-YJQAR4s2wyJe60Ds0c5nFQhTl_ig,
 2023 1wp9UCQiagzkmgaFZ5ACqDor9argXWMyOTAjTP8jpx9c, 2025 1PUzsxGAJY6KSXqZrxwZMD5RXVxzYefEa56jWetDwmnQ,

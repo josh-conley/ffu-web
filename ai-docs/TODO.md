@@ -1,6 +1,9 @@
 # TODO
 
 ## Next
+- [ ] **Ask Josh: 8 open 2020 second-chance picks** (whose pick each was): Zach's 2021 1st, John's
+      two 2021 1sts, Nathan's two 2021 2nds, Zach's two 2021 3rds (one is Marcus's), Marcus's 2022
+      2nd. Fill `originalRosterId` in public/data/second-chance.json.
 - [ ] **Second-chance draft pools**: the sheets also list everything that went into each pool
       (with its old team), including what nobody drafted. Not imported yet (DECISIONS
       "Second-chance drafts imported").

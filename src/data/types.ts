@@ -258,11 +258,24 @@ export interface SecondChanceSelection {
   round: number
   rosterId: number
   kind: 'player' | 'pick'
-  /** A player's name, or a pick as the sheet describes it ("2022 First Round"). */
+  /** A player's name (Sleeper's), or a pick as the sheet wrote it ("2026 1.01 / Austin-SBK"). */
   name: string
   position: string | null
   /** The player's Sleeper id; null for a pick. */
   playerId: string | null
+  /** A pick, read from the sheet's wording; null for a player. */
+  pick: SecondChancePick | null
+}
+
+/**
+ * A pool pick: its draft, round and (when the sheet gave one) slot, and whose pick it originally was
+ * (from the sheet, or from the draft itself once held). Null where the sheets don't say.
+ */
+export interface SecondChancePick {
+  season: string
+  round: number
+  pickInRound: number | null
+  originalRosterId: number | null
 }
 
 export interface SecondChanceDraft {

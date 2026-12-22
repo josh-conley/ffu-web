@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import type { SeasonData, SecondChanceDraft, SecondChanceSelection } from '@/data'
-import { orderedPositions, rosterName, shortPlayerName, sleeperName, teamOf } from '@/selectors'
+import { orderedPositions, rosterName, sleeperName, teamOf } from '@/selectors'
+import { usePickValues } from '@/hooks/usePickValues'
 import { BoardFrame } from './BoardFrame'
-import { Nameplate } from './Nameplate'
+import { SecondChanceCell } from './SecondChanceCell'
 import { PositionLegend, RoundLabel, RoundRailCorner, TeamHeader } from './parts'
 
 const positionOf = (s: SecondChanceSelection) => (s.kind === 'pick' ? 'PICK' : (s.position ?? '?'))
@@ -14,35 +15,18 @@ function usernameFor(season: SeasonData, rosterId: number): string | null {
   return username && username !== rosterName(season, rosterId) ? username : null
 }
 
-/** One selection on the board: a player, or a pick in the sheet's own words. */
-function Cell({ s, spotlight, onToggle }: { s: SecondChanceSelection; spotlight: number | null; onToggle: (rosterId: number) => void }) {
-  const position = positionOf(s)
-  const name = s.kind === 'pick' ? s.name : shortPlayerName({ id: s.playerId ?? '', name: s.name, position, nflTeam: null })
-  return (
-    <Nameplate
-      tag={`Rd ${s.round}`}
-      position={position}
-      name={name}
-      title={`Round ${s.round}: ${s.name}`}
-      footer={['', '']}
-      wrap={s.kind === 'pick'}
-      selected={spotlight === s.rosterId}
-      dimmed={spotlight !== null && spotlight !== s.rosterId}
-      onClick={() => onToggle(s.rosterId)}
-    />
-  )
-}
-
 /**
  * A second-chance draft as a board, built from the same parts as a Sleeper draft's (DraftBoard): a
  * column per team, a row per round, a click to spotlight a team. Two things differ because the
  * sheets don't have them: a plate shows its round rather than a pick number (the order within a
- * round wasn't kept), and no NFL team (only the player's current one is known).
+ * round wasn't kept), and no NFL team (only the player's current one is known). Pool picks show
+ * whose they were and what they became (SecondChanceCell).
  */
 export function SecondChanceBoard({ season, draft }: { season: SeasonData; draft: SecondChanceDraft }) {
   const [spotlight, setSpotlight] = useState<number | null>(null)
   const toggle = (rosterId: number) => setSpotlight((prev) => (prev === rosterId ? null : rosterId))
   const cell = new Map(draft.selections.map((s) => [`${s.round}-${s.rosterId}`, s]))
+  const valueOf = usePickValues(draft.selections.flatMap((s) => (s.pick ? [s.pick] : [])))
   const rounds = Array.from({ length: draft.rounds }, (_, i) => i + 1)
   const head = (
     <tr>
@@ -66,7 +50,7 @@ export function SecondChanceBoard({ season, draft }: { season: SeasonData; draft
         const s = cell.get(`${round}-${rosterId}`)
         return (
           <td key={rosterId} className="p-0.5 align-top">
-            {s && <Cell s={s} spotlight={spotlight} onToggle={toggle} />}
+            {s && <SecondChanceCell season={season} s={s} value={s.pick ? valueOf?.(s.pick) : undefined} spotlight={spotlight} onToggle={toggle} />}
           </td>
         )
       })}

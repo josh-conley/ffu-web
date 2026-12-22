@@ -1,5 +1,8 @@
 import { provider, type PickMove, type SeasonData, type SeasonDrafts } from '@/data'
 import { pickValue, type PickValue } from '@/selectors'
+
+/** What it takes to value a pick: its draft, round and original team (a traded pick, or a second-chance pool pick). */
+type PickRef = Pick<PickMove, 'season' | 'round'> & { originalRosterId: number | null; pickInRound?: number | null }
 import { useAsyncData } from './useAsyncData'
 import { useSeasons } from './useData'
 
@@ -23,7 +26,7 @@ async function loadContext(pickYears: readonly string[], known: ReadonlySet<stri
  * A function from a traded pick to what it became (see pickValue), once the drafts and seasons it
  * depends on have loaded; undefined until then. Only seasons the site has data for are asked for.
  */
-export function usePickValues(picks: readonly PickMove[]): ((pick: PickMove) => PickValue) | undefined {
+export function usePickValues(picks: readonly PickRef[]): ((pick: PickRef) => PickValue) | undefined {
   const seasons = useSeasons()
   const known = new Set(seasons.data?.map((s) => s.year))
   const years = [...new Set(picks.map((p) => p.season))].sort()

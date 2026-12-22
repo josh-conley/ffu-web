@@ -83,9 +83,9 @@ export const fakeProvider: EmpireDataProvider = {
       teams: [1, 4],
       rounds: 2,
       selections: [
-        { round: 1, rosterId: 1, kind: 'player', name: 'Pooled Star', position: 'WR', playerId: '501' },
-        { round: 1, rosterId: 4, kind: 'pick', name: '2025 First Round', position: null, playerId: null },
-        { round: 2, rosterId: 1, kind: 'player', name: 'Pooled Back', position: 'RB', playerId: '502' },
+        { round: 1, rosterId: 1, kind: 'player', name: 'Pooled Star', position: 'WR', playerId: '501', pick: null },
+        { round: 1, rosterId: 4, kind: 'pick', name: '2025 1.01 / Yensen', position: null, playerId: null, pick: { season: '2025', round: 1, pickInRound: 1, originalRosterId: 3 } },
+        { round: 2, rosterId: 1, kind: 'player', name: 'Pooled Back', position: 'RB', playerId: '502', pick: null },
       ],
     },
   ],
