@@ -93,4 +93,5 @@ Grid items holding text need `min-w-0`, or they won't shrink below their content
 
 ## ai-docs/
 `DECISIONS.md` (why things are the way they are: add an entry rather than re-decide),
-`TODO.md` (what's next; keep it current).
+`TODO.md` (what's next; keep it current), `OPEN-QUESTIONS.md` (what only Josh can answer: add
+to it when a question can't be settled now, apply and delete an entry when he answers).
