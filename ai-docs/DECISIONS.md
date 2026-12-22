@@ -5,6 +5,18 @@ re-litigated. Newest first. Keep each entry to what was decided, why, and what i
 
 ---
 
+## 2026-12-22 — The home page's playoff bracket, dressed in each league's color
+
+**Decision (Josh).** Brought over from the Empire site's bracket, in each league's color: a large
+"2026 Playoffs" heading with the selected league's rule; a champion banner once the final is
+played; each game a card with a strip (its label, and Live with a pulsing dot / Final / its week)
+over both teams' seed, logo, name, UPR and regular-season record, and score, the winner checked with
+an edge in the league's color and the loser dimmed; round headers ruled in the league's color, this
+week's round tagged; the championship framed and stripped in the league's color with a trophy.
+Only the championship is framed: outlining the round being played as well was "a tad too much"
+(Josh). Lines join the semifinals to the final, which they always feed; none join round one to two,
+which is reseeded (its header says "Reseeded"), so who meets whom isn't fixed until round one ends.
+
 ## 2026-12-15 — Playoff brackets are the bylaws', scored from each team's own week
 
 **Decision (Josh).** Once Sleeper is past week 14, the home page's live block gives way to a
