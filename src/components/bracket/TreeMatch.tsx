@@ -14,6 +14,7 @@ interface RowProps {
   bye: boolean
 }
 
+// The winner gets a thick bar down its left edge, its check and a bold name; the loser dims.
 const ROW_TONE = { won: 'border-accent', lost: 'border-transparent opacity-55', none: 'border-transparent' }
 
 /** The line under a team's name: username (unless it's the name), regular-season record, a bye. */
@@ -29,7 +30,7 @@ function Subline({ season, rosterId, bye }: { season: SeasonData; rosterId: numb
   )
 }
 
-/** One team in a match: seed, name, username and record, and its score; winner marked, loser dimmed. */
+/** One team in a match: seed, name, username and record, and its score; winner checked, loser dimmed. */
 function TeamRow({ season, rosterId, fallback, points, result, leading, bye }: RowProps) {
   if (rosterId === null) return <div className="px-3 py-2 text-sm italic text-muted">{fallback}</div>
   const strong = result === 'won' || leading
