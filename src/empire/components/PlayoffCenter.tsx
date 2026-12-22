@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { FaTrophy } from 'react-icons/fa'
 import type { Game, SeasonData } from '@/empire/data'
 import { championOf, rosterName, sleeperName, teamOf, weekLabel, weekStatus } from '@/empire/selectors'
+import { useReigningChampion } from '@/empire/hooks/useReigningChampion'
 import { BoxScoreDialog } from './BoxScoreDialog'
 import { BracketTree } from './bracket/BracketTree'
+import { RepeatWatch } from './RepeatWatch'
 
 const STATUS: Record<string, string> = { live: 'being played now', final: 'final', upcoming: 'coming up' }
 
@@ -33,6 +35,7 @@ function ChampionBanner({ season }: { season: SeasonData }) {
  */
 export function PlayoffCenter({ season, week }: { season: SeasonData; week: number }) {
   const [open, setOpen] = useState<Game | null>(null)
+  const reigning = useReigningChampion(season)
   const round = season.playoffWeeks.indexOf(week) + 1
   return (
     <section aria-labelledby="playoffs-title" className="space-y-6">
@@ -46,9 +49,10 @@ export function PlayoffCenter({ season, week }: { season: SeasonData; week: numb
         </p>
       </header>
       <ChampionBanner season={season} />
+      {reigning !== null && <RepeatWatch season={season} champion={reigning} />}
       <div className="space-y-10">
-        <BracketTree season={season} kind="playoff" onOpen={setOpen} />
-        <BracketTree season={season} kind="consolation" onOpen={setOpen} />
+        <BracketTree season={season} kind="playoff" onOpen={setOpen} reigning={reigning} />
+        <BracketTree season={season} kind="consolation" onOpen={setOpen} reigning={reigning} />
       </div>
       {open && <BoxScoreDialog season={season} game={open} onClose={() => setOpen(null)} />}
     </section>

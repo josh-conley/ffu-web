@@ -35,13 +35,13 @@ function Labelled({ label, tone = 'text-muted', className, children }: { label?:
  * and the consolation brackets of 2019-25, whose best teams got them), red in a toilet bowl, where it
  * means a straight path toward last place.
  */
-function Byes({ season, kind, ids, className }: { season: SeasonData; kind: Kind; ids: number[]; className: string }) {
+function Byes({ season, kind, ids, className, reigning }: { season: SeasonData; kind: Kind; ids: number[]; className: string; reigning: number | null }) {
   const good = !(kind === 'consolation' && consolationFormat(season) === 'toilet_bowl')
   return (
     <Labelled label="Byes" tone={good ? 'text-positive' : 'text-negative'} className={className}>
       <div className={`divide-y divide-border border border-dashed bg-surface ${good ? 'border-positive' : 'border-negative'}`}>
         {ids.map((id) => (
-          <TeamRow key={id} season={season} rosterId={id} fallback="" points={undefined} result={null} leading={false} scoreless ownsFirst={kind === 'consolation' && nextFirstHolder(season, id) === id} />
+          <TeamRow key={id} season={season} rosterId={id} fallback="" points={undefined} result={null} leading={false} scoreless ownsFirst={kind === 'consolation' && nextFirstHolder(season, id) === id} reigning={id === reigning} />
         ))}
       </div>
     </Labelled>
@@ -90,7 +90,7 @@ const TITLE = {
   consolation: { title: 'Consolation', note: 'Winners advance' },
 }
 
-export function BracketTree({ season, kind, onOpen }: { season: SeasonData; kind: Kind; onOpen: (game: Game) => void }) {
+export function BracketTree({ season, kind, onOpen, reigning }: { season: SeasonData; kind: Kind; onOpen: (game: Game) => void; reigning: number | null }) {
   const played = playedBrackets(season)
   const bracket = kind === 'playoff' ? played.winners : played.consolation
   const tree = bracketTree(bracket)
@@ -99,7 +99,7 @@ export function BracketTree({ season, kind, onOpen }: { season: SeasonData; kind
   const { title, note } = TITLE[kind === 'playoff' ? 'playoff' : toilet ? 'toilet' : 'consolation']
   const currentRound = season.currentWeek === null ? 0 : season.playoffWeeks.indexOf(season.currentWeek) + 1
   const last = tree.rounds.length - 1
-  const match = (m: BracketMatch) => <TreeMatch season={season} kind={kind} m={m} onOpen={onOpen} />
+  const match = (m: BracketMatch) => <TreeMatch season={season} kind={kind} m={m} onOpen={onOpen} reigning={reigning} />
   return (
     <section aria-label={title} className="min-w-0 space-y-3">
       <h3 className="flex items-baseline gap-2 text-sm font-extrabold uppercase tracking-wider">
@@ -121,7 +121,7 @@ export function BracketTree({ season, kind, onOpen }: { season: SeasonData; kind
                   {match(m)}
                 </div>
               ))}
-              {byes.length > 0 && <Byes season={season} kind={kind} ids={byes} className={`${col} ${UNDERNEATH}`} />}
+              {byes.length > 0 && <Byes season={season} kind={kind} ids={byes} className={`${col} ${UNDERNEATH}`} reigning={reigning} />}
               {placement.map((m) => (
                 <Labelled key={m.match} className={`${col} ${UNDERNEATH}`}>
                   {match(m)}

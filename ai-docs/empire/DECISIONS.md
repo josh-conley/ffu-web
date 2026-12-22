@@ -4,6 +4,17 @@ Short notes on choices that aren't obvious from the code. Newest first. Paths in
 2026-12-22 are from when this was its own repo (`src/x` is now `src/empire/x`, `public/data` is
 now `public/empire/data`, `npm run sync` is now `npm run empire:sync`).
 
+## 2026-12-22: The defending champion is crowned, because a repeat ends the league
+
+League rule (Josh): if last season's champion wins again, the league ends. The defending champion
+gets a gold crown beside their name in the brackets and both standings tables (`ReigningMark`), and
+the home page's playoff view leads with the bid (`RepeatWatch`): loud while alive ("If they win
+again, the league ends"), a quiet line once they're out, "Back-to-back" if it happens. It follows
+the manager, not the roster ("if he wins again"): a champion who leaves takes the crown with them.
+Through 2025 nobody has repeated (2019 jvermeulen, 2020 themurdockle, 2021 jvermeulen, 2022
+jacamart, 2023 themurdockle, 2024 extremesolution, 2025 jacamart). Since when the rule applies is
+in OPEN-QUESTIONS; the crown shows for every season meanwhile.
+
 ## 2026-12-22: Moved into ffu-web, as the /empire section
 
 Josh wanted Empire at ffunion.com/empire with one "Empire" menu in FFU's header. It moved into the

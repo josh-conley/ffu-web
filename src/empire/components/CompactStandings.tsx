@@ -2,6 +2,8 @@ import type { SeasonData } from '@/empire/data'
 import { formatPoints, recordLabel } from '@/empire/lib/format'
 import { standings } from '@/empire/selectors'
 import { Finish } from './Finish'
+import { useReigningChampion } from '@/empire/hooks/useReigningChampion'
+import { ReigningMark } from './ReigningMark'
 import { TeamName } from './TeamName'
 
 const TH = 'px-1.5 py-2 text-left text-[11px] font-bold uppercase tracking-wide sm:px-3'
@@ -13,6 +15,7 @@ const NUM = `${TD} text-right font-mono tabular-nums`
  * layout whose Team column truncates) because the home page never scrolls sideways (as on ffu-web).
  */
 export function CompactStandings({ season }: { season: SeasonData }) {
+  const reigning = useReigningChampion(season)
   return (
     <div className="overflow-hidden border border-border bg-surface shadow-sm">
       <table className="w-full table-fixed">
@@ -38,6 +41,7 @@ export function CompactStandings({ season }: { season: SeasonData }) {
               <td className={`${TD} text-right font-mono text-muted`}>{r.seed}</td>
               <td className={TD}>
                 <TeamName season={season} team={r.team} />
+                {r.team.rosterId === reigning && <ReigningMark year={season.year} />}
               </td>
               <td className={NUM}>{recordLabel(r.team.record)}</td>
               <td className={NUM}>{formatPoints(r.team.pointsFor)}</td>

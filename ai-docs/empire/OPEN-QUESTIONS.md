@@ -54,3 +54,6 @@ Answers go in `src/config/managers.ts` (first names) and `src/config/teamNames.t
    e.g. a records page.)
 9. **Bylaws for 2019-2023**, if they exist. The data fits the 2024/2026 seeding rule every season,
    so this is confirmation, not a gap.
+10. **Since when does a repeat champion end the league?** The site crowns the defending champion in
+    every season. If the rule came in later than 2019, earlier crowns could say "defending champion"
+    without the league-ending note.

@@ -1,6 +1,7 @@
 export { medianResults, type MedianResult } from './records'
 export { teamResults, weeklyMedians, finalRegularGames, median, addRecords, winPct, type TeamResults } from './records'
 export { finalPlaces, championOf, runnerUpOf, playoffTeams } from './placements'
+export { reigningChampion, repeatBid, type RepeatBid } from './reigning'
 export { displayName, managerName, sleeperName, teamOf, rosterName, seasonTeamName, teamLabel, teamUsername, teamWithUsername } from './names'
 export { standings, defaultStandingsOrder, type StandingRow, type StandingsOrder } from './standings'
 export { weekStatus, playedWeeks, defaultWeek, isPlayoffWeek, weekLabel, gamesInWeek, gameLabel, bracketLabel, type WeekStatus } from './weeks'

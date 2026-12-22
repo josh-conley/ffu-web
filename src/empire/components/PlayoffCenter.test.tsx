@@ -3,6 +3,11 @@ import { MemoryRouter } from 'react-router-dom'
 import { fourTeamSeason, team } from '@/empire/test/seasonFixture'
 import { PlayoffCenter } from './PlayoffCenter'
 
+// Who defends the title is read from the previous season (its own hook, tested via the selector);
+// here each test sets it.
+const reigning = vi.hoisted(() => ({ roster: null as number | null }))
+vi.mock('@/empire/hooks/useReigningChampion', () => ({ useReigningChampion: () => reigning.roster }))
+
 // A finished 4-team season with real managers: Ham Steamers (JoshC94) won the final over TheMurdockle.
 const season = fourTeamSeason({
   year: '2025',
@@ -16,7 +21,18 @@ const season = fourTeamSeason({
   ],
 })
 
+const show = () =>
+  render(
+    <MemoryRouter>
+      <PlayoffCenter season={season} week={3} />
+    </MemoryRouter>,
+  )
+
 describe('PlayoffCenter', () => {
+  beforeEach(() => {
+    reigning.roster = null
+  })
+
   it('crowns the champion and draws each bracket, each final game opening its box score', () => {
     render(
       <MemoryRouter>
@@ -35,5 +51,26 @@ describe('PlayoffCenter', () => {
     expect(within(losers).getAllByText('Own 1st')).toHaveLength(1)
     expect(within(losers).getByText('Own 1st').closest('div')).toHaveTextContent('jvermeulen')
     expect(within(bracket).queryByText('Own 1st')).not.toBeInTheDocument()
+  })
+
+  it("crowns the defending champion in the bracket, and says a repeat ends the league", () => {
+    reigning.roster = 1
+    show()
+    expect(screen.getByText('Back-to-back')).toBeInTheDocument()
+    expect(screen.getByText('Won 2024 and 2025: that ends the league.')).toBeInTheDocument()
+    const final = within(screen.getByRole('region', { name: 'Playoffs' })).getByRole('button', { name: /Championship/ })
+    expect(within(final).getByText(/Defending champion \(won 2024\)/)).toBeInTheDocument()
+  })
+
+  it('says the league goes on once the defending champion is out', () => {
+    reigning.roster = 2
+    show()
+    expect(screen.getByText(/the 2024 champion, is out: no back-to-back/)).toBeInTheDocument()
+    expect(screen.queryByText('Back-to-back')).not.toBeInTheDocument()
+  })
+
+  it('shows no callout without a defending champion', () => {
+    show()
+    expect(screen.queryByText(/Defending champion|Back-to-back|no back-to-back/)).not.toBeInTheDocument()
   })
 })

@@ -2,6 +2,8 @@ import type { SeasonData } from '@/empire/data'
 import { formatPoints, recordLabel } from '@/empire/lib/format'
 import { standings, type StandingsOrder } from '@/empire/selectors'
 import { Finish } from './Finish'
+import { useReigningChampion } from '@/empire/hooks/useReigningChampion'
+import { ReigningMark } from './ReigningMark'
 import { TeamName } from './TeamName'
 
 const TH = 'px-3 py-2 text-left text-xs font-bold uppercase tracking-wide'
@@ -15,6 +17,7 @@ const NUM = `${TD} text-right font-mono tabular-nums`
  */
 export function StandingsTable({ season, order }: { season: SeasonData; order: StandingsOrder }) {
   const rows = standings(season, order)
+  const reigning = useReigningChampion(season)
   const divisions = new Map(season.divisions.map((d) => [d.id, d.name]))
   return (
     <div className="overflow-x-auto border border-border bg-surface shadow-sm">
@@ -40,6 +43,7 @@ export function StandingsTable({ season, order }: { season: SeasonData; order: S
               <td className={`${TD} text-right font-mono`}>{r.seed}</td>
               <td className={TD}>
                 <TeamName season={season} team={r.team} />
+                {r.team.rosterId === reigning && <ReigningMark year={season.year} />}
               </td>
               <td className={NUM}>{recordLabel(r.team.record)}</td>
               {season.medianGame && <td className={`${NUM} text-muted`}>{recordLabel(r.results.h2h)}</td>}

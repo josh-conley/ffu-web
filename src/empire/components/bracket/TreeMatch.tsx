@@ -2,6 +2,7 @@ import { FaCheck, FaTrophy } from 'react-icons/fa'
 import type { BracketMatch, Game, SeasonData } from '@/empire/data'
 import { formatPoints, recordLabel } from '@/empire/lib/format'
 import { bracketLabel, consolationFormat, matchOutcome, nextFirstHolder, rosterName, seeds, sleeperName, teamOf, weekStatus, type WeekStatus } from '@/empire/selectors'
+import { ReigningMark } from '@/empire/components/ReigningMark'
 import { sourceText } from './sourceText'
 
 interface RowProps {
@@ -15,6 +16,8 @@ interface RowProps {
   scoreless?: boolean
   /** In the losers bracket, holds its own first in the next rookie draft: the lower it finishes, the higher that pick. */
   ownsFirst: boolean
+  /** Last season's champion: a second title in a row ends the league. */
+  reigning: boolean
 }
 
 // The winner gets a thick bar down its left edge, its check and a bold name; the loser dims.
@@ -43,14 +46,17 @@ function Subline({ season, rosterId, ownsFirst }: { season: SeasonData; rosterId
 }
 
 /** One team in a match: seed, name, username and record, and its score; winner checked, loser dimmed. */
-export function TeamRow({ season, rosterId, fallback, points, result, leading, ownsFirst, scoreless = false }: RowProps) {
+export function TeamRow({ season, rosterId, fallback, points, result, leading, ownsFirst, reigning, scoreless = false }: RowProps) {
   if (rosterId === null) return <div className="px-3 py-2 text-sm italic text-muted">{fallback}</div>
   const strong = result === 'won' || leading
   return (
     <div className={`flex items-center gap-2 border-l-4 px-3 py-2 ${ROW_TONE[result ?? 'none']}`}>
       <span className="w-6 shrink-0 text-center font-mono text-xs font-bold text-muted">{seeds(season).get(rosterId)}</span>
       <span className="min-w-0 flex-1 leading-tight">
-        <span className={`block truncate text-sm ${strong ? 'font-extrabold' : 'font-semibold'}`}>{rosterName(season, rosterId)}</span>
+        <span className="flex min-w-0 items-center">
+          <span className={`truncate text-sm ${strong ? 'font-extrabold' : 'font-semibold'}`}>{rosterName(season, rosterId)}</span>
+          {reigning && <ReigningMark year={season.year} />}
+        </span>
         <Subline season={season} rosterId={rosterId} ownsFirst={ownsFirst} />
       </span>
       {result === 'won' && <FaCheck aria-label="won" className="shrink-0 text-xs text-positive" />}
@@ -74,6 +80,8 @@ export interface TreeMatchProps {
   kind: 'playoff' | 'consolation'
   m: BracketMatch
   onOpen: (game: Game) => void
+  /** The defending champion's roster, crowned wherever it appears. */
+  reigning: number | null
 }
 
 /** Everything a match box shows that comes from the season: its week, status, game, result and leader. */
@@ -94,7 +102,7 @@ function matchView(season: SeasonData, kind: 'playoff' | 'consolation', m: Brack
 }
 
 /** A bracket match as the home page shows it: the two teams in full, its status, and the trophy treatment for the final. */
-export function TreeMatch({ season, kind, m, onOpen }: TreeMatchProps) {
+export function TreeMatch({ season, kind, m, onOpen, reigning }: TreeMatchProps) {
   const { week, status, game, gameWinner, leader, pointsOf, toilet } = matchView(season, kind, m)
   const final = kind === 'playoff' && m.place === 1
   // Only the final is framed; every other game keeps a plain border (outlining this week's round too
@@ -119,6 +127,7 @@ export function TreeMatch({ season, kind, m, onOpen }: TreeMatchProps) {
           result={gameWinner === null || id === null ? null : gameWinner === id ? 'won' : 'lost'}
           leading={id !== null && id === leader}
           ownsFirst={kind === 'consolation' && id !== null && nextFirstHolder(season, id) === id}
+          reigning={id !== null && id === reigning}
         />
       ))}
     </>

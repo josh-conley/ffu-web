@@ -42,6 +42,10 @@ manager has their own page (seasons, head-to-head). Standings and a transaction 
   everyone 1–12 by record (`selectors/seeds.ts`, verified against every season's bracket).
   The losers bracket decides 7th–12th: a **consolation** bracket 2019–25 (winners advance), a
   **toilet bowl** from 2026 (losers advance; its final is the 12th-place game).
+- **A repeat champion ends the league**: if last season's champion (the manager, not the
+  roster) wins again, the league is over. No one has repeated through 2025. The defending
+  champion wears a gold crown in brackets and standings, and the home page's playoff view tracks
+  the bid (`selectors/reigning.ts`).
 - A **franchise** is a roster slot (`rosterId` 1–12): it keeps its players and picks season to
   season while managers come and go. Draft picks can be traded.
 - **Rookie draft order** = the previous season's final standings reversed (champion picks 12th,
