@@ -1,4 +1,4 @@
-import type { ManagerSource } from '../types'
+import type { ManagerSource } from '@/empire/data/types'
 import type { RawDraftPick, RawRoster, RawTransaction, RawUser } from './raw'
 
 /** Maps a Sleeper account to its managerId (config/managers.ts), or undefined if unregistered. */

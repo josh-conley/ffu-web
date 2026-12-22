@@ -1,7 +1,7 @@
-import type { PickMove, SeasonData } from '@/data'
-import { ordinal } from '@/lib/format'
-import { pickLabel, rosterName, type PickValue } from '@/selectors'
-import { PosBadge } from '../PosBadge'
+import type { PickMove, SeasonData } from '@/empire/data'
+import { ordinal } from '@/empire/lib/format'
+import { pickLabel, rosterName, type PickValue } from '@/empire/selectors'
+import { PosBadge } from '@/empire/components/PosBadge'
 
 /** What a pick became: "1.04 · Ashton Jeanty", or the slot it holds before its draft. */
 function Value({ value }: { value: PickValue | undefined }) {

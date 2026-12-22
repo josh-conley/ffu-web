@@ -28,7 +28,8 @@ describe('nav structure', () => {
     expect(new Set(paths).size).toBe(paths.length)
     // The Cup has its own top-level slot (2026-08-21), not a menu entry.
     expect(paths).toContain('/cup')
-    expect(paths).toHaveLength(17)
+    // 17 FFU pages + the Empire section's 6.
+    expect(paths).toHaveLength(23)
   })
 
   it('puts a new page in the menu rather than an eighth slot in the bar', () => {
@@ -45,15 +46,17 @@ describe('nav structure', () => {
     expect(group.items.map((i) => i.to)).toContain('/playoff-odds')
   })
 
-  it('has a single dropdown, so no one has to guess which menu a page is under', () => {
-    expect(NAV.filter(isGroup).map((g) => g.label)).toEqual(['Stats & More'])
+  it("has a single dropdown for FFU's pages, so no one has to guess which menu a page is under", () => {
+    // The other menu is the Empire league's own section (DECISIONS 2026-12-22), not FFU pages.
+    expect(NAV.filter(isGroup).map((g) => g.label)).toEqual(['Stats & More', 'Empire'])
+    expect(NAV.filter((e) => isGroup(e) && !e.section).map((g) => g.label)).toEqual(['Stats & More'])
     // ...and the Cup sits in the bar itself.
     expect(NAV.filter((e) => !isGroup(e)).map((e) => e.label)).toContain('FFU Cup')
   })
 
-  it('marks only the three season views as season-scoped', () => {
+  it('marks only the three season views as season-scoped (and Empire its own)', () => {
     const scoped = NAV_LINKS.filter((i) => i.seasonScoped).map((i) => i.to)
-    expect(scoped).toEqual(['/standings', '/matchups', '/drafts'])
+    expect(scoped).toEqual(['/standings', '/matchups', '/drafts', '/empire/matchups', '/empire/standings', '/empire/drafts', '/empire/transactions'])
   })
 })
 

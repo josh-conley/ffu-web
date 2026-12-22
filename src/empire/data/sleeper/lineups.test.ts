@@ -1,4 +1,4 @@
-import { matchup } from '@/test/sleeperFixtures'
+import { matchup } from '@/empire/test/sleeperFixtures'
 import { normalizeLineups } from './lineups'
 
 describe('normalizeLineups', () => {

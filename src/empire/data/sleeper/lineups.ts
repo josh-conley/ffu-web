@@ -1,4 +1,4 @@
-import type { LineupPlayer, SeasonLineups, TeamLineup, WeekLineups } from '../types'
+import type { LineupPlayer, SeasonLineups, TeamLineup, WeekLineups } from '@/empire/data/types'
 import type { RawMatchup } from './raw'
 
 /** Sleeper's marker for a starting slot left empty. */

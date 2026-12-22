@@ -1,5 +1,5 @@
-import { LEAGUE_TEAM_NAMES, MANAGERS, getManager, type Manager } from '@/config'
-import type { SeasonData, SeasonTeam } from '@/data/types'
+import { LEAGUE_TEAM_NAMES, MANAGERS, getManager, type Manager } from '@/empire/config'
+import type { SeasonData, SeasonTeam } from '@/empire/data/types'
 
 // How the site names people and teams (DECISIONS 2026-12-21, "Team names across the board"). A
 // team is named by its team name THAT season, everywhere a team appears; one that had none goes by

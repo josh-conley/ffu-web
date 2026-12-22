@@ -1,4 +1,4 @@
-import type { DraftPick, PickMove, SeasonData, SeasonDrafts } from '@/data/types'
+import type { DraftPick, PickMove, SeasonData, SeasonDrafts } from '@/empire/data/types'
 import { finalPlaces } from './placements'
 
 /**

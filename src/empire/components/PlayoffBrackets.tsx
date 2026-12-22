@@ -1,5 +1,5 @@
-import type { SeasonData } from '@/data'
-import { byeTeams, consolationFormat, playedBrackets, rosterName, seeds } from '@/selectors'
+import type { SeasonData } from '@/empire/data'
+import { byeTeams, consolationFormat, playedBrackets, rosterName, seeds } from '@/empire/selectors'
 import { Bracket } from './Bracket'
 
 /** The losers bracket's name: a toilet bowl from 2026 on, a consolation bracket before. */

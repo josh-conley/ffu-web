@@ -1,5 +1,5 @@
 // Small display formatters, one home each. Framework-free so selectors can use them too.
-import type { TeamRecord } from '@/data/types'
+import type { TeamRecord } from '@/empire/data/types'
 
 const SUFFIX = ['th', 'st', 'nd', 'rd']
 

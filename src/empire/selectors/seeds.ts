@@ -1,4 +1,4 @@
-import type { SeasonData, SeasonTeam } from '@/data/types'
+import type { SeasonData, SeasonTeam } from '@/empire/data/types'
 import { winPct } from './records'
 
 // Playoff seeding, per the league bylaws (2024 and 2026 text; the sync checks every season against

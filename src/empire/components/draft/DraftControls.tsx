@@ -1,6 +1,6 @@
-import type { SeasonData } from '@/data'
-import { teamWithUsername } from '@/selectors'
-import { SELECT, segButton } from '../controls'
+import type { SeasonData } from '@/empire/data'
+import { teamWithUsername } from '@/empire/selectors'
+import { SELECT, segButton } from '@/empire/components/controls'
 
 // The Drafts page's controls: which draft, board or list, and (in the list) whose picks.
 

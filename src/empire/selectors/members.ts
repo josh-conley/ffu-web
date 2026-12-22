@@ -1,5 +1,5 @@
-import { MANAGERS } from '@/config'
-import type { SeasonData, SeasonTeam, TeamRecord } from '@/data/types'
+import { MANAGERS } from '@/empire/config'
+import type { SeasonData, SeasonTeam, TeamRecord } from '@/empire/data/types'
 import { addRecords } from './records'
 import { managerName, seasonTeamName, sleeperName, teamLabel } from './names'
 import { standings } from './standings'

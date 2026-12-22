@@ -1,14 +1,15 @@
 import { useMemo } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import type { SeasonData } from '@/data'
-import { Async } from '@/components/Async'
-import { H1, H2, LINK } from '@/components/controls'
-import { HeadToHeadTable } from '@/components/HeadToHeadTable'
-import { MemberSeasons } from '@/components/MemberSeasons'
-import { useAllSeasons } from '@/hooks/useData'
-import { formatPoints, ordinal, recordLabel, yearRuns } from '@/lib/format'
-import { headToHead, managerCareers, type ManagerCareer } from '@/selectors'
+import type { SeasonData } from '@/empire/data'
+import { Async } from '@/empire/components/Async'
+import { H1, H2, LINK } from '@/empire/components/controls'
+import { HeadToHeadTable } from '@/empire/components/HeadToHeadTable'
+import { MemberSeasons } from '@/empire/components/MemberSeasons'
+import { useAllSeasons } from '@/empire/hooks/useData'
+import { formatPoints, ordinal, recordLabel, yearRuns } from '@/empire/lib/format'
+import { headToHead, managerCareers, type ManagerCareer } from '@/empire/selectors'
 import { NotFound } from './NotFound'
+import { empirePath } from '@/empire/paths'
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
@@ -40,7 +41,7 @@ function MemberBody({ seasons, managerId }: { seasons: SeasonData[]; managerId: 
     <div className="space-y-8">
       <div>
         <p className="text-sm">
-          <Link className={LINK} to="/members">
+          <Link className={LINK} to={empirePath('/members')}>
             ← Members
           </Link>
         </p>

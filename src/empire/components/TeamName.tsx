@@ -1,5 +1,5 @@
-import type { SeasonData, SeasonTeam } from '@/data'
-import { teamLabel, teamUsername } from '@/selectors'
+import type { SeasonData, SeasonTeam } from '@/empire/data'
+import { teamLabel, teamUsername } from '@/empire/selectors'
 import { ManagerHover } from './ManagerHover'
 
 /**

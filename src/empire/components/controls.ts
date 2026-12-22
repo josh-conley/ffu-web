@@ -17,7 +17,7 @@ export function segButton(active: boolean): string {
 }
 
 /** An in-text link. */
-export const LINK = 'font-medium text-accent-text underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent'
+export const LINK = 'font-medium text-accent underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent'
 
 /** A page's title. */
 export const H1 = 'text-2xl font-extrabold uppercase tracking-tight sm:text-3xl'

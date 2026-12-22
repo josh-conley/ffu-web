@@ -1,8 +1,8 @@
-import type { Game, SeasonData } from '@/data/types'
+import type { Game, SeasonData } from '@/empire/data/types'
 import { playoffTeams } from './placements'
 import { bracketFixtures } from './playedBrackets'
 import { consolationFormat } from './seeds'
-import { ordinal } from '@/lib/format'
+import { ordinal } from '@/empire/lib/format'
 
 export type WeekStatus = 'final' | 'live' | 'upcoming'
 

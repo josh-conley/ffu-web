@@ -1,4 +1,4 @@
-import type { BracketMatch } from '@/data/types'
+import type { BracketMatch } from '@/empire/data/types'
 
 /** A bracket drawn as a tree: the main path round by round, and the placement games beside it. */
 export interface BracketTree {

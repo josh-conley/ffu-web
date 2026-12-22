@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import type { Draft, SeasonData } from '@/data'
-import { draftBoard, draftPositions, drafterOf, sleeperName, teamAtDraft } from '@/selectors'
+import type { Draft, SeasonData } from '@/empire/data'
+import { draftBoard, draftPositions, drafterOf, sleeperName, teamAtDraft } from '@/empire/selectors'
 import { BoardFrame } from './BoardFrame'
 import { PickCell } from './PickCell'
 import { PositionLegend, RoundLabel, RoundRailCorner, TeamHeader } from './parts'

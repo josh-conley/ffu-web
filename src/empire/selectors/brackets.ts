@@ -1,4 +1,4 @@
-import type { BracketMatch } from '@/data/types'
+import type { BracketMatch } from '@/empire/data/types'
 
 /**
  * The teams sitting out a bracket's round on a bye: those placed straight into the next round (a

@@ -1,5 +1,5 @@
-import type { BracketMatch } from '@/data/types'
-import { game, season, team } from '@/test/seasonFixture'
+import type { BracketMatch } from '@/empire/data/types'
+import { game, season, team } from '@/empire/test/seasonFixture'
 import { bracketFixtures, playedBrackets } from './playedBrackets'
 import { gamesInWeek } from './weeks'
 

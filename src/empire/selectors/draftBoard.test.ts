@@ -1,4 +1,4 @@
-import type { Draft, DraftPick } from '@/data/types'
+import type { Draft, DraftPick } from '@/empire/data/types'
 import { draftBoard, draftPositions, shortPlayerName } from './draftBoard'
 
 const player = (name: string, position = 'RB', nflTeam: string | null = 'CHI') => ({ id: name, name, position, nflTeam })

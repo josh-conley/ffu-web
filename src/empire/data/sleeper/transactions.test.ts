@@ -1,4 +1,4 @@
-import { rawTransaction } from '@/test/sleeperFixtures'
+import { rawTransaction } from '@/empire/test/sleeperFixtures'
 import { normalizeTransactions } from './transactions'
 
 describe('normalizeTransactions', () => {

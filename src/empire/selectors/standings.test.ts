@@ -1,4 +1,4 @@
-import { decided, fourTeamSeason, game, season, team } from '@/test/seasonFixture'
+import { decided, fourTeamSeason, game, season, team } from '@/empire/test/seasonFixture'
 import { championOf, finalPlaces, playoffTeams, runnerUpOf } from './placements'
 import { defaultStandingsOrder, standings } from './standings'
 import { gameLabel, playedWeeks, weekLabel, weekStatus, defaultWeek } from './weeks'

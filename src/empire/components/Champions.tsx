@@ -1,6 +1,6 @@
 import { FaTrophy } from 'react-icons/fa'
-import type { SeasonData } from '@/data'
-import { championOf, rosterName, runnerUpOf, teamOf } from '@/selectors'
+import type { SeasonData } from '@/empire/data'
+import { championOf, rosterName, runnerUpOf, teamOf } from '@/empire/selectors'
 import { TeamName } from './TeamName'
 
 /** Every season's champion and the team it beat in the final, newest first. */

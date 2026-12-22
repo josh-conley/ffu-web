@@ -1,4 +1,4 @@
-import type { Transaction } from '@/data/types'
+import type { Transaction } from '@/empire/data/types'
 import { pickLabel } from './drafts'
 import { appliesSecondChance, transactionEntries } from './transactions'
 import { benchByPoints, lineupPlayerIds } from './boxScore'

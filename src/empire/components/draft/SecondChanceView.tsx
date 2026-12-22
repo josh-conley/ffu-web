@@ -1,4 +1,4 @@
-import type { SeasonData, SecondChanceDraft } from '@/data'
+import type { SeasonData, SecondChanceDraft } from '@/empire/data'
 import { SecondChanceBoard } from './SecondChanceBoard'
 import { SecondChanceList } from './SecondChanceList'
 

@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom'
-import type { PlayerMap, SeasonData } from '@/data'
-import { LINK } from '../controls'
-import { rosterName, type TransactionEntry } from '@/selectors'
+import type { PlayerMap, SeasonData } from '@/empire/data'
+import { LINK } from '@/empire/components/controls'
+import { rosterName, type TransactionEntry } from '@/empire/selectors'
 import { PlayerTag } from './PlayerTag'
+import { empirePath } from '@/empire/paths'
 
 /** A commissioner's batch, one line per player moved, behind a disclosure: some run to dozens. */
 export function CommissionerMoves({ season, entry, players, secondChance }: { season: SeasonData; entry: TransactionEntry; players: PlayerMap; secondChance: boolean }) {
@@ -12,7 +13,7 @@ export function CommissionerMoves({ season, entry, players, secondChance }: { se
       {secondChance && (
         <p className="text-sm">
           The {season.year} second-chance draft, applied in Sleeper.{' '}
-          <Link className={LINK} to={`/drafts?year=${season.year}&draft=second-chance`}>
+          <Link className={LINK} to={empirePath(`/drafts?year=${season.year}&draft=second-chance`)}>
             See the draft →
           </Link>
         </p>

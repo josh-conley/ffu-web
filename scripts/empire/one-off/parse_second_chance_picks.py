@@ -36,7 +36,7 @@ def parse(text, year):
 
 drafts = {}
 for y in ['2020','2021','2022','2023','2024','2025','2026']:
-    d = json.load(open(f'{REPO}/public/data/{y}/drafts.json'))['drafts']
+    d = json.load(open(f'{REPO}/public/empire/data/{y}/drafts.json'))['drafts']
     drafts[y] = next((x for x in d if x['kind'] == 'rookie'), None)
 
 out, problems = [], []

@@ -1,10 +1,10 @@
-import type { Guard } from '@/lib/guard'
+import type { Guard } from '@/empire/lib/guard'
 import type { EmpireDataProvider } from './provider'
 import type { PlayerMap, SeasonData, SeasonDrafts, SeasonLineups, SeasonSummary, SeasonTransactions, SecondChanceDraft } from './types'
 import { assertDrafts, assertLineups, assertManifest, assertPlayers, assertSeason, assertSecondChance, assertTransactions } from './validate'
 
 /** public/data, served at the site root (Vite base '/'). */
-const BASE = '/data'
+const BASE = '/empire/data'
 
 /**
  * Reads the files `npm run sync` writes to public/data. One in-flight promise per path, so every

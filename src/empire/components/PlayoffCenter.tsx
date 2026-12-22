@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { FaTrophy } from 'react-icons/fa'
-import type { Game, SeasonData } from '@/data'
-import { championOf, rosterName, sleeperName, teamOf, weekLabel, weekStatus } from '@/selectors'
+import type { Game, SeasonData } from '@/empire/data'
+import { championOf, rosterName, sleeperName, teamOf, weekLabel, weekStatus } from '@/empire/selectors'
 import { BoxScoreDialog } from './BoxScoreDialog'
 import { BracketTree } from './bracket/BracketTree'
 

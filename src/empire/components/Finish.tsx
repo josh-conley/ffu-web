@@ -1,5 +1,5 @@
 import { FaTrophy } from 'react-icons/fa'
-import { ordinal } from '@/lib/format'
+import { ordinal } from '@/empire/lib/format'
 
 /** A team's finish: champion, its final place, "Playoffs" while it's still alive, else a dash. */
 export function Finish({ place, playoffs, champion }: { place: number | null; playoffs: boolean; champion: boolean }) {

@@ -1,4 +1,4 @@
-import { posClass } from '../positions'
+import { posClass } from '@/empire/components/positions'
 
 /** The board's top-left corner ("Rd"), pinned on horizontal scroll. */
 export function RoundRailCorner() {
@@ -30,7 +30,7 @@ export function TeamHeader({ name, username, selected, dimmed, onToggle }: { nam
 export function RoundLabel({ round, snake }: { round: number; snake: boolean }) {
   return (
     <th scope="row" className="sticky left-0 z-10 border-b border-r border-border bg-surface-2 px-0.5 py-1 text-center align-middle sm:px-1">
-      <div className="font-mono text-xs font-black tabular-nums text-accent-text">{round}</div>
+      <div className="font-mono text-xs font-black tabular-nums text-accent">{round}</div>
       {snake && (
         <div aria-hidden className="text-[9px] leading-none text-muted">
           {round % 2 === 1 ? '→' : '←'}

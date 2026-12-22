@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
-import { useHoverCard } from '@/hooks/useHoverCard'
+import { useHoverCard } from '@/empire/hooks/useHoverCard'
 import { ManagerCard } from './ManagerCard'
+import { empirePath } from '@/empire/paths'
 
 const CARD_WIDTH = 288
 const MARGIN = 8
@@ -24,7 +25,7 @@ export function ManagerHover({ managerId, children, className = '' }: { managerI
   const { ref, anchor, cardId, triggerProps, cardProps } = useHoverCard<HTMLAnchorElement>()
   return (
     <>
-      <Link ref={ref} to={`/members/${managerId}`} className={`underline decoration-dotted underline-offset-2 hover:text-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${className}`} {...triggerProps}>
+      <Link ref={ref} to={empirePath(`/members/${managerId}`)} className={`underline decoration-dotted underline-offset-2 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${className}`} {...triggerProps}>
         {children}
       </Link>
       {anchor &&

@@ -1,12 +1,12 @@
 import { FaArrowRightArrowLeft } from 'react-icons/fa6'
-import type { DraftPick } from '@/data'
-import { isTraded, pickLabel, shortPlayerName } from '@/selectors'
+import type { DraftPick } from '@/empire/data'
+import { isTraded, pickLabel, shortPlayerName } from '@/empire/selectors'
 import { Nameplate } from './Nameplate'
 
 /** Who made a traded pick, on the plate's last line. */
 function MadeBy({ name }: { name: string }) {
   return (
-    <span className="flex min-w-0 items-center gap-1 font-semibold text-accent-text">
+    <span className="flex min-w-0 items-center gap-1 font-semibold text-accent">
       <FaArrowRightArrowLeft className="shrink-0 text-[8px]" aria-label="Traded pick, made by" />
       <span className="truncate">{name}</span>
     </span>

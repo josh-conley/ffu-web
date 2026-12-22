@@ -1,16 +1,24 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import App from '@/App'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import EmpireApp from '@/empire/EmpireApp'
+import { empirePath } from '@/empire/paths'
 
 // The factory is hoisted above the imports, so it loads the fake itself.
-vi.mock('@/data', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/data')>()),
-  provider: (await import('@/test/fakeProvider')).fakeProvider,
+vi.mock('@/empire/data', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/empire/data')>()),
+  provider: (await import('@/empire/test/fakeProvider')).fakeProvider,
 }))
 
+/** The section as ffu-web mounts it, at a path within it (`/matchups` → /empire/matchups). */
 function at(path: string) {
-  window.history.pushState({}, '', path)
-  return render(<App />)
+  return render(
+    <MemoryRouter initialEntries={[empirePath(path)]}>
+      <Routes>
+        <Route path="/empire/*" element={<EmpireApp />} />
+      </Routes>
+    </MemoryRouter>,
+  )
 }
 
 describe('Home', () => {
@@ -105,7 +113,7 @@ describe('Drafts', () => {
     expect(screen.getByText(/Redrafted in Google Sheets, applied Mar 31, 2025/)).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'List' }))
     expect(within(screen.getByRole('table')).getByText('Pooled Back')).toBeInTheDocument()
-    expect(within(screen.getByRole('table')).getByText(/→ 1\.01 Rookie Runner/)).toBeInTheDocument()
+    expect(await within(screen.getByRole('table')).findByText(/→ 1\.01 Rookie Runner/)).toBeInTheDocument()
   })
 
   it('switches to the list, with traded picks marked', async () => {
@@ -113,7 +121,7 @@ describe('Drafts', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'List' }))
     expect(await screen.findByText('Rookie Runner')).toBeInTheDocument()
     expect(screen.getByText('via Yensen')).toBeInTheDocument()
-    expect(window.location.search).toContain('view=list')
+    expect(screen.getByRole('button', { name: 'List' })).toHaveAttribute('aria-pressed', 'true')
   })
 })
 

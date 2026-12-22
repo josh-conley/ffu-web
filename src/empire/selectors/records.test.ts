@@ -1,4 +1,4 @@
-import { fourTeamSeason, game, season, team } from '@/test/seasonFixture'
+import { fourTeamSeason, game, season, team } from '@/empire/test/seasonFixture'
 import { seasonDiscrepancies } from './consistency'
 import { median, medianResults, teamResults, weeklyMedians, winPct } from './records'
 

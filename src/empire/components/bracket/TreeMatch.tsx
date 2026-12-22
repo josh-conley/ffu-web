@@ -1,7 +1,7 @@
 import { FaCheck, FaTrophy } from 'react-icons/fa'
-import type { BracketMatch, Game, SeasonData } from '@/data'
-import { formatPoints, recordLabel } from '@/lib/format'
-import { bracketLabel, consolationFormat, matchOutcome, nextFirstHolder, rosterName, seeds, sleeperName, teamOf, weekStatus, type WeekStatus } from '@/selectors'
+import type { BracketMatch, Game, SeasonData } from '@/empire/data'
+import { formatPoints, recordLabel } from '@/empire/lib/format'
+import { bracketLabel, consolationFormat, matchOutcome, nextFirstHolder, rosterName, seeds, sleeperName, teamOf, weekStatus, type WeekStatus } from '@/empire/selectors'
 import { sourceText } from './sourceText'
 
 interface RowProps {

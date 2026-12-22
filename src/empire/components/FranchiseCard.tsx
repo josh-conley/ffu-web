@@ -1,8 +1,8 @@
 import { FaTrophy } from 'react-icons/fa'
-import type { Franchise } from '@/selectors'
-import { recordLabel, yearRuns, yearSpan } from '@/lib/format'
+import type { Franchise } from '@/empire/selectors'
+import { recordLabel, yearRuns, yearSpan } from '@/empire/lib/format'
 import { ManagerLink } from './ManagerLink'
-import { managerName, sleeperName } from '@/selectors'
+import { managerName, sleeperName } from '@/empire/selectors'
 
 const LABEL = 'text-[11px] font-bold uppercase tracking-wide text-muted'
 

@@ -1,6 +1,6 @@
 import { CUP_NAME, getMember, type Tier } from '@/config'
 import { LEAGUE_STYLES } from './leagues'
-import { NAV_LINKS } from './nav'
+import { NAV_LINKS, sectionOf, type NavGroup } from './nav'
 
 // The browser-tab title for every route, from one place. Page names come from nav.ts (the menu
 // label IS the page's name), so the tab, the menu and the heading can't drift apart again. Only the
@@ -29,6 +29,13 @@ function seasonPart(season: TitleSeason, params: URLSearchParams): string {
   return `${season.year} ${scope}`
 }
 
+/** A section's tab title, e.g. "Drafts · FFU Empire"; its root alone is just "FFU Empire". */
+function sectionTitle(path: string, group: NavGroup, title: string): string {
+  if (path === group.section?.root) return title
+  const item = group.items.find((link) => link.to !== group.section?.root && (path === link.to || path.startsWith(`${link.to}/`)))
+  return [item?.label ?? 'Page Not Found', title].join(' · ')
+}
+
 /**
  * e.g. "Standings · 2026 Premier · FFU", "Josh's Team · Members · FFU", "Page Not Found · FFU".
  * `season` is omitted until the page's season is known; the title then just names the page.
@@ -36,6 +43,8 @@ function seasonPart(season: TitleSeason, params: URLSearchParams): string {
 export function pageTitle(pathname: string, params: URLSearchParams, season?: TitleSeason): string {
   const path = normalise(pathname)
   if (path === '/') return SITE_NAME
+  const section = sectionOf(path)
+  if (section?.section) return sectionTitle(path, section, section.section.title)
   const unlisted = UNLISTED[path]
   if (unlisted) return join(unlisted)
 

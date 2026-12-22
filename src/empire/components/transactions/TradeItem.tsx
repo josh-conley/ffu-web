@@ -1,6 +1,6 @@
-import type { PickMove, PlayerMap, SeasonData, Transaction } from '@/data'
-import { teamOf, type PickValue } from '@/selectors'
-import { TeamName } from '../TeamName'
+import type { PickMove, PlayerMap, SeasonData, Transaction } from '@/empire/data'
+import { teamOf, type PickValue } from '@/empire/selectors'
+import { TeamName } from '@/empire/components/TeamName'
 import { PickTag } from './PickTag'
 import { PlayerTag } from './PlayerTag'
 

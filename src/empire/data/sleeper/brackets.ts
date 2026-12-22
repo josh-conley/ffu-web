@@ -1,4 +1,4 @@
-import type { BracketMatch, BracketSource } from '../types'
+import type { BracketMatch, BracketSource } from '@/empire/data/types'
 import type { RawBracketMatch } from './raw'
 
 function source(from: RawBracketMatch['t1_from']): BracketSource | null {

@@ -1,5 +1,5 @@
-import type { Draft, DraftPick, SeasonData } from '@/data'
-import { drafterOf, isTraded, pickLabel, teamAtDraft, teamOf } from '@/selectors'
+import type { Draft, DraftPick, SeasonData } from '@/empire/data'
+import { drafterOf, isTraded, pickLabel, teamAtDraft, teamOf } from '@/empire/selectors'
 import { PosBadge } from './PosBadge'
 import { TeamName } from './TeamName'
 
@@ -18,7 +18,7 @@ function PickRow({ season, draft, pick }: { season: SeasonData; draft: Draft; pi
       <td className={`${TD} text-muted`}>{pick.player.nflTeam ?? '—'}</td>
       <td className={TD}>
         <TeamName season={season} team={teamOf(season, pick.rosterId)} managerId={drafterOf(season, draft, pick.rosterId)} bold={false} />
-        {isTraded(pick) && <span className="ml-2 text-xs text-accent-text">via {teamAtDraft(season, draft, pick.originalRosterId)}</span>}
+        {isTraded(pick) && <span className="ml-2 text-xs text-accent">via {teamAtDraft(season, draft, pick.originalRosterId)}</span>}
       </td>
     </tr>
   )

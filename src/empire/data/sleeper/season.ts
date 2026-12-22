@@ -1,4 +1,4 @@
-import type { Division, SeasonData, SeasonStatus, SeasonTeam } from '../types'
+import type { Division, SeasonData, SeasonStatus, SeasonTeam } from '@/empire/data/types'
 import { bracketRounds, normalizeBracket } from './brackets'
 import { normalizeGames } from './games'
 import { resolveRosterManager, type ResolveManager } from './managers'

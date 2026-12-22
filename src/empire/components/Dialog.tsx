@@ -1,5 +1,5 @@
 import { useRef, type MouseEvent, type ReactNode } from 'react'
-import { useModalDialog } from '@/hooks/useModalDialog'
+import { useModalDialog } from '@/empire/hooks/useModalDialog'
 
 const WIDTHS = { md: 'sm:max-w-lg', lg: 'sm:max-w-4xl' } as const
 

@@ -1,14 +1,15 @@
 import { Link } from 'react-router-dom'
-import type { SeasonData } from '@/data'
-import { Async } from '@/components/Async'
-import { Champions } from '@/components/Champions'
-import { H1, H2, LINK } from '@/components/controls'
-import { CompactStandings } from '@/components/CompactStandings'
-import { WeekGames } from '@/components/WeekGames'
-import { failed } from '@/hooks/useAsyncData'
-import { useAllSeasons, useSeason, useSeasons } from '@/hooks/useData'
-import { championOf, defaultWeek, isPlayoffWeek, rosterName, weekLabel, weekStatus } from '@/selectors'
-import { PlayoffCenter } from '@/components/PlayoffCenter'
+import type { SeasonData } from '@/empire/data'
+import { Async } from '@/empire/components/Async'
+import { Champions } from '@/empire/components/Champions'
+import { H1, H2, LINK } from '@/empire/components/controls'
+import { CompactStandings } from '@/empire/components/CompactStandings'
+import { WeekGames } from '@/empire/components/WeekGames'
+import { failed } from '@/empire/hooks/useAsyncData'
+import { useAllSeasons, useSeason, useSeasons } from '@/empire/hooks/useData'
+import { championOf, defaultWeek, isPlayoffWeek, rosterName, weekLabel, weekStatus } from '@/empire/selectors'
+import { PlayoffCenter } from '@/empire/components/PlayoffCenter'
+import { empirePath } from '@/empire/paths'
 
 const STATUS_LINE: Record<string, string> = { live: 'In progress', final: 'Final', upcoming: 'Coming up' }
 
@@ -27,7 +28,7 @@ function LatestSeason({ season }: { season: SeasonData }) {
       </div>
       <WeekGames season={season} week={week} />
       <p className="text-sm">
-        <Link className={LINK} to={`/matchups?year=${season.year}`}>
+        <Link className={LINK} to={empirePath(`/matchups?year=${season.year}`)}>
           Every week of {season.year} →
         </Link>
       </p>

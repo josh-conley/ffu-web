@@ -1,5 +1,5 @@
-import type { PlayerMap } from '@/data'
-import { PosBadge } from '../PosBadge'
+import type { PlayerMap } from '@/empire/data'
+import { PosBadge } from '@/empire/components/PosBadge'
 
 /** A player in a transaction: position badge, name, and NFL team (Sleeper's current one). */
 export function PlayerTag({ playerId, players }: { playerId: string; players: PlayerMap }) {

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
-import type { LineupPlayer, PlayerMap, SeasonData, SeasonTeam, TeamLineup } from '@/data'
-import { formatPoints } from '@/lib/format'
-import { benchByPoints } from '@/selectors'
+import type { LineupPlayer, PlayerMap, SeasonData, SeasonTeam, TeamLineup } from '@/empire/data'
+import { formatPoints } from '@/empire/lib/format'
+import { benchByPoints } from '@/empire/selectors'
 import { TeamName } from './TeamName'
 import { PosBadge } from './PosBadge'
 

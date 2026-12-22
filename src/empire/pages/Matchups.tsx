@@ -1,13 +1,13 @@
-import type { SeasonData, SeasonSummary } from '@/data'
-import { Async } from '@/components/Async'
-import { H1, segButton } from '@/components/controls'
-import { SeasonSelect, WeekSelect } from '@/components/Pickers'
-import { WeekGames } from '@/components/WeekGames'
-import { failed } from '@/hooks/useAsyncData'
-import { useSeason } from '@/hooks/useData'
-import { useUpdateUrlParams, useUrlState } from '@/hooks/useUrlState'
-import { useYearParam } from '@/hooks/useYearParam'
-import { defaultWeek, playedWeeks } from '@/selectors'
+import type { SeasonData, SeasonSummary } from '@/empire/data'
+import { Async } from '@/empire/components/Async'
+import { H1, segButton } from '@/empire/components/controls'
+import { SeasonSelect, WeekSelect } from '@/empire/components/Pickers'
+import { WeekGames } from '@/empire/components/WeekGames'
+import { failed } from '@/empire/hooks/useAsyncData'
+import { useSeason } from '@/empire/hooks/useData'
+import { useUpdateUrlParams, useUrlState } from '@/empire/hooks/useUrlState'
+import { useYearParam } from '@/empire/hooks/useYearParam'
+import { defaultWeek, playedWeeks } from '@/empire/selectors'
 
 function SeasonMatchups({ season, seasons }: { season: SeasonData; seasons: SeasonSummary[] }) {
   const weeks = playedWeeks(season)

@@ -1,4 +1,4 @@
-import type { Draft, DraftKind, DraftPick, DraftTeam, SeasonDrafts } from '../types'
+import type { Draft, DraftKind, DraftPick, DraftTeam, SeasonDrafts } from '@/empire/data/types'
 import { majorityPicker, type ResolveManager } from './managers'
 import type { RawDraft, RawDraftPick } from './raw'
 

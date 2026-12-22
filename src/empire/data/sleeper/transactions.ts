@@ -1,4 +1,4 @@
-import type { PlayerMove, SeasonTransactions, Transaction, TransactionType } from '../types'
+import type { PlayerMove, SeasonTransactions, Transaction, TransactionType } from '@/empire/data/types'
 import type { RawTransaction } from './raw'
 
 const TYPES: readonly TransactionType[] = ['trade', 'waiver', 'free_agent', 'commissioner']

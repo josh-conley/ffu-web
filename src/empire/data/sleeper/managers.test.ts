@@ -1,5 +1,5 @@
 import type { RawDraftPick } from './raw'
-import { rawRoster, rawTransaction, resolveTest } from '@/test/sleeperFixtures'
+import { rawRoster, rawTransaction, resolveTest } from '@/empire/test/sleeperFixtures'
 import { majorityPicker, resolveRosterManager } from './managers'
 
 const pick = (rosterId: number, pickedBy: string): RawDraftPick => ({ round: 1, pick_no: 1, draft_slot: 1, roster_id: rosterId, player_id: '1', picked_by: pickedBy, metadata: {} })

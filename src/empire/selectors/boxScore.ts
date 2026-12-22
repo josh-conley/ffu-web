@@ -1,4 +1,4 @@
-import type { LineupPlayer, SeasonLineups, TeamLineup } from '@/data/types'
+import type { LineupPlayer, SeasonLineups, TeamLineup } from '@/empire/data/types'
 
 export function lineupFor(lineups: SeasonLineups, week: number, rosterId: number): TeamLineup | undefined {
   return lineups.weeks.find((w) => w.week === week)?.teams.find((t) => t.rosterId === rosterId)

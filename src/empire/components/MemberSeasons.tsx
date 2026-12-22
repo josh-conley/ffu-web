@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom'
 import { FaTrophy } from 'react-icons/fa'
-import { formatPoints, ordinal, recordLabel } from '@/lib/format'
-import { seasonTeamName, type ManagerSeason } from '@/selectors'
-import type { ManagerSource } from '@/data'
+import { formatPoints, ordinal, recordLabel } from '@/empire/lib/format'
+import { seasonTeamName, type ManagerSeason } from '@/empire/selectors'
+import type { ManagerSource } from '@/empire/data'
+import { empirePath } from '@/empire/paths'
 
 const TH = 'px-3 py-2 text-left text-xs font-bold uppercase tracking-wide'
 const TD = 'px-3 py-2 whitespace-nowrap'
@@ -49,7 +50,7 @@ export function MemberSeasons({ seasons }: { seasons: ManagerSeason[] }) {
             return (
               <tr key={s.year}>
                 <td className={TD}>
-                  <Link to={`/standings?year=${s.year}`} className="font-mono font-semibold hover:text-accent-text hover:underline">
+                  <Link to={empirePath(`/standings?year=${s.year}`)} className="font-mono font-semibold hover:text-accent hover:underline">
                     {s.year}
                   </Link>
                 </td>

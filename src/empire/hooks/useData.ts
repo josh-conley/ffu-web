@@ -1,6 +1,6 @@
-import { LIVE_YEAR } from '@/config'
-import { provider } from '@/data'
-import type { PlayerMap, SeasonData, SeasonDrafts, SeasonLineups, SeasonSummary, SeasonTransactions, SecondChanceDraft } from '@/data'
+import { LIVE_YEAR } from '@/empire/config'
+import { provider } from '@/empire/data'
+import type { PlayerMap, SeasonData, SeasonDrafts, SeasonLineups, SeasonSummary, SeasonTransactions, SecondChanceDraft } from '@/empire/data'
 import { failed, useAsyncData, type AsyncState } from './useAsyncData'
 import { useLiveTick } from './useLiveTick'
 

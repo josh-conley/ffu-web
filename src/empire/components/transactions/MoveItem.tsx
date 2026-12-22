@@ -1,6 +1,6 @@
-import type { PlayerMap, SeasonData, Transaction } from '@/data'
-import { teamOf } from '@/selectors'
-import { TeamName } from '../TeamName'
+import type { PlayerMap, SeasonData, Transaction } from '@/empire/data'
+import { teamOf } from '@/empire/selectors'
+import { TeamName } from '@/empire/components/TeamName'
 import { PlayerTag } from './PlayerTag'
 
 /** A waiver claim or free-agent move: the team, then each player added (+) and dropped (−). */

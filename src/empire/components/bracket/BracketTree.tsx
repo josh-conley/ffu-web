@@ -1,7 +1,7 @@
 import { Fragment, type ReactNode } from 'react'
 import { FaToilet, FaTrophy } from 'react-icons/fa'
-import type { BracketMatch, Game, SeasonData } from '@/data'
-import { bracketLabel, bracketTree, byeTeams, consolationFormat, nextFirstHolder, playedBrackets, weekStatus } from '@/selectors'
+import type { BracketMatch, Game, SeasonData } from '@/empire/data'
+import { bracketLabel, bracketTree, byeTeams, consolationFormat, nextFirstHolder, playedBrackets, weekStatus } from '@/empire/selectors'
 import { TeamRow, TreeMatch } from './TreeMatch'
 
 // One bracket on the home page, laid out as ffu-web lays out its brackets so the two sites read

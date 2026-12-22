@@ -1,5 +1,5 @@
-import type { SeasonData, SeasonSummary } from '@/data'
-import { weekLabel } from '@/selectors'
+import type { SeasonData, SeasonSummary } from '@/empire/data'
+import { weekLabel } from '@/empire/selectors'
 import { SELECT } from './controls'
 
 export function SeasonSelect({ seasons, year, onChange }: { seasons: readonly SeasonSummary[]; year: string; onChange: (year: string) => void }) {

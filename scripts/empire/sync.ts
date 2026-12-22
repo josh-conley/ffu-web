@@ -1,17 +1,17 @@
-// `npm run sync [-- --year 2026]`: pulls the league from Sleeper into public/data, one folder per
+// `npm run sync [-- --year 2026]`: pulls the league from Sleeper into public/empire/data, one folder per
 // season (season, lineups, drafts, transactions), plus the season manifest and a trimmed player
 // map. Every season by default; --year re-pulls just one (the others are read back from disk for
 // the manifest and player map). Uses the app's own normalizers (src/data/sleeper), so the files
 // are exactly what the live provider would build in the browser.
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises'
-import { SEASONS } from '@/config'
-import { referencedPlayerIds, trimPlayers, type RawPlayer } from '@/data/sleeper'
-import type { SeasonData, SeasonDrafts, SeasonLineups, SeasonSummary, SeasonTransactions } from '@/data/types'
-import { seasonDiscrepancies } from '@/selectors/consistency'
+import { SEASONS } from '@/empire/config'
+import { referencedPlayerIds, trimPlayers, type RawPlayer } from '@/empire/data/sleeper'
+import type { SeasonData, SeasonDrafts, SeasonLineups, SeasonSummary, SeasonTransactions } from '@/empire/data/types'
+import { seasonDiscrepancies } from '@/empire/selectors/consistency'
 import { syncSeason, type SyncedSeason } from './syncSeason.ts'
 import { sleeperGet } from './sleeperNode.ts'
 
-const OUT = 'public/data'
+const OUT = 'public/empire/data'
 const PLAYER_DB = '.cache/players-nfl.json'
 const PLAYER_DB_MAX_AGE_MS = 24 * 60 * 60 * 1000
 

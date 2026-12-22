@@ -1,9 +1,9 @@
 import { assertDrafts, assertLineups, assertManifest, assertPlayers, assertSeason, assertSecondChance, assertTransactions } from './validate'
-import { fourTeamSeason } from '@/test/seasonFixture'
+import { fourTeamSeason } from '@/empire/test/seasonFixture'
 
 // Every synced file, loaded by Vite at test time.
-const FILES: Record<string, unknown> = import.meta.glob('/public/data/**/*.json', { eager: true, import: 'default' })
-const read = (path: string): unknown => FILES[`/public/data/${path}`]
+const FILES: Record<string, unknown> = import.meta.glob('/public/empire/data/**/*.json', { eager: true, import: 'default' })
+const read = (path: string): unknown => FILES[`/public/empire/data/${path}`]
 const years = [...new Set(Object.keys(FILES).map((f) => /\/(\d{4})\//.exec(f)?.[1]).filter((y): y is string => y !== undefined))].sort()
 
 describe('the synced files', () => {

@@ -1,5 +1,5 @@
-import type { SeasonData, SecondChanceSelection } from '@/data'
-import { pickLabel, pickName, rosterName, shortPlayerName, type PickValue } from '@/selectors'
+import type { SeasonData, SecondChanceSelection } from '@/empire/data'
+import { pickLabel, pickName, rosterName, shortPlayerName, type PickValue } from '@/empire/selectors'
 import { Nameplate } from './Nameplate'
 
 /** A pool pick's last line: what it became ("→ 1.04 J. Love"), or its slot before its draft. */

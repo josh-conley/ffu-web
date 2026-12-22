@@ -1,8 +1,8 @@
-import type { EmpireDataProvider } from '@/data/provider'
-import type { SeasonDrafts, SeasonLineups, SeasonTransactions } from '@/data/types'
+import type { EmpireDataProvider } from '@/empire/data/provider'
+import type { SeasonDrafts, SeasonLineups, SeasonTransactions } from '@/empire/data/types'
 import { fourTeamSeason, team } from './seasonFixture'
 
-// A provider over two small seasons, for page tests (vi.mock('@/data') swaps it in). Managers are
+// A provider over two small seasons, for page tests (vi.mock('@/empire/data') swaps it in). Managers are
 // real config ids so names resolve: in 2025 JoshC94 beats TheMurdockle in the final; in 2026 a
 // new manager (tboiz) has roster 4, and the season is in week 2.
 

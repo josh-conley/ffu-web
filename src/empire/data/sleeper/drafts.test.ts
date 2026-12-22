@@ -1,5 +1,5 @@
 import type { RawDraft, RawDraftPick } from './raw'
-import { resolveTest } from '@/test/sleeperFixtures'
+import { resolveTest } from '@/empire/test/sleeperFixtures'
 import { normalizeSeasonDrafts } from './drafts'
 
 function rawPick(pickNo: number, round: number, slot: number, rosterId: number, pickedBy: string): RawDraftPick {

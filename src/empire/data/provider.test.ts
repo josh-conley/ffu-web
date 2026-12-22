@@ -1,7 +1,7 @@
 import { EmpireProvider } from './index'
 import type { LiveProvider } from './liveProvider'
 import type { StaticProvider } from './staticProvider'
-import { fourTeamSeason } from '@/test/seasonFixture'
+import { fourTeamSeason } from '@/empire/test/seasonFixture'
 
 const synced = fourTeamSeason({ year: '2025' })
 const live = fourTeamSeason({ year: '2026', status: 'in_season' })

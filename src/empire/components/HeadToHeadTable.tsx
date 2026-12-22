@@ -1,5 +1,5 @@
-import { formatPoints, recordLabel } from '@/lib/format'
-import { winPct, type HeadToHeadRow } from '@/selectors'
+import { formatPoints, recordLabel } from '@/empire/lib/format'
+import { winPct, type HeadToHeadRow } from '@/empire/selectors'
 import { ManagerLink } from './ManagerLink'
 
 const TH = 'px-3 py-2 text-left text-xs font-bold uppercase tracking-wide'

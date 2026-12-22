@@ -1,8 +1,8 @@
-import type { SeasonData, SecondChanceDraft, SecondChanceSelection } from '@/data'
-import { usePickValues } from '@/hooks/usePickValues'
-import { pickLabel, pickName, rosterName, teamOf, type PickValue } from '@/selectors'
-import { PosBadge } from '../PosBadge'
-import { TeamName } from '../TeamName'
+import type { SeasonData, SecondChanceDraft, SecondChanceSelection } from '@/empire/data'
+import { usePickValues } from '@/empire/hooks/usePickValues'
+import { pickLabel, pickName, rosterName, teamOf, type PickValue } from '@/empire/selectors'
+import { PosBadge } from '@/empire/components/PosBadge'
+import { TeamName } from '@/empire/components/TeamName'
 
 // The same table as a Sleeper draft's list (DraftTable), less what the sheets don't have: the pick
 // within the round and overall, and the NFL team at the time.

@@ -19,7 +19,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
-    setupFiles: './src/test/setup.ts',
+    // The Empire section's tests also reset its own Sleeper cache (src/empire/test/setup.ts).
+    setupFiles: ['./src/test/setup.ts', './src/empire/test/setup.ts'],
     css: true,
   },
 })

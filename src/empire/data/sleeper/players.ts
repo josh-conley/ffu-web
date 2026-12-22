@@ -1,4 +1,4 @@
-import type { PlayerMap, SeasonDrafts, SeasonLineups, SeasonTransactions } from '../types'
+import type { PlayerMap, SeasonDrafts, SeasonLineups, SeasonTransactions } from '@/empire/data/types'
 import type { RawPlayer } from './raw'
 
 /** Every player id a season's files mention, so the player map can carry just those. */

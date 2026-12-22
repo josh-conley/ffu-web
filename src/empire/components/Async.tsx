@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { AsyncState } from '@/hooks/useAsyncData'
+import type { AsyncState } from '@/empire/hooks/useAsyncData'
 import { ErrorMessage } from './ErrorMessage'
 import { LoadingSpinner } from './LoadingSpinner'
 

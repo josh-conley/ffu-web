@@ -1,5 +1,5 @@
 // The data layer's public face and its wiring: the one provider everything reads through.
-import { LIVE_YEAR } from '@/config'
+import { LIVE_YEAR } from '@/empire/config'
 import { LiveProvider } from './liveProvider'
 import type { EmpireDataProvider } from './provider'
 import { StaticProvider } from './staticProvider'

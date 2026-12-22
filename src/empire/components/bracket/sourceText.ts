@@ -1,4 +1,4 @@
-import type { BracketSource } from '@/data'
+import type { BracketSource } from '@/empire/data'
 
 /**
  * Where an undecided slot's team comes from, by the game's result. Sleeper's "winner" of a match is

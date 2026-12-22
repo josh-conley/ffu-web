@@ -1,4 +1,4 @@
-import type { Draft, DraftPick, DraftPlayer } from '@/data/types'
+import type { Draft, DraftPick, DraftPlayer } from '@/empire/data/types'
 
 /** A draft laid out as a board: one column per draft slot, one row per round. */
 export interface DraftBoardLayout {

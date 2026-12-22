@@ -1,6 +1,6 @@
 // The sync script's Sleeper transport: Node's fetch, a retry for the odd dropped request, and one
 // read per path per run (seasons share draft and player reads).
-import type { SleeperGet } from '@/data/sleeper'
+import type { SleeperGet } from '@/empire/data/sleeper'
 
 const API = 'https://api.sleeper.app/v1'
 const ATTEMPTS = 3

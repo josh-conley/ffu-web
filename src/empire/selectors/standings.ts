@@ -1,4 +1,4 @@
-import type { SeasonData, SeasonTeam } from '@/data/types'
+import type { SeasonData, SeasonTeam } from '@/empire/data/types'
 import { championOf, finalPlaces, playoffTeams } from './placements'
 import { teamResults, type TeamResults } from './records'
 import { seeds } from './seeds'

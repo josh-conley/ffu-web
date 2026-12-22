@@ -1,4 +1,4 @@
-import { fourTeamSeason, game, team } from '@/test/seasonFixture'
+import { fourTeamSeason, game, team } from '@/empire/test/seasonFixture'
 import { headToHead } from './headToHead'
 import { franchises } from './franchises'
 import { latestTeamNames, managerCareers, teamLineages } from './members'

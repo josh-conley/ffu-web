@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { posBar, posTint } from '../positions'
+import { posBar, posTint } from '@/empire/components/positions'
 
 /** Spotlight state: the chosen team's picks lift, the rest dim; nothing is chosen at first. */
 function stateClass(selected: boolean, dimmed: boolean): string {

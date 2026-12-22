@@ -1,6 +1,6 @@
-import { getSeasonEntry, managerBySleeperId } from '@/config'
-import { fetchRawDrafts, fetchRawSeason, normalizeLineups, normalizeSeason, normalizeSeasonDrafts, normalizeTransactions, type RawSeason } from '@/data/sleeper'
-import type { SeasonData, SeasonDrafts, SeasonLineups, SeasonTransactions } from '@/data/types'
+import { getSeasonEntry, managerBySleeperId } from '@/empire/config'
+import { fetchRawDrafts, fetchRawSeason, normalizeLineups, normalizeSeason, normalizeSeasonDrafts, normalizeTransactions, type RawSeason } from '@/empire/data/sleeper'
+import type { SeasonData, SeasonDrafts, SeasonLineups, SeasonTransactions } from '@/empire/data/types'
 import { sleeperGet } from './sleeperNode.ts'
 
 export interface SyncedSeason {

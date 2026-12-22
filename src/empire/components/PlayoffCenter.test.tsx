@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { fourTeamSeason, team } from '@/test/seasonFixture'
+import { fourTeamSeason, team } from '@/empire/test/seasonFixture'
 import { PlayoffCenter } from './PlayoffCenter'
 
 // A finished 4-team season with real managers: Ham Steamers (JoshC94) won the final over TheMurdockle.

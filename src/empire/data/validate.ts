@@ -1,4 +1,4 @@
-import { arrayOf, bool, nullable, num, oneOf, recordOf, shape, str, tuple, type Guard } from '@/lib/guard'
+import { arrayOf, bool, nullable, num, oneOf, recordOf, shape, str, tuple, type Guard } from '@/empire/lib/guard'
 import type {
   BracketMatch,
   Draft,

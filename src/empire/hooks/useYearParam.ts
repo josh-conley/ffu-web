@@ -1,4 +1,4 @@
-import type { SeasonSummary } from '@/data'
+import type { SeasonSummary } from '@/empire/data'
 import { useSeasons } from './useData'
 import { useUrlState } from './useUrlState'
 

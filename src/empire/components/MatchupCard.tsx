@@ -1,6 +1,6 @@
-import type { Game, GameSide, SeasonData } from '@/data'
-import { formatPoints } from '@/lib/format'
-import { gameLabel, rosterName, teamOf, type MedianResult, type WeekStatus } from '@/selectors'
+import type { Game, GameSide, SeasonData } from '@/empire/data'
+import { formatPoints } from '@/empire/lib/format'
+import { gameLabel, rosterName, teamOf, type MedianResult, type WeekStatus } from '@/empire/selectors'
 import { TeamName } from './TeamName'
 
 /** The winner of a decided game, or null for a tie (and for a game still being played). */

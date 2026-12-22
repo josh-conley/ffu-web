@@ -1,4 +1,4 @@
-import type { BracketMatch, BracketSource, Game, SeasonData } from '@/data/types'
+import type { BracketMatch, BracketSource, Game, SeasonData } from '@/empire/data/types'
 import { consolationFormat } from './seeds'
 
 export interface Brackets {

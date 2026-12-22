@@ -1,4 +1,4 @@
-import type { Game, SeasonData, TeamRecord } from '@/data/types'
+import type { Game, SeasonData, TeamRecord } from '@/empire/data/types'
 
 /** A team's regular season, derived from its games: the two halves of the record, and points. */
 export interface TeamResults {

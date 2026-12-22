@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
-import type { BracketMatch, BracketSource, SeasonData } from '@/data'
-import { formatPoints } from '@/lib/format'
-import { bracketLabel, consolationFormat, enteredOnBye, matchOutcome, playedBrackets, seeds, teamOf } from '@/selectors'
+import type { BracketMatch, BracketSource, SeasonData } from '@/empire/data'
+import { formatPoints } from '@/empire/lib/format'
+import { bracketLabel, consolationFormat, enteredOnBye, matchOutcome, playedBrackets, seeds, teamOf } from '@/empire/selectors'
 import { sourceText } from './bracket/sourceText'
 import { TeamName } from './TeamName'
 

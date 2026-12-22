@@ -1,5 +1,5 @@
-import type { SeasonDrafts } from '@/data/types'
-import { fourTeamSeason } from '@/test/seasonFixture'
+import type { SeasonDrafts } from '@/empire/data/types'
+import { fourTeamSeason } from '@/empire/test/seasonFixture'
 import { nextFirstHolder } from './drafts'
 import { pickValue } from './pickValue'
 

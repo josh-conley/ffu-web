@@ -1,4 +1,4 @@
-import { getSeasonEntry, managerBySleeperId } from '@/config'
+import { getSeasonEntry, managerBySleeperId } from '@/empire/config'
 import type { EmpireDataProvider } from './provider'
 import { sleeperGet } from './sleeperClient'
 import {

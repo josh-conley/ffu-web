@@ -1,4 +1,4 @@
-import type { BracketMatch } from '@/data/types'
+import type { BracketMatch } from '@/empire/data/types'
 import { bracketTree } from './bracketTree'
 
 const m = (round: number, match: number, place: number | null, sources: BracketMatch['sources'] = [null, null]): BracketMatch => ({ round, match, rosterIds: [null, null], sources, winner: null, loser: null, place })

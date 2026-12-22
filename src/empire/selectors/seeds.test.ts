@@ -1,5 +1,5 @@
-import type { BracketMatch } from '@/data/types'
-import { decided, game, season, team } from '@/test/seasonFixture'
+import type { BracketMatch } from '@/empire/data/types'
+import { decided, game, season, team } from '@/empire/test/seasonFixture'
 import { byeTeams } from './brackets'
 import { seedingDiscrepancies } from './consistency'
 import { finalPlaces } from './placements'

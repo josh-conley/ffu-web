@@ -1,5 +1,5 @@
 # ONE-OFF (2026-12-21): imported the league's second-chance draft Google Sheets into
-# public/data/second-chance.json. Kept for provenance, not part of any pipeline. To re-run: export
+# public/empire/data/second-chance.json. Kept for provenance, not part of any pipeline. To re-run: export
 # each sheet as .xlsx, convert with xlsx_to_json.py beside this file into <dir>/<year>.json, run
 #   python3 -I import_second_chance.py <dir> <repo root>
 # (after `npm run sync`, which it reads from), then audit_second_chance.py and
@@ -50,7 +50,7 @@ def selections(rows):
     return out
 
 def batch(year):
-    tx = json.load(open(f'{REPO}/public/data/{year}/transactions.json'))['transactions']
+    tx = json.load(open(f'{REPO}/public/empire/data/{year}/transactions.json'))['transactions']
     com = [t for t in tx if t['type'] == 'commissioner' and t['week'] == 1]
     if not com: return {}, None
     first = min(t['created'] for t in com)
@@ -66,7 +66,7 @@ ALIASES = {'ceh': 'clydeedwardshelaire', 'robbyanderson': 'robbiechosen', 'robbi
            'tylerbagent': 'tysonbagent', 'mohammedsanu': 'mohamedsanu', 'michaelpennix': 'michaelpenix', 'emanualwilson': 'emanuelwilson'}
 
 def week1(year):
-    lu = json.load(open(f'{REPO}/public/data/{year}/lineups.json'))['weeks']
+    lu = json.load(open(f'{REPO}/public/empire/data/{year}/lineups.json'))['weeks']
     wk = next((w for w in lu if w['week'] == 1), None)
     out = {}
     for t in (wk['teams'] if wk else []):

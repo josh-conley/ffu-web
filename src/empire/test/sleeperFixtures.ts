@@ -1,4 +1,4 @@
-import type { RawBracketMatch, RawLeague, RawMatchup, RawRoster, RawSeason, RawTransaction } from '@/data/sleeper/raw'
+import type { RawBracketMatch, RawLeague, RawMatchup, RawRoster, RawSeason, RawTransaction } from '@/empire/data/sleeper/raw'
 
 // Small, readable Sleeper responses for the normalizer tests: a 4-team league with two
 // regular-season weeks and a one-round playoff (week 3: a final and a consolation game).

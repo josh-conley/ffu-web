@@ -1,7 +1,7 @@
 import { FaTrophy } from 'react-icons/fa'
-import { useAllSeasons } from '@/hooks/useData'
-import { formatPoints, ordinal, recordLabel, yearRuns } from '@/lib/format'
-import { managerCareers, type ManagerCareer } from '@/selectors'
+import { useAllSeasons } from '@/empire/hooks/useData'
+import { formatPoints, ordinal, recordLabel, yearRuns } from '@/empire/lib/format'
+import { managerCareers, type ManagerCareer } from '@/empire/selectors'
 
 const LABEL = 'text-[11px] font-bold uppercase tracking-wide text-muted'
 

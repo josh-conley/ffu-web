@@ -1,10 +1,10 @@
 import { useMemo } from 'react'
-import type { SeasonData } from '@/data'
-import { Async } from '@/components/Async'
-import { H1 } from '@/components/controls'
-import { FranchiseCard } from '@/components/FranchiseCard'
-import { useAllSeasons } from '@/hooks/useData'
-import { franchises } from '@/selectors'
+import type { SeasonData } from '@/empire/data'
+import { Async } from '@/empire/components/Async'
+import { H1 } from '@/empire/components/controls'
+import { FranchiseCard } from '@/empire/components/FranchiseCard'
+import { useAllSeasons } from '@/empire/hooks/useData'
+import { franchises } from '@/empire/selectors'
 
 function FranchiseGrid({ seasons }: { seasons: SeasonData[] }) {
   const list = useMemo(() => franchises(seasons), [seasons])

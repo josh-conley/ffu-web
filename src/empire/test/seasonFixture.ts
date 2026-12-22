@@ -1,4 +1,4 @@
-import type { BracketMatch, Game, SeasonData, SeasonTeam } from '@/data/types'
+import type { BracketMatch, Game, SeasonData, SeasonTeam } from '@/empire/data/types'
 
 // Domain-level seasons for selector and component tests, built up from just the parts a test
 // cares about.

@@ -1,4 +1,4 @@
-import { bracketMatch, matchup, rawLeague, rawRoster, rawSeason, resolveTest } from '@/test/sleeperFixtures'
+import { bracketMatch, matchup, rawLeague, rawRoster, rawSeason, resolveTest } from '@/empire/test/sleeperFixtures'
 import { normalizeSeason } from './season'
 
 describe('normalizeSeason', () => {

@@ -1,6 +1,6 @@
-import type { SeasonData } from '@/data'
-import { formatPoints, recordLabel } from '@/lib/format'
-import { standings } from '@/selectors'
+import type { SeasonData } from '@/empire/data'
+import { formatPoints, recordLabel } from '@/empire/lib/format'
+import { standings } from '@/empire/selectors'
 import { Finish } from './Finish'
 import { TeamName } from './TeamName'
 

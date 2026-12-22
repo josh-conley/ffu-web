@@ -1,4 +1,4 @@
-import type { SeasonData, TeamRecord } from '@/data/types'
+import type { SeasonData, TeamRecord } from '@/empire/data/types'
 import { weekStatus } from './weeks'
 
 export interface HeadToHeadRow {

@@ -1,4 +1,4 @@
-import type { Transaction, TransactionType } from '@/data/types'
+import type { Transaction, TransactionType } from '@/empire/data/types'
 
 /**
  * A row of the transaction log: one transaction, or a commissioner's batch. A commissioner often

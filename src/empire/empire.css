@@ -1,0 +1,15 @@
+/* The Empire section's identity inside ffunion.com: the logo's black and white in place of FFU's
+   red accent. Near-black in light mode (#fff on #111 ≈ 18.9:1), white in dark mode (#111 on
+   #f5f5f5 ≈ 17.5:1). Everything else (surfaces, text, green/red, gold, Light/Dark) is ffu-web's.
+   Set on the section's wrapper, so ffu-web's header keeps its own accent. */
+.empire-league {
+  --color-accent: #111111;
+  --color-accent-hover: #333333;
+  --color-accent-fg: #ffffff;
+}
+
+.dark .empire-league {
+  --color-accent: #f5f5f5;
+  --color-accent-hover: #d4d4d4;
+  --color-accent-fg: #111111;
+}

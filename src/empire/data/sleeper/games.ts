@@ -1,4 +1,4 @@
-import type { BracketMatch, Game, GameKind, GameSide } from '../types'
+import type { BracketMatch, Game, GameKind, GameSide } from '@/empire/data/types'
 import type { RawMatchup } from './raw'
 
 /** A matchup row's score: a commissioner's override when there is one. */

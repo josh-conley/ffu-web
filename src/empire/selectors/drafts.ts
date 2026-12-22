@@ -1,6 +1,6 @@
-import type { Draft, DraftPick, SeasonData } from '@/data/types'
+import type { Draft, DraftPick, SeasonData } from '@/empire/data/types'
 import { teamLabel, teamOf } from './names'
-import { ordinal } from '@/lib/format'
+import { ordinal } from '@/empire/lib/format'
 
 /** "1.04": round and pick in the round, as dynasty leagues write picks. */
 export function pickLabel(pick: Pick<DraftPick, 'round' | 'pickInRound'>): string {
