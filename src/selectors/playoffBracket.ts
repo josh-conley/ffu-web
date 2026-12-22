@@ -198,3 +198,39 @@ export function leagueBrackets(rows: readonly SeedRow[], weeks: readonly Playoff
     toilet: bracketOf('toilet', seeded.slice(PLAYOFF_FIELD.teams), byWeek, firstWeek),
   }
 }
+
+/**
+ * What a postseason game means for the leagues: who changes league on it. `promotion` in the playoffs
+ * (in a league with one above it), `relegation` in the toilet bowl (in a league with one below).
+ */
+export interface TierStakes {
+  move: 'promotion' | 'relegation'
+  /** Who moves: the game's winner, its loser, or both teams (they already have). */
+  who: 'winner' | 'loser' | 'both'
+}
+
+/**
+ * The games that move teams between leagues: three up, three down.
+ *   Promotion (top three): both teams in the Championship, and the winner of the 3rd Place game.
+ *   Relegation (bottom three, 10th–12th): the loser of either toilet bowl semifinal (both go on to
+ *   the Last Place game, so it has both teams already down) and the loser of the 9th Place game.
+ * Null for every other game. Whether the league can go up or down is the caller's (config).
+ */
+export function tierStakes(kind: BracketKind, game: BracketGame): TierStakes | null {
+  const { main, placement } = NAMES[kind]
+  const move = kind === 'playoffs' ? 'promotion' : 'relegation'
+  if (!game.placement && game.label === main[2]) return { move, who: 'both' }
+  if (game.placement && game.label === placement[2]) return { move, who: kind === 'playoffs' ? 'winner' : 'loser' }
+  if (kind === 'toilet' && !game.placement && game.label === main[1]) return { move, who: 'loser' }
+  return null
+}
+
+/** The teams a game has moved so far: its winner or loser once it's final, or both once they're known. */
+export function movedBy(kind: BracketKind, game: BracketGame): string[] {
+  const stakes = tierStakes(kind, game)
+  const teams = game.sides.filter(isBracketTeam).map((s) => s.memberId)
+  if (!stakes) return []
+  if (stakes.who === 'both') return teams
+  if (game.status !== 'final' || game.winnerId === undefined) return []
+  return teams.filter((id) => (stakes.who === 'winner' ? id === game.winnerId : id !== game.winnerId))
+}

@@ -55,6 +55,9 @@ it('leads with the brackets, byes marked, and the standings a tab away', async (
   expect(within(playoffs).getByText('Byes').nextElementSibling).toHaveTextContent(/Johnkshire Cats.*Shton's Strikers/)
   const toilet = screen.getByRole('region', { name: 'Premier Toilet Bowl' })
   expect(within(toilet).getByText('Byes').nextElementSibling).toHaveTextContent(/Circle City Phantoms.*The Tooth Tuggers/)
+  // The relegation places: Premier has a league below it, so its toilet bowl semifinals say so.
+  expect(within(toilet).getAllByText('Loser is relegated')).toHaveLength(3)
+  expect(within(toilet).getByText('Both relegated')).toBeInTheDocument()
   // Week 15 is the one being played, so its games open the lineups.
   expect(within(playoffs).getByRole('button', { name: /^Quarterfinal: The Stallions v Raging Rhinos/ })).toBeInTheDocument()
   expect(within(toilet).getByRole('button', { name: /^Quarterfinal: The Minutemen v Fort Wayne Banana Bread/ })).toBeInTheDocument()
@@ -73,6 +76,28 @@ it('leads with the brackets, byes marked, and the standings a tab away', async (
   fireEvent.click(screen.getByRole('tab', { name: 'Masters' }))
   expect(await screen.findByRole('table', { name: /^Masters playoff seeds/ })).toBeInTheDocument()
   expect(screen.queryByRole('table', { name: /^Premier playoff seeds/ })).not.toBeInTheDocument()
+})
+
+it('says which games move teams between leagues: up from Masters and National, down from Premier and Masters', async () => {
+  stubSleeper(15, {})
+  renderHome()
+
+  // Premier: nothing above it, so its playoffs promote nobody; its toilet bowl relegates.
+  const premier = await screen.findByRole('region', { name: 'Premier Playoffs' })
+  expect(within(premier).queryByText(/promoted/)).not.toBeInTheDocument()
+  expect(within(screen.getByRole('region', { name: 'Premier Toilet Bowl' })).getByText('Both relegated')).toBeInTheDocument()
+
+  // Masters: both.
+  fireEvent.click(screen.getByRole('tab', { name: 'Masters' }))
+  const masters = await screen.findByRole('region', { name: 'Masters Playoffs' })
+  expect(within(masters).getByText('Both promoted')).toBeInTheDocument()
+  expect(within(masters).getByText('Winner is promoted')).toBeInTheDocument()
+  expect(within(screen.getByRole('region', { name: 'Masters Toilet Bowl' })).getAllByText('Loser is relegated')).toHaveLength(3)
+
+  // National: nothing below it, so its toilet bowl relegates nobody.
+  fireEvent.click(screen.getByRole('tab', { name: 'National' }))
+  expect(await screen.findByRole('region', { name: 'National Playoffs' })).toBeInTheDocument()
+  expect(within(screen.getByRole('region', { name: 'National Toilet Bowl' })).queryByText(/relegated/)).not.toBeInTheDocument()
 })
 
 it('reseeds round two from round one', async () => {
