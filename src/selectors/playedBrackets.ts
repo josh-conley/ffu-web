@@ -86,3 +86,21 @@ export function bracketFixtures(season: SeasonData, week: number): Game[] {
     })
   return [...fixtures(winners, 'playoff'), ...fixtures(consolation, 'consolation')]
 }
+
+/** A bracket match's game (once Sleeper has scheduled it) and who won it on the field. */
+export interface MatchOutcome {
+  game: Game | undefined
+  /** The higher score once the game is final (in a toilet bowl too: that team did NOT advance); a tie goes by Sleeper's call. */
+  gameWinner: number | null
+}
+
+export function matchOutcome(season: SeasonData, kind: 'playoff' | 'consolation', m: BracketMatch): MatchOutcome {
+  const week = season.playoffWeeks[m.round - 1]
+  const [a, b] = m.rosterIds
+  const game = season.games.find((g) => g.week === week && g.kind === kind && g.sides.some((s) => s.rosterId === a) && g.sides.some((s) => s.rosterId === b))
+  if (!game || week === undefined || week > season.lastFinalWeek) return { game, gameWinner: null }
+  const [x, y] = game.sides
+  if (x.points !== y.points) return { game, gameWinner: x.points > y.points ? x.rosterId : y.rosterId }
+  const lowerAdvances = kind === 'consolation' && consolationFormat(season) === 'toilet_bowl'
+  return { game, gameWinner: lowerAdvances ? m.loser : m.winner }
+}

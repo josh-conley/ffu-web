@@ -7,14 +7,16 @@ import { CompactStandings } from '@/components/CompactStandings'
 import { WeekGames } from '@/components/WeekGames'
 import { failed } from '@/hooks/useAsyncData'
 import { useAllSeasons, useSeason, useSeasons } from '@/hooks/useData'
-import { championOf, defaultWeek, rosterName, weekLabel, weekStatus } from '@/selectors'
+import { championOf, defaultWeek, isPlayoffWeek, rosterName, weekLabel, weekStatus } from '@/selectors'
+import { PlayoffCenter } from '@/components/PlayoffCenter'
 
 const STATUS_LINE: Record<string, string> = { live: 'In progress', final: 'Final', upcoming: 'Coming up' }
 
-/** The latest season at a glance: its week, or its champion once it's over. */
+/** The latest season at a glance: in a playoff week, its brackets; otherwise its week's games. */
 function LatestSeason({ season }: { season: SeasonData }) {
   const week = defaultWeek(season)
   const champion = championOf(season)
+  if (isPlayoffWeek(season, week)) return <PlayoffCenter season={season} week={week} />
   return (
     <section className="space-y-4" aria-labelledby="this-week">
       <div className="flex flex-wrap items-baseline justify-between gap-2">

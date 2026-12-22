@@ -15,4 +15,5 @@ export { seeds, consolationFormat, byRecord, type ConsolationFormat } from './se
 export { pickValue, type PickValue } from './pickValue'
 export { byeTeams, enteredOnBye } from './brackets'
 export { franchises, type Franchise } from './franchises'
-export { playedBrackets, bracketFixtures, type Brackets } from './playedBrackets'
+export { playedBrackets, bracketFixtures, matchOutcome, type Brackets, type MatchOutcome } from './playedBrackets'
+export { bracketTree, type BracketTree } from './bracketTree'

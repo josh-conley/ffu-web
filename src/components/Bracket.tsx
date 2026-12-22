@@ -1,23 +1,9 @@
 import type { CSSProperties } from 'react'
-import type { BracketMatch, BracketSource, Game, SeasonData } from '@/data'
+import type { BracketMatch, BracketSource, SeasonData } from '@/data'
 import { formatPoints } from '@/lib/format'
-import { bracketLabel, consolationFormat, enteredOnBye, playedBrackets, seeds, teamOf } from '@/selectors'
+import { bracketLabel, consolationFormat, enteredOnBye, matchOutcome, playedBrackets, seeds, teamOf } from '@/selectors'
+import { sourceText } from './bracket/sourceText'
 import { TeamName } from './TeamName'
-
-/** The game a bracket match was played as, once it has been. */
-function gameFor(season: SeasonData, kind: Game['kind'], m: BracketMatch): Game | undefined {
-  return season.games.find((g) => g.kind === kind && g.bracket?.round === m.round && g.bracket.match === m.match)
-}
-
-/**
- * Where an undecided slot's team comes from. Sleeper's "winner" of a match is the team that moves
- * on, which in a toilet bowl is the one that LOST the game, so it's named for the game's result.
- */
-function sourceText(s: BracketSource | null, toilet: boolean): string {
-  if (!s) return 'TBD'
-  const advanced = s.outcome === 'winner'
-  return `${advanced !== toilet ? 'Winner' : 'Loser'} of match ${s.match}`
-}
 
 interface SlotProps {
   season: SeasonData
@@ -45,18 +31,9 @@ function Slot({ season, rosterId, source, toilet, points, won, seed, bye }: Slot
   )
 }
 
-/** Who won the match's game: the higher score (a toilet bowl's advancing team lost it), else Sleeper's call on a tie. */
-function gameWinner(game: Game | undefined, m: BracketMatch, toilet: boolean): number | null {
-  const [a, b] = game?.sides ?? []
-  if (m.winner === null || !a || !b) return null
-  if (a.points !== b.points) return a.points > b.points ? a.rosterId : b.rosterId
-  return toilet ? m.loser : m.winner
-}
-
 function MatchBox({ season, kind, m }: { season: SeasonData; kind: 'playoff' | 'consolation'; m: BracketMatch }) {
-  const game = gameFor(season, kind, m)
+  const { game, gameWinner: winner } = matchOutcome(season, kind, m)
   const toilet = kind === 'consolation' && consolationFormat(season) === 'toilet_bowl'
-  const winner = gameWinner(game, m, toilet)
   const seedOf = seeds(season)
   const title = bracketLabel(season, kind, m.round, m.place)
   return (
