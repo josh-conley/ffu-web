@@ -1,18 +1,26 @@
 import type { Game, SeasonData } from '@/data/types'
 import { playoffTeams } from './placements'
+import { bracketFixtures } from './playedBrackets'
 import { consolationFormat } from './seeds'
 import { ordinal } from '@/lib/format'
 
 export type WeekStatus = 'final' | 'live' | 'upcoming'
 
+/**
+ * Final once Sleeper has final scores; live while it's the current week and points are coming in;
+ * upcoming before that (a current week with no points yet has nothing to be live about).
+ */
 export function weekStatus(season: SeasonData, week: number): WeekStatus {
   if (week <= season.lastFinalWeek) return 'final'
-  return week === season.currentWeek ? 'live' : 'upcoming'
+  if (week !== season.currentWeek) return 'upcoming'
+  return season.games.some((g) => g.week === week && g.sides.some((s) => s.points > 0)) ? 'live' : 'upcoming'
 }
 
-/** The weeks there are games for so far, oldest first. */
+/** The weeks there are games for so far, and the week being played (even before Sleeper schedules it), oldest first. */
 export function playedWeeks(season: SeasonData): number[] {
-  return [...new Set(season.games.map((g) => g.week))].sort((a, b) => a - b)
+  const weeks = new Set(season.games.map((g) => g.week))
+  if (season.currentWeek !== null) weeks.add(season.currentWeek)
+  return [...weeks].sort((a, b) => a - b)
 }
 
 /** The week a season opens on: the one being played, else the last one. */
@@ -28,8 +36,10 @@ export function weekLabel(season: SeasonData, week: number): string {
   return round === -1 ? `Week ${week}` : `Week ${week} · Playoffs round ${round + 1}`
 }
 
+/** A week's games: Sleeper's, or for a playoff round it hasn't scheduled yet, the bracket's (0-0). */
 export function gamesInWeek(season: SeasonData, week: number): Game[] {
-  return season.games.filter((g) => g.week === week)
+  const games = season.games.filter((g) => g.week === week)
+  return games.length > 0 ? games : bracketFixtures(season, week)
 }
 
 function winnersRoundName(rounds: number, round: number): string {

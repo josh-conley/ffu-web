@@ -57,11 +57,13 @@ async function fetchLeague(get: SleeperGet, base: string) {
 export async function fetchRawSeason(get: SleeperGet, leagueId: string, { withEvidence = false } = {}): Promise<RawSeason> {
   const base = `/league/${leagueId}`
   const basics = await fetchLeague(get, base)
-  const { lastWeek, lastFinalWeek, currentWeek } = seasonWeeks(basics.league, playoffRounds(basics.league, basics.winners))
+  const live = basics.league.status === 'in_season' || basics.league.status === 'post_season'
+  const nflWeek = live ? ((await get<{ leg?: number } | null>('/state/nfl'))?.leg ?? null) : null
+  const { lastWeek, lastFinalWeek, currentWeek } = seasonWeeks(basics.league, playoffRounds(basics.league, basics.winners), nflWeek)
   const weekly = await Promise.all(
     weeksUpTo(lastWeek).map((w) => get<RawMatchup[] | null>(`${base}/matchups/${w}`, { fresh: w === currentWeek, final: w <= lastFinalWeek })),
   )
   const needEvidence = withEvidence || basics.rosters.some((r) => !r.owner_id)
   const [transactions, drafts] = needEvidence ? await Promise.all([fetchRawTransactions(get, leagueId), fetchRawDrafts(get, leagueId)]) : [[], []]
-  return { ...basics, matchups: [[], ...weekly.map((w) => w ?? [])], transactions, draftPicks: drafts.flatMap((d) => d.picks) }
+  return { ...basics, matchups: [[], ...weekly.map((w) => w ?? [])], transactions, draftPicks: drafts.flatMap((d) => d.picks), nflWeek }
 }

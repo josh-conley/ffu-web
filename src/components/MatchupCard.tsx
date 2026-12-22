@@ -27,7 +27,7 @@ function MedianTag({ result }: { result: MedianResult }) {
   )
 }
 
-function Row({ season, side, tone, leading, median, seed }: { season: SeasonData; side: GameSide; tone: 'won' | 'lost' | 'even'; leading: boolean; median?: MedianResult; seed?: number }) {
+function Row({ season, side, tone, leading, median, seed, started }: { season: SeasonData; side: GameSide; tone: 'won' | 'lost' | 'even'; leading: boolean; median?: MedianResult; seed?: number; started: boolean }) {
   const toneClass = tone === 'won' ? 'border-accent font-semibold' : tone === 'lost' ? 'border-transparent text-muted' : 'border-transparent'
   return (
     <div className={`flex items-center justify-between gap-3 border-l-2 pl-2 ${toneClass}`}>
@@ -37,7 +37,8 @@ function Row({ season, side, tone, leading, median, seed }: { season: SeasonData
       </span>
       <span className="flex shrink-0 items-center gap-2">
         {median && <MedianTag result={median} />}
-        <span className={`font-mono tabular-nums ${leading ? 'font-semibold' : ''}`}>{formatPoints(side.points)}</span>
+        {/* A game not yet started has no score: a dash, not a 0.00 that reads as one. */}
+        <span className={`font-mono tabular-nums ${leading ? 'font-semibold' : ''}`}>{started ? formatPoints(side.points) : '—'}</span>
       </span>
     </div>
   )
@@ -96,6 +97,7 @@ export function MatchupCard({
             leading={status === 'live' && side.rosterId === leader}
             median={median?.get(side.rosterId)}
             seed={game.bracket ? seeds?.get(side.rosterId) : undefined}
+            started={status !== 'upcoming'}
           />
         ))}
       </div>

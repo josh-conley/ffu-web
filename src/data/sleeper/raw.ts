@@ -139,4 +139,9 @@ export interface RawSeason {
    */
   transactions: RawTransaction[]
   draftPicks: RawDraftPick[]
+  /**
+   * Sleeper's season-wide week (`/state/nfl` leg), for a league in season; null otherwise. A league's
+   * own week lags it by a day or so at each rollover.
+   */
+  nflWeek: number | null
 }

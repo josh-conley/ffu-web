@@ -53,6 +53,7 @@ export function rawSeason(overrides: Partial<RawSeason> = {}): RawSeason {
     losers: [bracketMatch(1, 1, 3, 4, 4, 1)],
     transactions: [],
     draftPicks: [],
+    nflWeek: null,
     ...overrides,
   }
 }

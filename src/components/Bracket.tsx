@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import type { BracketMatch, BracketSource, Game, SeasonData } from '@/data'
 import { formatPoints } from '@/lib/format'
-import { bracketLabel, consolationFormat, enteredOnBye, seeds, teamOf } from '@/selectors'
+import { bracketLabel, consolationFormat, enteredOnBye, playedBrackets, seeds, teamOf } from '@/selectors'
 import { TeamName } from './TeamName'
 
 /** The game a bracket match was played as, once it has been. */
@@ -87,7 +87,8 @@ function MatchBox({ season, kind, m }: { season: SeasonData; kind: 'playoff' | '
  * that skipped a round is tagged BYE where it enters. `currentRound` marks the round being played.
  */
 export function Bracket({ season, kind, title, currentRound }: { season: SeasonData; kind: 'playoff' | 'consolation'; title: string; currentRound?: number }) {
-  const matches = kind === 'playoff' ? season.brackets.winners : season.brackets.consolation
+  const played = playedBrackets(season)
+  const matches = kind === 'playoff' ? played.winners : played.consolation
   if (matches.length === 0) return null
   const rounds = [...new Set(matches.map((m) => m.round))].sort((a, b) => a - b)
   return (

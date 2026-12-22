@@ -1,4 +1,5 @@
 import type { BracketMatch, SeasonData } from '@/data/types'
+import { playedBrackets } from './playedBrackets'
 import { consolationFormat } from './seeds'
 
 /** The teams in a bracket. */
@@ -8,7 +9,7 @@ function bracketTeams(bracket: readonly BracketMatch[]): Set<number> {
 
 /** The teams that made the playoffs (the winners bracket). */
 export function playoffTeams(season: SeasonData): Set<number> {
-  return bracketTeams(season.brackets.winners)
+  return bracketTeams(playedBrackets(season).winners)
 }
 
 /**
@@ -32,14 +33,15 @@ function byScore(season: SeasonData, m: BracketMatch, toilet: boolean): [number,
  */
 export function finalPlaces(season: SeasonData): Map<number, number> {
   const places = new Map<number, number>()
-  for (const m of season.brackets.winners) {
+  const brackets = playedBrackets(season)
+  for (const m of brackets.winners) {
     if (m.place === null || m.winner === null || m.loser === null) continue
     places.set(m.winner, m.place)
     places.set(m.loser, m.place + 1)
   }
   const above = playoffTeams(season).size
   const toilet = consolationFormat(season) === 'toilet_bowl'
-  for (const m of season.brackets.consolation) {
+  for (const m of brackets.consolation) {
     const pair = m.place === null ? null : byScore(season, m, toilet)
     if (!pair || m.place === null) continue
     const better = toilet ? season.teams.length - m.place : above + m.place
@@ -51,10 +53,10 @@ export function finalPlaces(season: SeasonData): Map<number, number> {
 
 /** The season's champion's roster, once the final is played. */
 export function championOf(season: SeasonData): number | null {
-  return season.brackets.winners.find((m) => m.place === 1)?.winner ?? null
+  return playedBrackets(season).winners.find((m) => m.place === 1)?.winner ?? null
 }
 
 /** The final's loser, once it's played. */
 export function runnerUpOf(season: SeasonData): number | null {
-  return season.brackets.winners.find((m) => m.place === 1)?.loser ?? null
+  return playedBrackets(season).winners.find((m) => m.place === 1)?.loser ?? null
 }

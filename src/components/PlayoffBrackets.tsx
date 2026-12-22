@@ -1,5 +1,5 @@
 import type { SeasonData } from '@/data'
-import { byeTeams, consolationFormat, rosterName, seeds } from '@/selectors'
+import { byeTeams, consolationFormat, playedBrackets, rosterName, seeds } from '@/selectors'
 import { Bracket } from './Bracket'
 
 /** The losers bracket's name: a toilet bowl from 2026 on, a consolation bracket before. */
@@ -10,8 +10,8 @@ const losersBracketTitle = (season: SeasonData) =>
 function Byes({ season, round }: { season: SeasonData; round: number }) {
   const seedOf = seeds(season)
   const groups = [
-    { label: 'Playoffs', ids: byeTeams(season.brackets.winners, round) },
-    { label: consolationFormat(season) === 'toilet_bowl' ? 'Toilet Bowl' : 'Consolation', ids: byeTeams(season.brackets.consolation, round) },
+    { label: 'Playoffs', ids: byeTeams(playedBrackets(season).winners, round) },
+    { label: consolationFormat(season) === 'toilet_bowl' ? 'Toilet Bowl' : 'Consolation', ids: byeTeams(playedBrackets(season).consolation, round) },
   ].filter((g) => g.ids.length > 0)
   if (groups.length === 0) return null
   return (

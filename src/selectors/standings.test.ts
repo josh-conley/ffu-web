@@ -53,13 +53,18 @@ describe('standings', () => {
 })
 
 describe('weeks', () => {
-  const live = season({ status: 'in_season', lastFinalWeek: 1, currentWeek: 2, games: [game(1, [1, 1], [2, 2]), game(2, [1, 0], [2, 0])] })
+  const live = season({ status: 'in_season', lastFinalWeek: 1, currentWeek: 2, games: [game(1, [1, 1], [2, 2]), game(2, [1, 7.5], [2, 0])] })
 
   it('knows final, live and upcoming weeks', () => {
     expect([1, 2, 3].map((w) => weekStatus(live, w))).toEqual(['final', 'live', 'upcoming'])
     expect(playedWeeks(live)).toEqual([1, 2])
     expect(defaultWeek(live)).toBe(2)
     expect(defaultWeek(fourTeamSeason())).toBe(3)
+  })
+
+  it('counts the current week as not started until it has points, and lists it before it has games', () => {
+    expect(weekStatus(season({ status: 'in_season', lastFinalWeek: 1, currentWeek: 2, games: [game(1, [1, 1], [2, 2]), game(2, [1, 0], [2, 0])] }), 2)).toBe('upcoming')
+    expect(playedWeeks(season({ status: 'post_season', lastFinalWeek: 1, currentWeek: 2, games: [game(1, [1, 1], [2, 2])] }))).toEqual([1, 2])
   })
 
   it('labels playoff weeks and bracket games', () => {

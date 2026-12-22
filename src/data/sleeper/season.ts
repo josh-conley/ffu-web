@@ -28,14 +28,16 @@ function divisions(league: RawLeague): Division[] {
  * season but it can stop short of the final in an archived league, so a complete season counts
  * every playoff week as final.
  */
-export function seasonWeeks(league: RawLeague, rounds: number) {
+export function seasonWeeks(league: RawLeague, rounds: number, nflWeek: number | null = null) {
   const start = league.settings.playoff_week_start
   const playoffWeeks = Array.from({ length: rounds }, (_, i) => start + i)
   const lastPlayoffWeek = playoffWeeks.at(-1) ?? start - 1
   const status = seasonStatus(league)
   const live = status === 'in_season' || status === 'post_season'
   const lastFinalWeek = status === 'complete' ? lastPlayoffWeek : Math.min(league.settings.last_scored_leg ?? 0, lastPlayoffWeek)
-  const currentWeek = live ? Math.min(league.settings.leg ?? 1, lastPlayoffWeek) : null
+  // The league's week, or Sleeper's season-wide week when the league hasn't rolled over yet (it lags
+  // by a day or so after each week's games end).
+  const currentWeek = live ? Math.min(Math.max(league.settings.leg ?? 1, nflWeek ?? 0), lastPlayoffWeek) : null
   return { playoffWeeks, lastFinalWeek, currentWeek, lastWeek: currentWeek ?? lastFinalWeek }
 }
 
@@ -67,7 +69,7 @@ export function playoffRounds(league: RawLeague, winners: readonly RawBracketMat
 /** One season of Sleeper reads as the domain's SeasonData. */
 export function normalizeSeason(raw: RawSeason, resolve: ResolveManager): SeasonData {
   const { league } = raw
-  const weeks = seasonWeeks(league, playoffRounds(league, raw.winners))
+  const weeks = seasonWeeks(league, playoffRounds(league, raw.winners), raw.nflWeek)
   const brackets = { winners: normalizeBracket(raw.winners), consolation: normalizeBracket(raw.losers) }
   return {
     schemaVersion: 1,

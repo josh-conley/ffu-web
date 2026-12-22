@@ -2,6 +2,17 @@
 
 Short notes on choices that aren't obvious from the code. Newest first.
 
+## 2026-12-22: Don't wait for Sleeper to roll the week over
+
+After a week's games, Sleeper's season-wide week (`/state/nfl` leg) moves on at once, but a
+league's own `leg`, its bracket results and next week's matchups follow a day or so later. The site
+no longer waits: a live season's current week is the later of the two (`seasonWeeks`), a round
+whose games are final is recorded from their scores (`playedBrackets`; in a toilet bowl the loser
+advances; ties wait for Sleeper's tiebreak), and the next round's known pairings show as upcoming
+games (`bracketFixtures`) until Sleeper schedules them. Sleeper's own record is never rewritten:
+`season.brackets` stays as Sleeper has it (the consistency check reads that), and everything shown
+reads `playedBrackets`. A current week with no points yet is "not started", not "live".
+
 ## 2026-12-21: Second-chance drafts imported
 
 Josh's Google Sheets for the 2020, 2022, 2023, 2025 and 2026 second-chance drafts (none in 2021
