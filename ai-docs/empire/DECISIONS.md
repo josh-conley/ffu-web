@@ -4,6 +4,14 @@ Short notes on choices that aren't obvious from the code. Newest first. Paths in
 2026-12-22 are from when this was its own repo (`src/x` is now `src/empire/x`, `public/data` is
 now `public/empire/data`, `npm run sync` is now `npm run empire:sync`).
 
+## 2026-12-23: Matchups lists games only; home bracket games open before kickoff
+
+The Matchups page repeated both brackets under a playoff week's games; Josh found it redundant, so
+it now lists the week's games only, as ffu-web's does. The brackets live on the home page (in
+playoff weeks) and under Standings. On the home bracket, a game opens its box score as soon as
+Sleeper has paired the teams (the lineups, 0-0), not only once it kicks off, matching the Matchups
+cards; a pairing only the bracket knows about stays a plain box.
+
 ## 2026-12-22: The defending champion is crowned, because a repeat ends the league
 
 League rule (Josh): if last season's champion wins again, the league ends. The defending champion

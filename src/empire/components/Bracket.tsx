@@ -61,9 +61,9 @@ function MatchBox({ season, kind, m }: { season: SeasonData; kind: 'playoff' | '
 /**
  * A bracket as Sleeper recorded it, a column per round (stacked on a phone, so it never scrolls
  * sideways: it sits on the home page). Each team carries its seed (the bylaws', seeds.ts); a team
- * that skipped a round is tagged BYE where it enters. `currentRound` marks the round being played.
+ * that skipped a round is tagged BYE where it enters.
  */
-export function Bracket({ season, kind, title, currentRound }: { season: SeasonData; kind: 'playoff' | 'consolation'; title: string; currentRound?: number }) {
+export function Bracket({ season, kind, title }: { season: SeasonData; kind: 'playoff' | 'consolation'; title: string }) {
   const played = playedBrackets(season)
   const matches = kind === 'playoff' ? played.winners : played.consolation
   if (matches.length === 0) return null
@@ -74,9 +74,8 @@ export function Bracket({ season, kind, title, currentRound }: { season: SeasonD
       <div className="grid gap-3 sm:[grid-template-columns:var(--rounds)]" style={{ '--rounds': `repeat(${rounds.length}, minmax(0, 1fr))` } as CSSProperties}>
         {rounds.map((r, i) => (
           <div key={r} className="space-y-3">
-            <h3 className={`text-xs font-semibold ${r === currentRound ? 'text-text' : 'text-muted'}`}>
+            <h3 className="text-xs font-semibold text-muted">
               Round {r} · Week {season.playoffWeeks[i] ?? '?'}
-              {r === currentRound && <span className="ml-2 bg-accent px-1.5 py-0.5 text-[10px] font-bold uppercase text-accent-fg">This week</span>}
             </h3>
             {matches
               .filter((m) => m.round === r)

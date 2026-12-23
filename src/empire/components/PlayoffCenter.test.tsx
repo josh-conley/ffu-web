@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { fourTeamSeason, team } from '@/empire/test/seasonFixture'
+import { fourTeamSeason, game, team } from '@/empire/test/seasonFixture'
 import { PlayoffCenter } from './PlayoffCenter'
 
 // Who defends the title is read from the previous season (its own hook, tested via the selector);
@@ -72,5 +73,24 @@ describe('PlayoffCenter', () => {
   it('shows no callout without a defending champion', () => {
     show()
     expect(screen.queryByText(/Defending champion|Back-to-back|no back-to-back/)).not.toBeInTheDocument()
+  })
+
+  it("opens a game's box score before kickoff, once Sleeper has paired the teams", async () => {
+    // Week 3, the final, is this week and not started: Sleeper has the game (0-0), no result yet.
+    const upcoming = {
+      ...season,
+      status: 'post_season' as const,
+      lastFinalWeek: 2,
+      currentWeek: 3,
+      games: [...season.games.filter((g) => g.week < 3), game(3, [1, 0], [2, 0], { kind: 'playoff', bracket: { round: 1, match: 1, place: 1 } })],
+      brackets: { winners: [{ ...season.brackets.winners[0]!, winner: null, loser: null }], consolation: [] },
+    }
+    render(
+      <MemoryRouter>
+        <PlayoffCenter season={upcoming} week={3} />
+      </MemoryRouter>,
+    )
+    await userEvent.click(screen.getByRole('button', { name: /Championship: open box score/ }))
+    expect(await screen.findByRole('dialog', { name: /Box score/ })).toBeInTheDocument()
   })
 })

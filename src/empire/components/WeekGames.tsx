@@ -2,7 +2,6 @@ import { useState } from 'react'
 import type { Game, SeasonData } from '@/empire/data'
 import { formatPoints } from '@/empire/lib/format'
 import { gamesInWeek, isPlayoffWeek, medianResults, seeds, weekStatus, weeklyMedians } from '@/empire/selectors'
-import { PlayoffBrackets } from './PlayoffBrackets'
 import { BoxScoreDialog } from './BoxScoreDialog'
 import { MatchupCard } from './MatchupCard'
 
@@ -40,7 +39,6 @@ export function WeekGames({ season, week }: { season: SeasonData; week: number }
           </li>
         ))}
       </ul>
-      {isPlayoffWeek(season, week) && <PlayoffBrackets season={season} week={week} />}
       {open && <BoxScoreDialog season={season} game={open} onClose={() => setOpen(null)} />}
     </div>
   )

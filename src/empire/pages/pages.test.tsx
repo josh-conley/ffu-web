@@ -38,7 +38,7 @@ describe('Home', () => {
 describe('Matchups', () => {
   it("shows a week's games, labels bracket games, and opens a box score", async () => {
     at('/matchups?year=2025&week=3')
-    // On the cards (the bracket below names the games too).
+    // On the cards.
     const final = await screen.findByRole('button', { name: /Ham Steamers vs TheMurdockle/ })
     expect(within(final).getByText('Championship')).toBeInTheDocument()
     expect(screen.getAllByText('3rd place').length).toBeGreaterThan(0)
@@ -63,11 +63,11 @@ describe('Matchups', () => {
     expect(screen.queryByText(/MED/)).not.toBeInTheDocument()
   })
 
-  it('shows the brackets under a playoff week, its round marked', async () => {
+  it("lists a playoff week's games only, as ffu-web does: the brackets live on Home and Standings", async () => {
     at('/matchups?year=2025&week=3')
-    const playoffs = await screen.findByRole('region', { name: 'Playoffs' })
-    expect(within(playoffs).getByText('This week')).toBeInTheDocument()
-    expect(screen.queryByText(/Not playing/)).not.toBeInTheDocument()
+    expect((await screen.findAllByText('Championship')).length).toBeGreaterThan(0)
+    expect(screen.queryByRole('region', { name: 'Playoffs' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/Byes this week|Not playing/)).not.toBeInTheDocument()
   })
 })
 

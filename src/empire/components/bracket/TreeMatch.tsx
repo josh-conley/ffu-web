@@ -133,7 +133,9 @@ export function TreeMatch({ season, kind, m, onOpen, reigning }: TreeMatchProps)
     </>
   )
   const base = `block w-full overflow-hidden bg-surface text-left shadow-sm ${frame}`
-  if (!game || status === 'upcoming') return <div className={base}>{body}</div>
+  // Once Sleeper has paired the teams there's a box score to open, before kickoff too (the
+  // lineups), as the Matchups page's cards allow. A pairing only the bracket knows has none.
+  if (!game) return <div className={base}>{body}</div>
   return (
     <button type="button" onClick={() => onOpen(game)} className={`${base} transition hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent`} aria-label={`${bracketLabel(season, kind, m.round, m.place)}: open box score`}>
       {body}
