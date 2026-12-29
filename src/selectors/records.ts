@@ -1,17 +1,21 @@
 import type { GameParticipant, SeasonData } from '@/data'
 import type { Tier } from '@/config/types'
 import { regularSeasonWeeks } from '@/config'
-import { marginOf, winnerOf } from './games'
+import type { CupGame } from './cupHistory'
+import { REGULAR_SEASON, type GameType, type GameTypes } from './gameTypes'
+import { teamGames, typedGames, type TypedGame } from './typedGames'
 
-// All-time game records across any set of seasons. Two granularities: per-team-game (for
-// highest/lowest single-team scores) and per-matchup (for blowout/closest/combined). Includes
-// playoff games; each record carries context (year/tier/week/round) so the UI can label/filter.
+// All-time game records across any set of seasons, over the game types chosen (the regular season
+// by default; the Records page can switch on the postseason and the Cup). Two granularities:
+// per-team-game (highest/lowest single-team scores) and per-matchup (blowout/closest/combined).
+// Each record carries context (year/tier/week/round) so the UI can label/filter.
 
 export interface GameContext {
   year: string
   tier: Tier
   week: number
-  isPlayoff: boolean
+  type: GameType
+  /** A postseason round ("Championship") or a Cup round ("Round of 18"). */
   round?: string
 }
 
@@ -25,50 +29,64 @@ export interface TeamGameRecord extends GameContext {
 }
 
 export interface MatchupRecord extends GameContext {
+  /** Each team's league, in `teams` order: two different ones for a Cup game between leagues. */
+  tiers: [Tier, Tier]
   teams: GameParticipant[] // exactly two
   winnerId: string | null // null = tie
   margin: number
   combined: number
 }
 
-function contextOf(season: SeasonData, week: number, isPlayoff: boolean, round?: string): GameContext {
-  return { year: season.year, tier: season.tier, week, isPlayoff, round }
+export interface RecordOptions {
+  /** The game types counted. Default: the regular season. */
+  types?: GameTypes
+  /** The resolved Cup games (cupGames): needed only when `types` has the Cup. */
+  cups?: readonly CupGame[]
+  /** Caps each list (default: all). */
+  limit?: number
 }
 
-/** One record per team per game (two per game). */
-export function teamGameRecords(seasons: SeasonData[]): TeamGameRecord[] {
-  const out: TeamGameRecord[] = []
-  for (const season of seasons) {
-    for (const game of season.games) {
-      const [a, b] = game.participants
-      if (a === undefined || b === undefined) continue
-      const ctx = contextOf(season, game.week, game.isPlayoff, game.round)
-      const margin = marginOf(game)
-      const combined = a.score + b.score
-      out.push({ ...ctx, memberId: a.memberId, score: a.score, opponentId: b.memberId, opponentScore: b.score, margin, combined })
-      out.push({ ...ctx, memberId: b.memberId, score: b.score, opponentId: a.memberId, opponentScore: a.score, margin, combined })
-    }
-  }
-  return out
+/** One record per team per game of the chosen types (two per game). */
+export function teamGameRecords(seasons: SeasonData[], types: GameTypes = REGULAR_SEASON, cups: readonly CupGame[] = []): TeamGameRecord[] {
+  return teamGames(seasons, cups, types).map((g) => ({
+    ...g,
+    margin: Math.abs(g.score - g.opponentScore),
+    combined: g.score + g.opponentScore,
+  }))
 }
 
-/** One record per game (matchup level). */
-function matchupRecords(seasons: SeasonData[]): MatchupRecord[] {
-  const out: MatchupRecord[] = []
-  for (const season of seasons) {
-    for (const game of season.games) {
-      const [a, b] = game.participants
-      if (a === undefined || b === undefined) continue
-      out.push({
-        ...contextOf(season, game.week, game.isPlayoff, game.round),
-        teams: [a, b],
-        winnerId: winnerOf(game),
-        margin: marginOf(game),
-        combined: a.score + b.score,
-      })
-    }
+function matchupOf(g: TypedGame): MatchupRecord {
+  const [a, b] = g.sides
+  const winnerId = a.score === b.score ? null : a.score > b.score ? a.memberId : b.memberId
+  return {
+    year: g.year,
+    tier: a.tier,
+    week: g.week,
+    type: g.type,
+    round: g.round,
+    tiers: [a.tier, b.tier],
+    teams: [
+      { memberId: a.memberId, score: a.score },
+      { memberId: b.memberId, score: b.score },
+    ],
+    winnerId,
+    margin: Math.abs(a.score - b.score),
+    combined: a.score + b.score,
   }
-  return out
+}
+
+/**
+ * One row per team-week: a team in a Cup game the week of its league game posted one score, so it
+ * is one performance on a single-game leaderboard. Keeps the first, the league game.
+ */
+function onePerTeamWeek(rows: TeamGameRecord[]): TeamGameRecord[] {
+  const seen = new Set<string>()
+  return rows.filter((r) => {
+    const key = `${r.year}|${r.week}|${r.memberId}`
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
 }
 
 export interface RecordBook {
@@ -88,14 +106,15 @@ const cap = <T>(rows: T[], limit?: number): T[] => (limit === undefined ? rows :
 
 /**
  * Each team's floor: its lowest regular-season score of a season (the earliest, on a tie), one
- * record per team-season. Only finished regular seasons count: a few weeks in, a team's floor is
- * just its few scores so far, and would sit above every full season's.
+ * record per team-season. A floor is a regular-season measure whatever else is counted, so there
+ * are none with the regular season off. Only finished regular seasons count: a few weeks in, a
+ * team's floor is just its few scores so far, and would sit above every full season's.
  */
-function seasonFloors(seasons: SeasonData[]): TeamGameRecord[] {
+function seasonFloors(seasons: SeasonData[], types: GameTypes): TeamGameRecord[] {
+  if (!types.has('regular')) return []
   const finished = seasons.filter((s) => new Set(s.games.filter((g) => !g.isPlayoff).map((g) => g.week)).size >= regularSeasonWeeks(s.era).length)
   const floors = new Map<string, TeamGameRecord>()
   for (const r of teamGameRecords(finished)) {
-    if (r.isPlayoff) continue
     const key = `${r.year}|${r.tier}|${r.memberId}`
     const floor = floors.get(key)
     if (floor === undefined || r.score < floor.score || (r.score === floor.score && r.week < floor.week)) floors.set(key, r)
@@ -103,15 +122,19 @@ function seasonFloors(seasons: SeasonData[]): TeamGameRecord[] {
   return [...floors.values()]
 }
 
-/** The all-time record leaderboards in one pass. `limit` caps each list (default: all). */
-export function buildRecordBook(seasons: SeasonData[], limit?: number): RecordBook {
-  const teamGames = teamGameRecords(seasons)
-  const matchups = matchupRecords(seasons)
+/** The all-time record leaderboards in one pass. */
+export function buildRecordBook(seasons: SeasonData[], { types = REGULAR_SEASON, cups = [], limit }: RecordOptions = {}): RecordBook {
+  const teamRows = teamGameRecords(seasons, types, cups)
+  const matchups = typedGames(seasons, cups, types).map(matchupOf)
+  const ranked = (rows: TeamGameRecord[], by: (a: TeamGameRecord, b: TeamGameRecord) => number) => cap(onePerTeamWeek([...rows].sort(by)), limit)
   return {
-    highestGames: cap([...teamGames].sort((a, b) => b.score - a.score), limit),
-    lowestGames: cap([...teamGames].sort((a, b) => a.score - b.score), limit),
-    highestInLoss: cap(teamGames.filter((r) => r.score < r.opponentScore).sort((a, b) => b.score - a.score), limit),
-    highestFloors: cap(seasonFloors(seasons).sort((a, b) => b.score - a.score), limit),
+    highestGames: ranked(teamRows, (a, b) => b.score - a.score),
+    lowestGames: ranked(teamRows, (a, b) => a.score - b.score),
+    highestInLoss: ranked(
+      teamRows.filter((r) => r.score < r.opponentScore),
+      (a, b) => b.score - a.score,
+    ),
+    highestFloors: cap(seasonFloors(seasons, types).sort((a, b) => b.score - a.score), limit),
     biggestBlowouts: cap([...matchups].sort((a, b) => b.margin - a.margin), limit),
     closestGames: cap([...matchups].sort((a, b) => a.margin - b.margin), limit),
     highestCombined: cap([...matchups].sort((a, b) => b.combined - a.combined), limit),

@@ -1,5 +1,6 @@
 import type { PlayerMap, SeasonLineups, TeamLineup } from '@/data'
 import { startedPlayers } from './lineups'
+import { teamWeekKey } from './typedGames'
 
 // Lineup efficiency: how close each started lineup came to the best possible lineup from the
 // full roster that week (starters + bench). Lineups exist only for game weeks (the backfill
@@ -111,16 +112,24 @@ export interface CareerEfficiency {
   lostPerGame: number
 }
 
-/** Aggregate efficiency across many seasons' lineups (the All-Time Stats career view). */
-export function careerEfficiency(seasons: SeasonLineups[], players: PlayerMap): Map<string, CareerEfficiency> {
+/**
+ * Aggregate efficiency across many seasons' lineups (the All-Time Stats career view). `counted`
+ * holds the team-weeks to count (teamWeekKey), from the games of the types the view counts; a
+ * team-week with both a league and a Cup game is one lineup, counted once. Omitted: every week.
+ */
+export function careerEfficiency(seasons: SeasonLineups[], players: PlayerMap, counted?: ReadonlySet<string>): Map<string, CareerEfficiency> {
   const byMember = new Map<string, CareerEfficiency>()
   for (const lineups of seasons) {
     for (const s of seasonEfficiency(lineups, players).values()) {
+      const weeks = counted ? s.weeks.filter((w) => counted.has(teamWeekKey(lineups.year, lineups.tier, w.week, s.memberId))) : s.weeks
+      if (weeks.length === 0) continue
       const entry = byMember.get(s.memberId) ?? { memberId: s.memberId, games: 0, actual: 0, optimal: 0, lost: 0, efficiency: 1, lostPerGame: 0 }
-      entry.games += s.weeks.length
-      entry.actual += s.actual
-      entry.optimal += s.optimal
-      entry.lost += s.lost
+      entry.games += weeks.length
+      for (const w of weeks) {
+        entry.actual += w.actual
+        entry.optimal += w.optimal
+        entry.lost += w.lost
+      }
       byMember.set(s.memberId, entry)
     }
   }
