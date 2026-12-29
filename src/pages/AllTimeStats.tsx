@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { FaArrowsLeftRight } from 'react-icons/fa6'
 import { useAllTimeStats } from '@/hooks/useAllTimeStats'
 import { useUrlState } from '@/hooks/useUrlState'
+import { useGameTypes } from '@/hooks/useGameTypes'
 import { useFilters, type FilterDef } from '@/hooks/useFilters'
 import { useManagedColumns } from '@/hooks/useManagedColumns'
 import type { CareerStats } from '@/selectors'
@@ -14,6 +15,7 @@ import { LEAGUE_STYLES } from '@/components/leagues'
 import { LoadingSpinner } from '@/components/LoadingSpinner'
 import { ErrorMessage } from '@/components/ErrorMessage'
 import { YearRange } from '@/components/YearRange'
+import { GameTypeToggles } from '@/components/GameTypeToggles'
 import { buildColumns } from './allTimeColumns'
 
 const LEAGUE_OPTIONS = [
@@ -40,8 +42,8 @@ const EFFICIENCY_DEFS = (
 )
 
 /** Whether anything (scope, filters, columns) has been customized from the defaults. */
-const hasCustomizations = (p: { activeCount: number; orderCustomized: boolean; hiddenCount: number; league: string; allYears: boolean }) =>
-  p.activeCount > 0 || p.orderCustomized || p.hiddenCount > 0 || p.league !== 'ALL' || !p.allYears
+const hasCustomizations = (p: { activeCount: number; orderCustomized: boolean; hiddenCount: number; league: string; allYears: boolean; defaultGames: boolean }) =>
+  p.activeCount > 0 || p.orderCustomized || p.hiddenCount > 0 || p.league !== 'ALL' || !p.allYears || !p.defaultGames
 
 /** The sentence under the table saying what the numbers cover. */
 function scopeLabel(league: string, range: { fromYear: string; toYear: string; isFull: boolean }): string {
@@ -54,8 +56,9 @@ function scopeLabel(league: string, range: { fromYear: string; toYear: string; i
 export function AllTimeStats() {
   // League scopes the underlying seasons (see useAllTimeStats). 'ALL' = full career across tiers.
   const [league, setLeague] = useUrlState('league', 'ALL')
-  const { loaded, years, range, careers, active, upr, eff, winnings, cup, loading, error } = useAllTimeStats(league)
-  const columns = useMemo(() => buildColumns(upr, eff, winnings, cup), [upr, eff, winnings, cup])
+  const games = useGameTypes()
+  const { loaded, years, range, careers, active, upr, eff, winnings, cup, loading, error } = useAllTimeStats(league, games.types)
+  const columns = useMemo(() => buildColumns(upr, eff, winnings, cup, games.types), [upr, eff, winnings, cup, games.types])
   // Team stays pinned first; every other column is drag-reorderable + show/hide-able (both persisted).
   const { visible: visibleColumns, options: columnOptions, hidden, toggle, resetVisibility, hideAll, onReorder, resetOrder, orderCustomized } = useManagedColumns(columns, 'team', 'stats-columns')
 
@@ -70,8 +73,8 @@ export function AllTimeStats() {
   const { rows: filtered, values, setValue, clear, activeCount } = useFilters(filterDefs, careers)
 
   // One control to restore defaults: league scope, filters (active + slider), column show/hide + order.
-  const dirty = hasCustomizations({ activeCount, orderCustomized, hiddenCount: hidden.size, league, allYears: range.isFull })
-  const resetAll = () => { setLeague('ALL'); range.reset(); clear(); resetVisibility(); resetOrder() }
+  const dirty = hasCustomizations({ activeCount, orderCustomized, hiddenCount: hidden.size, league, allYears: range.isFull, defaultGames: games.isDefault })
+  const resetAll = () => { setLeague('ALL'); range.reset(); games.reset(); clear(); resetVisibility(); resetOrder() }
 
   if (loading) return <LoadingSpinner />
   if (error || !loaded) return <ErrorMessage error={error ?? 'No data'} />
@@ -79,7 +82,8 @@ export function AllTimeStats() {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-extrabold uppercase tracking-tight">All-Time Stats</h1>
-      {/* Two rows at every width: scope (League, Years) with the actions, then the filters. On a
+      {/* Two rows at every width: scope (League, Years) with the actions, then the games counted and
+          the filters. On a
           phone Years drops under League so the actions can stay beside it. */}
       <div className="space-y-3">
         <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
@@ -103,7 +107,10 @@ export function AllTimeStats() {
             <ColumnChooser options={columnOptions} hidden={hidden} onToggle={toggle} onReset={resetVisibility} onHideAll={hideAll} onResetOrder={resetOrder} orderCustomized={orderCustomized} locked={['team']} />
           </div>
         </div>
-        <FilterBar defs={filterDefs} values={values} onChange={setValue} onClear={clear} activeCount={activeCount} showClear={false} />
+        <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
+          <GameTypeToggles types={games.types} onToggle={games.toggle} />
+          <FilterBar defs={filterDefs} values={values} onChange={setValue} onClear={clear} activeCount={activeCount} showClear={false} />
+        </div>
       </div>
       {REORDER_HINT}
       {filtered.length === 0 ? (
@@ -122,8 +129,10 @@ export function AllTimeStats() {
       )}
       {EFFICIENCY_DEFS}
       <p className="text-sm text-muted">
-        Stats are {scopeLabel(league, range)}. Playoff Rec uses each season's final placement; Avg UPR is the mean of a
-        member's per-season UPRs (each over its own regular-season games). Title trophies and tier counts are
+        Stats are {scopeLabel(league, range)}. Record, points, high/low game, Lineup Eff and Winnings count the games
+        switched on above: the regular season by default, plus the postseason (playoffs, placement games and the
+        Toilet Bowl) and the FFU Cup when you add them. Playoff Rec counts the playoffs and the 3rd and 5th Place
+        games. Avg UPR is the mean of a member's per-season UPRs (each over its own regular-season games). Title trophies and tier counts are
         colored by league:{' '}
         <span className="font-semibold text-premier">Premier</span>, <span className="font-semibold text-masters">Masters</span>,{' '}
         <span className="font-semibold text-national">National</span>. Cup and Best Cup cover the FFU Cup (from 2026); on a

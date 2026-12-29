@@ -1,11 +1,13 @@
 import { useMemo } from 'react'
 import { getMember, nameForYear } from '@/config'
-import { useAllSeasons } from '@/hooks/useLeagueData'
+import { useCareerData } from '@/hooks/useLeagueData'
 import { useUrlState } from '@/hooks/useUrlState'
+import { useGameTypes } from '@/hooks/useGameTypes'
 import { useFilters, type FilterDef } from '@/hooks/useFilters'
-import { buildRecordBook, type MatchupRecord, type TeamGameRecord } from '@/selectors'
+import { buildRecordBook, cupGames, type MatchupRecord, type TeamGameRecord } from '@/selectors'
 import { DataTable, type Column } from '@/components/DataTable'
 import { FilterBar } from '@/components/FilterBar'
+import { GameTypeToggles } from '@/components/GameTypeToggles'
 import { SELECT } from '@/components/controls'
 import { LEAGUE_STYLES } from '@/components/leagues'
 import { GameWhen } from '@/components/GameWhen'
@@ -21,6 +23,18 @@ type MatchupMode = 'blowout' | 'closest' | 'highCombined' | 'lowCombined'
 type AnyRecord = TeamGameRecord | MatchupRecord
 
 const TIER_OPTIONS = (['PREMIER', 'MASTERS', 'NATIONAL'] as const).map((t) => ({ value: t, label: LEAGUE_STYLES[t].label }))
+
+/** In this league: either team's, for a Cup game between two. */
+const inLeague = (r: AnyRecord, tier: string): boolean => ('tiers' in r ? r.tiers.some((t) => t === tier) : r.tier === tier)
+
+/** The When cell: a Cup game names the Cup round, and only one league's badge if it's one league's. */
+function RecordWhen({ r }: { r: AnyRecord }) {
+  const cup = r.type === 'cup'
+  const tier = 'tiers' in r && r.tiers[0] !== r.tiers[1] ? undefined : r.tier
+  return <GameWhen year={r.year} tier={tier} week={r.week} round={cup ? `Cup ${r.round ?? ''}` : r.round} />
+}
+
+const rowKey = (r: AnyRecord) => `${r.type}-${r.year}-${r.tier}-${r.week}-${'teams' in r ? (r.teams[0]?.memberId ?? '') : r.memberId}`
 
 /** Does a record involve this member? Matchups check both teams; a team-game record is the scorer's. */
 const involvesMember = (r: AnyRecord, id: string): boolean =>
@@ -52,7 +66,7 @@ function teamColumns(): Column<Ranked<TeamGameRecord>>[] {
     { key: 'team', header: 'Team', render: (r) => <TeamCell ffuId={r.memberId} year={r.year} /> },
     { key: 'score', header: 'Score', align: 'right', render: (r) => formatPoints(r.score), sortValue: (r) => r.score },
     { key: 'opp', header: 'Opponent', render: (r) => `${nameForYear(r.opponentId, r.year) ?? r.opponentId} (${formatPoints(r.opponentScore)})` },
-    { key: 'season', header: 'When', render: (r) => <GameWhen year={r.year} tier={r.tier} week={r.week} round={r.round} /> },
+    { key: 'season', header: 'When', render: (r) => <RecordWhen r={r} /> },
   ]
 }
 
@@ -80,16 +94,18 @@ function matchupColumns(mode: MatchupMode): Column<Ranked<MatchupRecord>>[] {
       ),
     },
     metric,
-    { key: 'season', header: 'When', render: (r) => <GameWhen year={r.year} tier={r.tier} week={r.week} round={r.round} /> },
+    { key: 'season', header: 'When', render: (r) => <RecordWhen r={r} /> },
   ]
 }
 
 export function Records() {
-  const { data: seasons, loading, error } = useAllSeasons()
+  const { seasons, tournaments, loading, error } = useCareerData()
   const [mode, setMode] = useUrlState('record', 'highest')
   const active = MODES.find((m) => m.key === mode) ?? MODES[0]
+  const { types, toggle } = useGameTypes()
 
-  const book = useMemo(() => (seasons ? buildRecordBook(seasons) : undefined), [seasons])
+  const cups = useMemo(() => cupGames(seasons ?? [], tournaments), [seasons, tournaments])
+  const book = useMemo(() => (seasons ? buildRecordBook(seasons, { types, cups }) : undefined), [seasons, types, cups])
   const teamCols = useMemo(() => teamColumns(), [])
   const matchupCols = useMemo(() => matchupColumns(mode as MatchupMode), [mode])
 
@@ -105,7 +121,7 @@ export function Records() {
 
   const filterDefs = useMemo<FilterDef<AnyRecord>[]>(
     () => [
-      { key: 'tier', label: 'League', options: TIER_OPTIONS, predicate: (r, v) => r.tier === v },
+      { key: 'tier', label: 'League', options: TIER_OPTIONS, predicate: inLeague },
       { key: 'year', label: 'Year', options: yearOptions, predicate: (r, v) => r.year === v },
       { key: 'member', label: 'Team', options: memberOptions, predicate: (r, v) => involvesMember(r, v) },
     ],
@@ -119,7 +135,7 @@ export function Records() {
     return matchupRows(book, active.key as MatchupMode)
   }, [book, active.kind, active.key])
   const { rows: filtered, values, setValue, clear, activeCount } = useFilters(filterDefs, activeRows)
-  const tableKey = active.key + JSON.stringify(values)
+  const tableKey = active.key + JSON.stringify(values) + [...types].join()
 
   return (
     <div className="space-y-6">
@@ -145,6 +161,7 @@ export function Records() {
             </optgroup>
           </select>
         </label>
+        <GameTypeToggles types={types} onToggle={toggle} />
         <FilterBar defs={filterDefs} values={values} onChange={setValue} onClear={clear} activeCount={activeCount} />
       </div>
 
@@ -152,12 +169,12 @@ export function Records() {
       {error && <ErrorMessage error={error} />}
       {book &&
         (filtered.length === 0 ? (
-          <p className="text-muted">No records match these filters.</p>
+          <p className="text-muted">{active.kind === 'season' && !types.has('regular') ? 'A floor is a regular-season record: switch Regular season on to see them.' : 'No records match these filters.'}</p>
         ) : active.kind !== 'matchup' ? (
           // safe: activeRows (and so `filtered`) are team-game records in this mode
-          <DataTable key={tableKey} columns={teamCols} rows={rank(filtered as TeamGameRecord[])} getRowKey={(r) => `${r.year}-${r.tier}-${r.week}-${r.memberId}`} pageSize={15} />
+          <DataTable key={tableKey} columns={teamCols} rows={rank(filtered as TeamGameRecord[])} getRowKey={rowKey} pageSize={15} />
         ) : (
-          <DataTable key={tableKey} columns={matchupCols} rows={rank(filtered as MatchupRecord[])} getRowKey={(r) => `${r.year}-${r.tier}-${r.week}-${r.teams[0]?.memberId ?? ''}`} pageSize={15} />
+          <DataTable key={tableKey} columns={matchupCols} rows={rank(filtered as MatchupRecord[])} getRowKey={rowKey} pageSize={15} />
         ))}
     </div>
   )

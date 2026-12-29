@@ -71,3 +71,39 @@ it('offers the highest score in a loss and the highest low scores', async () => 
   expect(select()).toHaveValue('highLow')
   await waitFor(() => expect(screen.getByText('Page 1 of', { exact: false })).toBeInTheDocument())
 })
+
+it('counts the regular season by default, and only the games switched on', async () => {
+  vi.stubGlobal('fetch', (url: string) => {
+    const body = FILES[url]
+    return Promise.resolve(
+      body === undefined
+        ? ({ ok: false, status: 404, json: async () => ({}) } as Response)
+        : ({ ok: true, status: 200, json: async () => body } as Response),
+    )
+  })
+  const show = (query: string) =>
+    render(
+      <MemoryRouter initialEntries={[`/records${query}`]}>
+        <Routes>
+          <Route path="records" element={<Records />} />
+        </Routes>
+      </MemoryRouter>,
+    )
+  // The When column says "Wk N" for a regular-season game and names the round otherwise.
+  const whens = () => screen.getAllByRole('row').slice(1).map((row) => row.lastElementChild?.textContent ?? '')
+
+  const first = show('')
+  await waitFor(() => expect(screen.getByText('Page 1 of', { exact: false })).toBeInTheDocument())
+  expect(whens().every((w) => /Wk \d+$/.test(w))).toBe(true)
+  first.unmount()
+
+  const post = show('?games=postseason')
+  await waitFor(() => expect(screen.getByText('Page 1 of', { exact: false })).toBeInTheDocument())
+  expect(screen.getByRole('button', { name: 'Postseason' })).toHaveAttribute('aria-pressed', 'true')
+  expect(whens().some((w) => /Wk \d+$/.test(w))).toBe(false)
+  post.unmount()
+
+  // A floor is a regular-season record: with the regular season off there are none, and it says why.
+  show('?record=highLow&games=postseason')
+  expect(await screen.findByText(/switch Regular season on/)).toBeInTheDocument()
+})
