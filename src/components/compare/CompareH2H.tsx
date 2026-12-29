@@ -39,7 +39,7 @@ function SeriesTiles({ h2h, series }: { h2h: H2HRecord; series: SeriesBreakdown 
     <dl className="grid grid-cols-2 gap-px border border-border bg-border sm:grid-cols-4">
       <Tile label="All-time" value={wl(h2h)} note={played(series.cup) ? `${pair} · incl. Cup ${wl(series.cup)}` : pair} />
       <Tile label="Regular season" value={played(series.regular) ? wl(series.regular) : '—'} note={pair} />
-      <Tile label="Playoffs" value={played(series.playoffs) ? wl(series.playoffs) : '—'} note={pair} />
+      <Tile label="Postseason" value={played(series.postseason) ? wl(series.postseason) : '—'} note={pair} />
       <Tile label="Avg score" value={averages ? `${averages[0].toFixed(1)}–${averages[1].toFixed(1)}` : '—'} note={pair} />
       <Tile label="Streak" value={streak ? `${teamAbbr(streak.memberId)} W${streak.length}` : '—'} note={streak ? undefined : 'Last game tied'} />
       <Tile label="Last met" value={lastResult ?? '—'} note={last && when(last)} />
@@ -73,7 +73,7 @@ function Meetings({ h2h }: { h2h: H2HRecord }) {
             <tr key={`${m.year}-${m.tier}-${m.week}`} className="hover:bg-surface-2">
               <td className="px-3 py-2 tabular-nums">
                 {when(m)}
-                {m.isPlayoff && <span className="ml-2 text-[10px] font-bold uppercase tracking-wide text-notable">Playoff</span>}
+                {m.isPlayoff && <span className="ml-2 text-[10px] font-bold uppercase tracking-wide text-notable">Postseason</span>}
               </td>
               <td className="px-3 py-2">
                 {/* A Cup game between teams that didn't also meet in their league has no one league. */}

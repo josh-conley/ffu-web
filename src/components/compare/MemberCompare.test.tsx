@@ -87,7 +87,7 @@ it('lays both careers out year by year, with the pair\'s games each year', () =>
 it('breaks the series down, newest meeting first', () => {
   renderCompare()
   expect(screen.getByText('All-time', { selector: 'dt' }).nextElementSibling).toHaveTextContent('2–1')
-  expect(screen.getByText('Playoffs', { selector: 'dt' }).nextElementSibling).toHaveTextContent('1–0')
+  expect(screen.getByText('Postseason', { selector: 'dt' }).nextElementSibling).toHaveTextContent('1–0')
   const meetings = screen.getByRole('table', { name: 'Every meeting' })
   expect(within(meetings).getAllByRole('row')[1]).toHaveTextContent('2024')
 })

@@ -9,10 +9,10 @@ describe('seriesLineText', () => {
     expect(seriesLineText({ standing, lastMet: meeting })).toBe('STA leads 4–2 · last met 2024 Wk 9')
   })
 
-  it('calls a playoff meeting the playoffs, and a level series tied (ties counted)', () => {
+  it('calls a postseason meeting the postseason, and a level series tied (ties counted)', () => {
     const standing = { meetings: 5, leaderWins: 2, trailerWins: 2, ties: 1 }
     expect(seriesLineText({ standing, lastMet: { ...meeting, week: 16, isPlayoff: true } })).toBe(
-      'Series tied 2–2–1 · last met in the 2024 playoffs',
+      'Series tied 2–2–1 · last met in the 2024 postseason',
     )
   })
 })

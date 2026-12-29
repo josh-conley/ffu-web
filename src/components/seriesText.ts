@@ -17,20 +17,21 @@ export function seriesHeadline(s: SeriesStanding): string {
 }
 
 /**
- * When a meeting was, naming the round for a Cup or playoff game: "2025 Wk 7", "2024 Championship",
+ * When a meeting was, naming the round for a Cup or postseason game: "2025 Wk 7", "2024 Championship",
  * "2026 Cup Round of 18". `weekSep` sits between year and week ("2025 · Wk 7" in the Compare table).
  */
 export function meetingWhen(m: H2HMeeting, weekSep = ' '): string {
   if (m.cup) return `${m.year} Cup ${m.cup.round}`
-  return m.isPlayoff ? `${m.year} ${m.round ?? 'Playoffs'}` : `${m.year}${weekSep}Wk ${m.week}`
+  return m.isPlayoff ? `${m.year} ${m.round ?? 'Postseason'}` : `${m.year}${weekSep}Wk ${m.week}`
 }
 
 function lastMetText(m: H2HMeeting): string {
   if (m.cup) return `last met in the ${m.year} Cup`
-  return m.isPlayoff ? `last met in the ${m.year} playoffs` : `last met ${m.year} Wk ${m.week}`
+  // "Postseason", not "playoffs": a Toilet Bowl meeting is in the postseason but not the playoffs.
+  return m.isPlayoff ? `last met in the ${m.year} postseason` : `last met ${m.year} Wk ${m.week}`
 }
 
-/** A matchup card's series line: "STA leads 4–2 · last met in the 2024 playoffs". */
+/** A matchup card's series line: "STA leads 4–2 · last met in the 2024 postseason". */
 export function seriesLineText({ standing, lastMet }: SeriesPreview): string {
   const lead = standing.leaderId ? `${teamAbbr(standing.leaderId)} leads ${seriesScore(standing)}` : `Series tied ${seriesScore(standing)}`
   return `${lead} · ${lastMetText(lastMet)}`

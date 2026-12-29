@@ -41,7 +41,7 @@ describe('MatchupCard', () => {
     }
     expect(screen.getByText('42.50')).toHaveClass('font-semibold')
     expect(screen.getByText('0.00')).not.toHaveClass('font-semibold')
-    expect(screen.getByText('STA leads 4–2 · last met in the 2024 playoffs')).toBeInTheDocument()
+    expect(screen.getByText('STA leads 4–2 · last met in the 2024 postseason')).toBeInTheDocument()
   })
 
   it('shows no series line for a first meeting', () => {
