@@ -223,13 +223,3 @@ export function tierStakes(kind: BracketKind, game: BracketGame): TierStakes | n
   if (game.placement && game.label === placement[2]) return { move, who: kind === 'playoffs' ? 'winner' : 'loser' }
   return null
 }
-
-/** The teams a game has moved so far: its winner or loser once it's final, or both once they're known. */
-export function movedBy(kind: BracketKind, game: BracketGame): string[] {
-  const stakes = tierStakes(kind, game)
-  const teams = game.sides.filter(isBracketTeam).map((s) => s.memberId)
-  if (!stakes) return []
-  if (stakes.who === 'both') return teams
-  if (game.status !== 'final' || game.winnerId === undefined) return []
-  return teams.filter((id) => (stakes.who === 'winner' ? id === game.winnerId : id !== game.winnerId))
-}

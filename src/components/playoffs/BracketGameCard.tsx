@@ -28,11 +28,9 @@ function Detail({ memberId, facts }: { memberId: string; facts: TeamFacts }) {
   return parts.length > 0 ? <span className="font-mono text-[11px] font-normal leading-tight text-muted">{parts.join(' · ')}</span> : undefined
 }
 
-export function TeamRow({ side, tier, year, facts, tone, score, plain, moved }: {
+export function TeamRow({ side, tier, year, facts, tone, score, plain }: {
   side: BracketSide
   tier: Tier
-  /** Its result here has moved it up a league (a green tag by its score) or down (red). */
-  moved?: TierStakes['move'] | undefined
   year: string
   facts: TeamFacts
   tone: Tone
@@ -53,7 +51,6 @@ export function TeamRow({ side, tier, year, facts, tone, score, plain, moved }: 
       <TeamLink ffuId={side.memberId} logoSize={22} tight plain={plain} detail={<Detail memberId={side.memberId} facts={facts} />} className="min-w-0 flex-1 gap-2">
         <span className="truncate leading-tight">{nameForYear(side.memberId, year) ?? side.memberId}</span>
       </TeamLink>
-      {moved && <MovedTag move={moved} />}
       {tone === 'won' && <FaCheck aria-label="won" className="shrink-0 text-xs text-positive" />}
       {score !== undefined && <span className={`shrink-0 font-mono tabular-nums ${tone === 'won' ? 'font-bold' : ''}`}>{formatPoints(score)}</span>}
     </div>
@@ -65,14 +62,13 @@ function toneOf(game: BracketGame, side: BracketSide): Tone {
   return side.memberId === game.winnerId ? 'won' : 'lost'
 }
 
-const EMPTY: ReadonlySet<string> = new Set()
-
 const MOVE = {
-  promotion: { verb: 'promoted', tag: 'Promoted', icon: FaArrowUp, tone: 'text-positive', edge: 'border-positive' },
-  relegation: { verb: 'relegated', tag: 'Relegated', icon: FaArrowDown, tone: 'text-negative', edge: 'border-negative' },
+  promotion: { verb: 'promoted', icon: FaArrowUp, tone: 'text-positive' },
+  relegation: { verb: 'relegated', icon: FaArrowDown, tone: 'text-negative' },
 } as const
 
-/** Under a game that moves teams between leagues: who goes up (green) or down (red). */
+/** Under a game that moves teams between leagues: who goes up (green) or down (red). The only place
+ *  it's said: a Promoted/Relegated tag by each team's score repeated it (Josh, 2026-12-29). */
 function StakesNote({ stakes }: { stakes: TierStakes }) {
   const { verb, icon: Icon, tone } = MOVE[stakes.move]
   const text = stakes.who === 'both' ? `Both ${verb}` : `${stakes.who === 'winner' ? 'Winner' : 'Loser'} is ${verb}`
@@ -82,12 +78,6 @@ function StakesNote({ stakes }: { stakes: TierStakes }) {
       {text}
     </p>
   )
-}
-
-/** By a team's score once a game has moved it: Promoted / Relegated. */
-function MovedTag({ move }: { move: TierStakes['move'] }) {
-  const { tag, tone, edge } = MOVE[move]
-  return <span className={`shrink-0 border px-1 text-[9px] font-bold uppercase ${edge} ${tone}`}>{tag}</span>
 }
 
 /** Where the game stands, at the strip's right: a pulsing dot while it's on. */
@@ -107,7 +97,7 @@ const nameOf = (side: BracketSide, year: string) => (isBracketTeam(side) ? (name
  *  (outlining the round being played too was a frame too many, Josh 2026-12-22). */
 const frameOf = (tier: Tier, championship: boolean) => (championship ? `border-2 ${LEAGUE_STYLES[tier].border}` : 'border border-border')
 
-export function BracketGameCard({ game, tier, year, facts, championship, stakes = null, moved = EMPTY, onOpen }: {
+export function BracketGameCard({ game, tier, year, facts, championship, stakes = null, onOpen }: {
   game: BracketGame
   tier: Tier
   year: string
@@ -116,8 +106,6 @@ export function BracketGameCard({ game, tier, year, facts, championship, stakes 
   championship: boolean
   /** A game that moves teams between leagues: said under the teams (green up, red down). */
   stakes?: TierStakes | null
-  /** The teams it has moved so far. */
-  moved?: ReadonlySet<string>
   onOpen?: (() => void) | undefined
 }) {
   const scored = game.status !== 'upcoming'
@@ -142,7 +130,6 @@ export function BracketGameCard({ game, tier, year, facts, championship, stakes 
             tone={toneOf(game, side)}
             score={scored && isBracketTeam(side) ? (side.score ?? 0) : undefined}
             plain={onOpen !== undefined}
-            moved={stakes && isBracketTeam(side) && moved.has(side.memberId) ? stakes.move : undefined}
           />
         ))}
       </div>

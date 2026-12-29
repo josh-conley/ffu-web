@@ -1,7 +1,7 @@
 import { Fragment, type ReactNode } from 'react'
 import { FaToilet, FaTrophy } from 'react-icons/fa'
 import { canBePromoted, canBeRelegated, type Tier } from '@/config'
-import { movedBy, tierStakes, type BracketGame, type BracketKind, type BracketRound, type BracketTeam, type PlayoffBracket } from '@/selectors'
+import { tierStakes, type BracketGame, type BracketKind, type BracketRound, type BracketTeam, type PlayoffBracket } from '@/selectors'
 import { LEAGUE_STYLES } from '../leagues'
 import { BracketGameCard, TeamRow, type TeamFacts } from './BracketGameCard'
 
@@ -104,7 +104,6 @@ export function LeagueBracket({ bracket, tier, year, facts, canOpen, onOpen }: {
   // Promotion out of the playoffs (a league with one above: not Premier), relegation out of the toilet
   // bowl (a league with one below: not National).
   const moves = bracket.kind === 'playoffs' ? canBePromoted(tier) : canBeRelegated(tier)
-  const moved = new Set(moves ? bracket.rounds.flatMap((r) => r.games.flatMap((g) => movedBy(bracket.kind, g))) : [])
   const card = (game: BracketGame, c: number) => (
     <BracketGameCard
       game={game}
@@ -113,7 +112,6 @@ export function LeagueBracket({ bracket, tier, year, facts, canOpen, onOpen }: {
       facts={facts}
       championship={bracket.kind === 'playoffs' && c === last && !game.placement}
       stakes={moves ? tierStakes(bracket.kind, game) : null}
-      moved={moved}
       onOpen={canOpen(game) ? () => onOpen(game) : undefined}
     />
   )

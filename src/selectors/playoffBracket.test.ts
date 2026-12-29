@@ -1,4 +1,4 @@
-import { isBracketTeam, leagueBrackets, movedBy, tierStakes, type BracketGame, type BracketSide, type PlayoffWeek } from './playoffBracket'
+import { isBracketTeam, leagueBrackets, tierStakes, type BracketGame, type BracketSide, type PlayoffWeek } from './playoffBracket'
 import type { SeedRow } from './playoffSeeding'
 
 // Twelve seeds, team `t<seed>`; regular-season points fall with the seed unless a test says otherwise.
@@ -125,8 +125,6 @@ describe('promotion and relegation', () => {
       ['Championship', { move: 'promotion', who: 'both' }],
       ['3rd Place', { move: 'promotion', who: 'winner' }],
     ])
-    const up = brackets.playoffs.rounds.flatMap((r) => r.games.flatMap((g) => movedBy('playoffs', g)))
-    expect(new Set(up)).toEqual(new Set(['t1', 't4', 't6']))
   })
 
   it('relegates both teams in the Last Place game (the semifinal losers) and the 9th Place loser', () => {
@@ -134,12 +132,5 @@ describe('promotion and relegation', () => {
       ['Last Place', { move: 'relegation', who: 'both' }],
       ['9th Place', { move: 'relegation', who: 'loser' }],
     ])
-    const down = brackets.toilet.rounds.flatMap((r) => r.games.flatMap((g) => movedBy('toilet', g)))
-    expect(new Set(down)).toEqual(new Set(['t7', 't11', 't12']))
-  })
-
-  it('names nobody before a winner-or-loser game is final', () => {
-    const { playoffs } = leagueBrackets(SEEDS, [wk15, wk16, week(17, { 2: 80, 6: 90 }, false)], 15)
-    expect(playoffs.rounds[2]!.games.filter((g) => g.placement).flatMap((g) => movedBy('playoffs', g))).toEqual([])
   })
 })
