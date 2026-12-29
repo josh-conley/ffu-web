@@ -102,8 +102,11 @@ site's only back end, see its README),
 **Around the Union** (route `/around-the-union` — the FFUN newsletter's page-2 panel: last
 completed week's top 3 scorers across all leagues + the league points/PPG race, framed as one
 screenshot-ready block), and **Stats** (route `/stats`,
-formerly "Leaderboard" — the big career-stats table: league scope + filters, column show/hide + drag
-reorder, full-bleed/sticky Team column, FA icons). Also in the Stats & More menu: **UPR Explorer**
+formerly "Leaderboard" — the big career-stats table: league scope + filters, Regular season /
+Postseason / FFU Cup toggles, column show/hide + drag reorder, full-bleed/sticky Team column, FA icons).
+**Game types** (regular season; postseason = playoffs + placement games + Toilet Bowl; Cup) are
+defined once in `selectors/gameTypes.ts`; stats count the regular season unless a page's toggles
+say otherwise (DECISIONS 2026-12-29). Also in the Stats & More menu: **UPR Explorer**
 (`/upr-explorer`, every team-season's UPR through a chosen week, with the live season ranked
 against history), **Builds**
 (`/builds`, roster-construction stats by draft), **Milestone Watch** (`/milestones`), **ADP

@@ -5,6 +5,46 @@ re-litigated. Newest first. Keep each entry to what was decided, why, and what i
 
 ---
 
+## 2026-12-29 — Game types: regular season, postseason, Cup; stats count the regular season
+
+**Decision (Josh).** Three kinds of game, defined once in `selectors/gameTypes.ts`:
+- **Regular season**: weeks 1–14 (13 in the ESPN era), every game that isn't `isPlayoff`.
+- **Postseason**: every `isPlayoff` game. It has three parts: the **Playoffs** (the championship
+  bracket), the **placement games** (3rd/5th/7th/9th Place) and the **Toilet Bowl** (consolation
+  bracket + Last Place). "Playoffs" means the championship bracket only, never the whole postseason.
+- **FFU Cup**: its own kind (the Cup rules of 2026-10-26 stand).
+
+Record, W-L, PF, PA, win %, high/low game, lineup efficiency and the Records page count the
+**regular season by default**. Members (and Compare, the team modal) keep that default. Stats and
+Records get on/off toggles for the three (`?games=`, the default being no param; the last one on
+stays on). On Stats, a column that belongs to one kind shows dashes while it's off: Avg UPR
+(regular), Playoff Rec (postseason), Cup / Best Cup (Cup). Finishes, titles and Playoff Apps are
+season results and always show. Winnings split by kind: placings are postseason money, Cup purses
+Cup money, every other prize regular-season money.
+
+**Playoff Rec** is counted from the games: the playoffs plus the 3rd and 5th Place games (Josh's
+pick). It replaces the old site's placement→record lookup (1st→2-0, 3rd→1-2…), which ignored the
+games actually played and gave records that can't happen (a 3rd-place finisher won the 3rd Place
+game, so it was never 1-2).
+
+**Why.** "Playoffs" had been used for the whole postseason, so stats disagreed about it: W-L, PF
+and UPR were regular season only, while high/low, Lineup Eff, Records and Compare's "Playoffs"
+split also counted Toilet Bowl games.
+
+**Details / constraints.**
+- Game types are read from the round name before the `bracket` field: ESPN 2018–20 file the
+  5th Place game (a two-week game then) under `championship`.
+- With the regular season counted, the regular season's W-L-T/PF/PA are still Sleeper's stored totals.
+  Postseason and Cup games add to them from the games.
+- A Cup game that is also the pair's league game that week is one game (2026-10-26): counted once
+  when the regular season is on, as a Cup game when it isn't. A Cup game against someone else
+  is a second game the same week, with the same score: it adds a result and its points. On
+  single-game leaderboards and in Lineup Eff a team-week counts once.
+- On a one-league view, a Cup game against another league counts for this league's team alone.
+- Records' floors (Highest Low Scores) are a regular-season measure: none with it off.
+- Head-to-head (Rivals, Compare, series lines) still counts every meeting; Compare's split
+  reads Regular season / Postseason / Cup.
+
 ## 2026-12-22 — The Empire league is the /empire section, walled off from FFU
 
 The FFU Empire League (a 12-team Sleeper dynasty, Josh's other league) had its own site, built as a
