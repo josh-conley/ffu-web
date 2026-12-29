@@ -38,7 +38,8 @@ export interface WinLoss {
 /** The head-to-head series, broken down. Every meeting is from member `a`'s side. */
 export interface SeriesBreakdown {
   regular: WinLoss
-  playoffs: WinLoss
+  /** Every postseason meeting: the playoffs, placement games and the Toilet Bowl (see gameTypes). */
+  postseason: WinLoss
   /** FFU Cup games, including any that were also a league game between them that week. */
   cup: WinLoss
   /** Average score per meeting: a's, then b's. Undefined if they have never met. */
@@ -61,7 +62,7 @@ export interface SeasonSide {
   /** Regular-season standing in their league. */
   rank: number
   upr: number | undefined
-  /** Their best and worst single-game score that season (playoffs included, as in a career). */
+  /** Their best and worst single-game score that season (the regular season's, as in a career). */
   highLow: { high: number; low: number } | undefined
 }
 
@@ -119,7 +120,7 @@ export function seriesBreakdown(record: H2HRecord): SeriesBreakdown {
     // League regular season only: a Cup game between teams that didn't also meet in their league
     // that week is in the all-time series and the Cup tally, not here.
     regular: tally(meetings.filter((m) => !m.isPlayoff && (m.cup === undefined || m.cup.leagueGame))),
-    playoffs: tally(meetings.filter((m) => m.isPlayoff)),
+    postseason: tally(meetings.filter((m) => m.isPlayoff)),
     cup: tally(meetings.filter((m) => m.cup !== undefined)),
     averages: n === 0 ? undefined : [record.pointsFor / n, record.pointsAgainst / n],
     biggestWins: [widest(meetings, 'W'), widest(meetings, 'L')],

@@ -2,6 +2,7 @@ import type { LeagueRosterSummary, SeasonData } from '@/data'
 import type { Tier } from '@/config/types'
 import { activeMemberIds, careerStats, careerFor, careerUpr, championshipTitles, currentLeague, membersByLeague, membersById } from './career'
 import { divisionWinnerIds } from './standings'
+import type { CupGame } from './cupHistory'
 import premier2024 from '../../public/data/2024/premier.json'
 
 const seasons: SeasonData[] = [
@@ -13,6 +14,7 @@ const seasons: SeasonData[] = [
       { memberId: 'b', record: { wins: 4, losses: 10, ties: 0 }, points: { for: 1200, against: 1450 }, finalPlacement: 8, promoted: false, relegated: false, divisionId: 1 },
     ],
     games: [
+      { week: 1, isPlayoff: false, participants: [{ memberId: 'a', score: 110 }, { memberId: 'b', score: 100 }] },
       { week: 16, isPlayoff: true, round: 'Championship', bracket: 'championship', participants: [{ memberId: 'a', score: 130 }, { memberId: 'b', score: 90 }] },
     ],
   },
@@ -66,25 +68,66 @@ describe('careerStats (synthetic)', () => {
     expect(a.playoffTiers).toEqual(['PREMIER']) // reached the 2023 Premier championship bracket
   })
 
-  it('derives the old-site career columns (playoff record, finishes, high/low, tier counts, avg rank)', () => {
+  it('derives the career columns (playoff record, finishes, high/low, tier counts, avg rank)', () => {
     const a = careerStats(seasons).get('a')!
-    // Playoff W-L via the placement map: 2023 1st → 2-0, 2024 2nd → 2-1.
-    expect({ w: a.playoffWins, l: a.playoffLosses }).toEqual({ w: 4, l: 1 })
+    // Playoff W-L from the games played: the 2023 Championship (2024 has none on file).
+    expect({ w: a.playoffWins, l: a.playoffLosses }).toEqual({ w: 1, l: 0 })
     expect(a.thirdPlaceFinishes).toBe(0)
     expect(a.lastPlaceFinishes).toBe(0)
-    // Only the 2023 championship game has scores for 'a' (130); 2024 had no games.
-    expect(a.careerHighGame).toBe(130)
-    expect(a.careerLowGame).toBe(130)
+    // The regular season by default: the week-1 110, not the Championship's 130.
+    expect(a.careerHighGame).toBe(110)
+    expect(a.careerLowGame).toBe(110)
     expect({ p: a.premierSeasons, m: a.mastersSeasons, n: a.nationalSeasons }).toEqual({ p: 2, m: 0, n: 0 })
     expect(a.averageSeasonRank).toBe(1.5) // placements 1 and 2
   })
 
-  it('credits playoff losers and a no-bracket placement correctly', () => {
+  it('credits a playoff loss from the game', () => {
     const b = careerStats(seasons).get('b')!
-    // 2023 finalPlacement 8 → outside the top-6 bracket → no playoff record.
-    expect({ w: b.playoffWins, l: b.playoffLosses }).toEqual({ w: 0, l: 0 })
-    expect(b.careerHighGame).toBe(90) // scored 90 in the 2023 game
+    expect({ w: b.playoffWins, l: b.playoffLosses }).toEqual({ w: 0, l: 1 })
+    expect(b.careerHighGame).toBe(100) // the regular-season game, not the Championship's 90
     expect(b.averageSeasonRank).toBe(8)
+  })
+})
+
+describe('careerStats by game type', () => {
+  const cup = (a: [string, number], b: [string, number], week = 6): CupGame => ({
+    year: '2023', round: 'Round of 36', week,
+    a: { ffuId: a[0], tier: 'PREMIER', score: a[1] },
+    b: { ffuId: b[0], tier: 'PREMIER', score: b[1] },
+  })
+
+  it('adds postseason games to the stored regular-season record and points', () => {
+    const a = careerStats(seasons, { types: new Set(['regular', 'postseason']) }).get('a')!
+    expect({ w: a.wins, l: a.losses, pf: a.pointsFor, pa: a.pointsAgainst }).toEqual({ w: 18, l: 11, pf: 3030, pa: 2790 })
+    expect([a.careerHighGame, a.careerLowGame]).toEqual([130, 110])
+  })
+
+  it('counts the postseason alone when the regular season is off', () => {
+    const a = careerStats(seasons, { types: new Set(['postseason']) }).get('a')!
+    expect({ w: a.wins, l: a.losses, pf: a.pointsFor }).toEqual({ w: 1, l: 0, pf: 130 })
+    expect(a.seasons).toBe(2) // seasons and finishes don't depend on the game types
+    expect(a.championships).toBe(1)
+  })
+
+  it('keeps the playoff record whatever the game types', () => {
+    const a = careerStats(seasons, { types: new Set(['cup']) }).get('a')!
+    expect({ w: a.playoffWins, l: a.playoffLosses }).toEqual({ w: 1, l: 0 })
+  })
+
+  it("adds Cup games, but a Cup game that is also the pair's league game only once", () => {
+    const cups = [cup(['a', 140], ['b', 120], 9), cup(['a', 110], ['b', 100], 1)] // week 1 is their league game
+    const both = careerStats(seasons, { types: new Set(['regular', 'cup']), cups }).get('a')!
+    expect({ w: both.wins, l: both.losses, pf: both.pointsFor }).toEqual({ w: 18, l: 11, pf: 3040 })
+    const cupOnly = careerStats(seasons, { types: new Set(['cup']), cups }).get('a')!
+    expect({ w: cupOnly.wins, l: cupOnly.losses, pf: cupOnly.pointsFor }).toEqual({ w: 2, l: 0, pf: 250 })
+    expect([cupOnly.careerHighGame, cupOnly.careerLowGame]).toEqual([140, 110])
+  })
+
+  it("on a one-league view, counts a Cup game for that league's team alone", () => {
+    const cross: CupGame = { ...cup(['a', 140], ['z', 120], 9), b: { ffuId: 'z', tier: 'NATIONAL', score: 120 } }
+    const career = careerStats(seasons, { types: new Set(['cup']), cups: [cross] })
+    expect(career.get('a')?.wins).toBe(1)
+    expect(career.has('z')).toBe(false)
   })
 })
 

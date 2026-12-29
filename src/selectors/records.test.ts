@@ -1,5 +1,8 @@
 import type { SeasonData } from '@/data'
 import { buildRecordBook, teamGameRecords } from './records'
+import type { CupGame } from './cupHistory'
+
+const ALL = new Set(['regular', 'postseason', 'cup'] as const)
 
 // Synthetic season with hand-picked scores so every leaderboard's ordering is checkable.
 const season: SeasonData = {
@@ -17,11 +20,31 @@ const season: SeasonData = {
 }
 
 describe('buildRecordBook', () => {
-  const book = buildRecordBook([season])
+  // Every type, so the Championship tie is in: the regular season alone is covered below.
+  const book = buildRecordBook([season], { types: ALL })
 
   it('ranks highest and lowest single-team games', () => {
     expect(book.highestGames[0]).toMatchObject({ memberId: 'a', score: 200 })
     expect(book.lowestGames[0]).toMatchObject({ memberId: 'b', score: 50 })
+  })
+
+  it('counts the regular season alone by default', () => {
+    const regular = buildRecordBook([season])
+    expect(regular.closestGames.map((m) => m.margin)).toEqual([1, 150]) // no Championship tie
+    expect(regular.highestGames.every((r) => r.type === 'regular')).toBe(true)
+  })
+
+  it("adds Cup games, a team's one score per week showing once on a single-game list", () => {
+    const cup: CupGame = { year: '2024', round: 'Round of 36', week: 1, a: { ffuId: 'a', tier: 'PREMIER', score: 200 }, b: { ffuId: 'z', tier: 'NATIONAL', score: 60 } }
+    const withCup = buildRecordBook([season], { types: new Set(['regular', 'cup']), cups: [cup] })
+    expect(withCup.highestGames.filter((r) => r.memberId === 'a' && r.score === 200)).toHaveLength(1)
+    expect(withCup.highestGames[0]?.type).toBe('regular') // the league game is kept
+    expect(withCup.biggestBlowouts.map((m) => [m.type, m.margin])).toEqual([
+      ['regular', 150],
+      ['cup', 140],
+      ['regular', 1],
+    ])
+    expect(withCup.biggestBlowouts[1]?.tiers).toEqual(['PREMIER', 'NATIONAL'])
   })
 
   it('ranks the highest scores in a loss, a tie not counting as one', () => {
@@ -41,7 +64,9 @@ describe('buildRecordBook', () => {
         { week: w, isPlayoff: false, participants: [{ memberId: 'c', score: 80 + w }, { memberId: 'd', score: 150 - w }] },
       ]),
     }
-    // `season` (2024) has only three weeks, so its floors don't count.
+    // `season` (2024) has only three weeks, so its floors don't count; with the regular season
+    // off there are none.
+    expect(buildRecordBook([season, full], { types: new Set(['postseason']) }).highestFloors).toEqual([])
     expect(buildRecordBook([season, full]).highestFloors.map((r) => [r.memberId, r.score, r.week])).toEqual([
       ['d', 136, 14],
       ['a', 101, 1],
@@ -63,15 +88,15 @@ describe('buildRecordBook', () => {
 
   it('carries context (year/tier/week/round/opponent)', () => {
     const top = book.highestGames[0]
-    expect(top).toMatchObject({ year: '2024', tier: 'PREMIER', week: 1, isPlayoff: false, opponentId: 'b' })
-    expect(book.biggestBlowouts.find((m) => m.isPlayoff)?.round).toBe('Championship')
+    expect(top).toMatchObject({ year: '2024', tier: 'PREMIER', week: 1, type: 'regular', opponentId: 'b' })
+    expect(book.biggestBlowouts.find((m) => m.type === 'postseason')?.round).toBe('Championship')
   })
 
   it('caps each list when a limit is given', () => {
-    expect(buildRecordBook([season], 1).highestGames).toHaveLength(1)
+    expect(buildRecordBook([season], { limit: 1 }).highestGames).toHaveLength(1)
   })
 
   it('emits two team-game records per game', () => {
-    expect(teamGameRecords([season])).toHaveLength(season.games.length * 2)
+    expect(teamGameRecords([season], ALL)).toHaveLength(season.games.length * 2)
   })
 })

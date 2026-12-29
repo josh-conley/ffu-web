@@ -1,6 +1,7 @@
 import type { Game, SeasonData, SeasonTeam, Tournament, TournamentRound } from '@/data'
 import type { Tier } from '@/config'
-import { careerWinnings, cupWinnerPurse, prizeRaceLeaders } from './prizes'
+import { careerWinnings, cupWinnerPurse, prizeRaceLeaders, winningsIn } from './prizes'
+import { REGULAR_SEASON } from './gameTypes'
 
 // `record` matters: divisionWinnerIds reads the stored regular-season record to pick division champs.
 const team = (memberId: string, finalPlacement: number, opts: { div?: number; w?: number; l?: number } = {}): SeasonTeam => ({
@@ -40,6 +41,14 @@ describe('careerWinnings — single tier (2021 Premier)', () => {
     // 440 champion + 40 division + 45 most points + 10×2 weekly = 545
     expect(w.get('a')?.total).toBe(545)
     expect(w.get('a')?.byTier.PREMIER).toBe(545)
+  })
+
+  it('splits winnings by the game type that earned them: placings are the postseason, the rest the regular season', () => {
+    expect(w.get('a')?.byTierType.PREMIER).toEqual({ postseason: 440, regular: 105 })
+    expect(winningsIn(w.get('a'), 'ALL', REGULAR_SEASON)).toBe(105)
+    expect(winningsIn(w.get('a'), 'PREMIER', new Set(['regular', 'postseason']))).toBe(545)
+    expect(winningsIn(w.get('a'), 'MASTERS', new Set(['regular', 'postseason']))).toBe(0)
+    expect(winningsIn(undefined, 'ALL', REGULAR_SEASON)).toBe(0)
   })
 
   it('pays runner-up and 3rd + their division title', () => {
@@ -158,6 +167,7 @@ describe('careerWinnings — FFU Cup (2026: $10 / $20 / $40 / $60 / $100)', () =
 
   it('credits Cup money to the league the team plays in', () => {
     expect(careerWinnings([premier(week1)], [knockout]).get('c')?.byTier.PREMIER).toBe(10)
+    expect(careerWinnings([premier(week1)], [knockout]).get('c')?.byTierType.PREMIER?.cup).toBe(10)
   })
 })
 

@@ -109,3 +109,45 @@ it('limits every stat to a span of years, and Reset all restores the full span',
   await waitFor(() => expect(screen.getByText(/Stats are all-time, across every league/)).toBeInTheDocument())
   expect(screen.getAllByRole('row').length).toBe(playedMembers.size + 1)
 })
+
+/** Every body cell's text in the column headed `header`. */
+function columnTexts(header: RegExp): string[] {
+  const headers = screen.getAllByRole('columnheader')
+  const index = headers.findIndex((h) => header.test(h.textContent ?? ''))
+  return screen.getAllByRole('row').slice(1).map((row) => row.querySelectorAll('td, th')[index]?.textContent ?? '')
+}
+
+it('counts the regular season by default, and the postseason once it is switched on', async () => {
+  stubFetch()
+  render(
+    <MemoryRouter>
+      <AllTimeStats />
+    </MemoryRouter>,
+  )
+  await waitFor(() => expect(screen.getByRole('columnheader', { name: /Avg UPR/ })).toBeInTheDocument())
+  const postseason = screen.getByRole('button', { name: 'Postseason' })
+  expect(postseason).toHaveAttribute('aria-pressed', 'false')
+  // Playoff Rec belongs to the postseason: dashes until it's on.
+  expect(columnTexts(/Playoff Rec/).every((t) => t === '—')).toBe(true)
+  const regularRecords = columnTexts(/^Record/)
+
+  await userEvent.click(postseason)
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Postseason' })).toHaveAttribute('aria-pressed', 'true'))
+  expect(columnTexts(/Playoff Rec/).some((t) => /^\d+-\d+$/.test(t))).toBe(true)
+  // Every team with a finished season played postseason games, so the records grow.
+  expect(columnTexts(/^Record/)).not.toEqual(regularRecords)
+})
+
+it("won't switch the last kind of game off", async () => {
+  stubFetch()
+  render(
+    <MemoryRouter>
+      <AllTimeStats />
+    </MemoryRouter>,
+  )
+  await waitFor(() => expect(screen.getByRole('columnheader', { name: /Avg UPR/ })).toBeInTheDocument())
+  const regular = screen.getByRole('button', { name: 'Regular season' })
+  await userEvent.click(regular)
+  expect(regular).toHaveAttribute('aria-pressed', 'true')
+  expect(regular).toHaveAttribute('aria-disabled', 'true')
+})

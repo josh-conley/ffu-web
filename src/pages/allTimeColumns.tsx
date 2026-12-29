@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { CUP_ACCENT, getMember } from '@/config'
 import type { Tier } from '@/config/types'
-import { cupFinish, cupRunRank, type CareerEfficiency, type CareerStats, type CupCareer, type SeasonFinish } from '@/selectors'
+import { cupFinish, cupRunRank, type CareerEfficiency, type CareerStats, type CupCareer, type GameTypes, type SeasonFinish } from '@/selectors'
 import type { Column } from '@/components/DataTable'
 import { CUP_HARDWARE, HARDWARE } from '@/components/hardware'
 import { LEAGUE_STYLES } from '@/components/leagues'
@@ -59,8 +59,19 @@ function identityColumns(): Column<CareerStats>[] {
     numCol('seasons', 'Seasons', (c) => c.seasons),
     { key: 'record', header: 'Record', align: 'right', sortValue: (c) => c.wins, render: (c) => `${c.wins}-${c.losses}${c.ties > 0 ? `-${c.ties}` : ''}` },
     numCol('winpct', 'Win%', (c) => c.winPct, (n) => `${(n * 100).toFixed(1)}%`),
-    { key: 'playoffRec', header: 'Playoff Rec', align: 'right', sortValue: (c) => c.playoffWins, render: (c) => (c.playoffWins || c.playoffLosses ? `${c.playoffWins}-${c.playoffLosses}` : dash) },
   ]
+}
+
+/** Playoff W-L from the games (the playoffs plus the 3rd/5th Place games); dashes with the postseason off. */
+function playoffRecColumn(counted: boolean): Column<CareerStats> {
+  return {
+    key: 'playoffRec',
+    header: 'Playoff Rec',
+    title: 'Won-lost in the playoffs and the 3rd and 5th Place games. Switch Postseason on to see it.',
+    align: 'right',
+    sortValue: (c) => (counted ? c.playoffWins : 0),
+    render: (c) => (counted && (c.playoffWins || c.playoffLosses) ? `${c.playoffWins}-${c.playoffLosses}` : dash),
+  }
 }
 
 function scoringColumns(): Column<CareerStats>[] {
@@ -136,7 +147,7 @@ function winningsColumn(winnings: Map<string, number>): Column<CareerStats> {
   return {
     key: 'winnings',
     header: 'Winnings',
-    title: 'Total prize money won: league placements, division titles, most points, weekly high scores, plus cross-union/cross-league prizes. Tracked from 2021 on (ESPN era had no prizes). During a season, weekly high scores count as each week is played; season-long prizes count once the regular season ends, placements after the playoffs.',
+    title: 'Prize money won from the games switched on: regular season (division titles, most points, weekly high scores, cross-union/cross-league prizes), postseason (league placements) and FFU Cup purses. Tracked from 2021 on (ESPN era had no prizes). During a season, weekly high scores count as each week is played; season-long prizes count once the regular season ends, placements after the playoffs.',
     align: 'right',
     sortValue: (c) => winnings.get(c.memberId) ?? 0,
     render: (c) => {
@@ -218,20 +229,29 @@ const DEFAULT_ORDER = [
   'cupTitles', 'cupBest',
 ]
 
+/**
+ * `types` are the games counted. A column that belongs to one kind of game shows dashes while that
+ * kind is off (Josh, 2026-12-29): Avg UPR the regular season's, Playoff Rec the postseason's, the
+ * Cup columns the Cup's. Finishes and titles are season results and always show. The record,
+ * points, high/low, Lineup Eff and Winnings arrive already counted over `types`.
+ */
 export function buildColumns(
   upr: Map<string, number>,
   eff: Map<string, CareerEfficiency>,
   winnings: Map<string, number>,
   cup: Map<string, CupCareer>,
+  types: GameTypes,
 ): Column<CareerStats>[] {
+  const shownUpr = types.has('regular') ? upr : new Map<string, number>()
   const all = [
     ...identityColumns(),
-    ...cupColumns(cup),
+    playoffRecColumn(types.has('postseason')),
+    ...cupColumns(types.has('cup') ? cup : new Map<string, CupCareer>()),
     ...scoringColumns(),
     ...finishColumns(),
     efficiencyColumn(eff),
     winningsColumn(winnings),
-    { key: 'upr', header: 'Avg UPR', align: 'right' as const, sortValue: (c: CareerStats) => upr.get(c.memberId) ?? 0, render: (c: CareerStats) => upr.get(c.memberId)?.toFixed(2) ?? dash },
+    { key: 'upr', header: 'Avg UPR', align: 'right' as const, sortValue: (c: CareerStats) => shownUpr.get(c.memberId) ?? 0, render: (c: CareerStats) => shownUpr.get(c.memberId)?.toFixed(2) ?? dash },
   ]
   const byKey = new Map(all.map((c) => [c.key, c]))
   return DEFAULT_ORDER.map((k) => byKey.get(k)).filter((c): c is Column<CareerStats> => Boolean(c))

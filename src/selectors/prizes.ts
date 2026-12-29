@@ -4,6 +4,7 @@ import type { SeasonData, Tournament } from '@/data'
 import { regularSeasonComplete, regularSeasonTotals, winnerOf, type TeamTotals } from './games'
 import { divisionWinnerIds } from './standings'
 import { resolveCupFrom, type ResolvedRound } from './tournament'
+import type { GameType, GameTypes } from './gameTypes'
 
 // Career prize winnings — DERIVED, never stored. The published payout amounts live in config
 // (config/prizes.ts); here we work out WHO won each category from the season's results and multiply
@@ -20,10 +21,22 @@ import { resolveCupFrom, type ResolvedRound } from './tournament'
 // Tie handling: when teams tie for a category (same high score, same floor, …) every tied team is
 // paid the full amount — mirroring how shared division pennants are credited. Rare; small effect.
 
-/** Total winnings for one member, plus a per-tier split so the Stats page can scope by league. */
+/**
+ * Total winnings for one member, split by league and by the game type that earned it, so the Stats
+ * page can scope to both: placings are the postseason's, Cup purses the Cup's, every other prize
+ * (division titles, weekly highs, the season-long and cross-union/league ones) the regular season's.
+ */
 export interface Winnings {
   total: number
   byTier: Partial<Record<Tier, number>>
+  byTierType: Partial<Record<Tier, Partial<Record<GameType, number>>>>
+}
+
+/** What a member won in one league ('ALL' = every league) from the game types given. */
+export function winningsIn(w: Winnings | undefined, league: Tier | 'ALL', types: GameTypes): number {
+  if (w === undefined) return 0
+  const tiers = league === 'ALL' ? Object.values(w.byTierType) : [w.byTierType[league]]
+  return tiers.reduce((sum, byType) => sum + [...types].reduce((s, t) => s + (byType?.[t] ?? 0), 0), 0)
 }
 
 interface Award {
@@ -150,28 +163,30 @@ export function prizeRaceLeaders(season: SeasonData): { settled: boolean; leader
   return { settled: regularSeasonComplete(season), leaders }
 }
 
-function add(result: Map<string, Winnings>, memberId: string, tier: Tier, amount: number): void {
-  const w = result.get(memberId) ?? { total: 0, byTier: {} }
+function add(result: Map<string, Winnings>, memberId: string, tier: Tier, type: GameType, amount: number): void {
+  const w = result.get(memberId) ?? { total: 0, byTier: {}, byTierType: {} }
   w.total += amount
   w.byTier[tier] = (w.byTier[tier] ?? 0) + amount
+  const byType = (w.byTierType[tier] ??= {})
+  byType[type] = (byType[type] ?? 0) + amount
   result.set(memberId, w)
 }
 
-/** Award `amount` (if offered) to every member in `memberIds`, attributed to `tier`. */
-function award(result: Map<string, Winnings>, memberIds: string[], tier: Tier, amount?: number): void {
+/** Award `amount` (if offered) to every member in `memberIds`, attributed to `tier` and `type`. */
+function award(result: Map<string, Winnings>, memberIds: string[], tier: Tier, type: GameType, amount?: number): void {
   if (!amount) return
-  for (const id of memberIds) add(result, id, tier, amount)
+  for (const id of memberIds) add(result, id, tier, type, amount)
 }
 
 function applyTierPrizes(result: Map<string, Winnings>, m: TierMetrics, sched: TierPrizeSchedule): void {
-  award(result, m.champion ? [m.champion] : [], m.tier, sched.champion)
-  award(result, m.runnerUp ? [m.runnerUp] : [], m.tier, sched.runnerUp)
-  award(result, m.third ? [m.third] : [], m.tier, sched.third)
-  award(result, m.divisionWinners, m.tier, sched.divisionChamp)
-  award(result, m.mostPoints.memberIds, m.tier, sched.mostPoints)
-  award(result, m.highestFloor.memberIds, m.tier, sched.highestFloor)
-  award(result, m.highestScoreInLoss.memberIds, m.tier, sched.highestScoreInLoss)
-  if (sched.weeklyHighScore) for (const wk of m.weekly) award(result, wk.memberIds, m.tier, sched.weeklyHighScore)
+  award(result, m.champion ? [m.champion] : [], m.tier, 'postseason', sched.champion)
+  award(result, m.runnerUp ? [m.runnerUp] : [], m.tier, 'postseason', sched.runnerUp)
+  award(result, m.third ? [m.third] : [], m.tier, 'postseason', sched.third)
+  award(result, m.divisionWinners, m.tier, 'regular', sched.divisionChamp)
+  award(result, m.mostPoints.memberIds, m.tier, 'regular', sched.mostPoints)
+  award(result, m.highestFloor.memberIds, m.tier, 'regular', sched.highestFloor)
+  award(result, m.highestScoreInLoss.memberIds, m.tier, 'regular', sched.highestScoreInLoss)
+  if (sched.weeklyHighScore) for (const wk of m.weekly) award(result, wk.memberIds, m.tier, 'regular', sched.weeklyHighScore)
 }
 
 /** Union-wide winners of a single-value category: the members holding the global max across tiers. */
@@ -190,7 +205,7 @@ function applyCrossUnion(result: Map<string, Winnings>, metrics: TierMetrics[], 
   const tierOf = tierOfMember(metrics)
   const pay = (ids: string[], amount?: number) => {
     if (!amount) return
-    for (const id of ids) add(result, id, tierOf.get(id) as Tier, amount)
+    for (const id of ids) add(result, id, tierOf.get(id) as Tier, 'regular', amount)
   }
   // A union-wide best is only decided once EVERY league's season is: with one still running, its
   // provisional (empty) awards would hand the prize to a finished league by default.
@@ -210,7 +225,7 @@ function applyCrossUnion(result: Map<string, Winnings>, metrics: TierMetrics[], 
 function applyCrossLeague(result: Map<string, Winnings>, metrics: TierMetrics[], sched: CrossLeagueSchedule): void {
   if (!sched.mostLeaguewidePoints || metrics.length === 0 || !metrics.every((m) => m.settled)) return
   const top = metrics.reduce((a, b) => (b.pointsSum > a.pointsSum ? b : a))
-  award(result, top.memberIds, top.tier, sched.mostLeaguewidePoints)
+  award(result, top.memberIds, top.tier, 'regular', sched.mostLeaguewidePoints)
 }
 
 /**
@@ -224,7 +239,7 @@ function applyCup(result: Map<string, Winnings>, tournament: Tournament, seasons
   if (!amounts) return
   for (const round of resolveCupFrom(tournament, seasons).rounds) {
     const amount = isCupRoundKey(round.key) ? amounts[round.key] : undefined
-    if (amount) for (const side of advancedOutOf(round)) add(result, side.memberId, side.tier, amount)
+    if (amount) for (const side of advancedOutOf(round)) add(result, side.memberId, side.tier, 'cup', amount)
   }
 }
 

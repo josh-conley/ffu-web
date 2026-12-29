@@ -1,24 +1,19 @@
 import type { LeagueRosterSummary, SeasonData, SeasonTeam } from '@/data'
 import type { Tier } from '@/config/types'
 import { divisionWinnerIds, winPct } from './standings'
-import { hasBeenPlayed, seasonHighLow } from './games'
+import { hasBeenPlayed } from './games'
 import { seasonUpr } from './upr'
+import type { CupGame } from './cupHistory'
+import { postseasonPart, REGULAR_SEASON, type GameTypes } from './gameTypes'
+import { teamGames, type TeamGame } from './typedGames'
 
-// Career aggregates per member across seasons (Members career view + All-Time Stats). Sums the
-// STORED Sleeper record/points (consistent with season display) and counts placements. The
-// regular-season seed is never involved here.
+// Career aggregates per member across seasons (Members career view + All-Time Stats). The record
+// and points count the regular season by default (see gameTypes): the regular season's are the
+// STORED Sleeper totals (consistent with season display); a postseason or Cup game's come from the
+// game. Placements are counted as they stand. The regular-season seed is never involved here.
 
 const TIER_ORDER: Tier[] = ['PREMIER', 'MASTERS', 'NATIONAL']
-
-// Old site's fixed placement→playoff-record map (top-6 bracket). Placements outside 1–6 → 0-0.
-const PLAYOFF_RECORD: Record<number, { wins: number; losses: number }> = {
-  1: { wins: 2, losses: 0 },
-  2: { wins: 2, losses: 1 },
-  3: { wins: 1, losses: 2 },
-  4: { wins: 1, losses: 2 },
-  5: { wins: 0, losses: 1 },
-  6: { wins: 0, losses: 1 },
-}
+const POSTSEASON: GameTypes = new Set(['postseason'])
 
 export interface SeasonFinish {
   year: string
@@ -43,13 +38,14 @@ export interface CareerStats {
   runnerUps: number // finalPlacement === 2
   thirdPlaceFinishes: number // finalPlacement === 3
   lastPlaceFinishes: number // finalPlacement === season size (came in last)
-  /** Playoff W-L by the old site's placement→record map (1→2-0, 2→2-1, 3/4→1-2, 5/6→0-1). */
+  /** Playoff W-L from the games: the playoffs proper plus the 3rd and 5th Place games (see
+   *  countsForPlayoffRecord), whatever game types the record counts. */
   playoffWins: number
   playoffLosses: number
-  playoffAppearances: number // reached the championship bracket
+  playoffAppearances: number // reached the playoffs (the championship bracket)
   /** Tier of each playoff (championship-bracket) appearance — for the by-league breakdown. */
   playoffTiers: Tier[]
-  /** Best (lowest) / worst single-game score across ALL games (incl. playoffs). */
+  /** Highest / lowest single-game score in the game types counted (default: the regular season). */
   careerHighGame: number | null
   careerLowGame: number | null
   /** Seasons played in each tier (the "Tiers" column). */
@@ -87,12 +83,12 @@ export function championshipTitles(c: CareerStats): TitleWin[] {
     .sort((a, b) => TIER_ORDER.indexOf(a.tier) - TIER_ORDER.indexOf(b.tier) || a.year.localeCompare(b.year))
 }
 
-/** Set of "year|tier" each member reached the championship bracket (vs consolation). */
+/** Set of "year|tier" each member reached the playoffs (the championship bracket). */
 function championshipBracketSeasons(seasons: SeasonData[]): Map<string, Set<string>> {
   const byMember = new Map<string, Set<string>>()
   for (const season of seasons) {
     for (const game of season.games) {
-      if (game.bracket !== 'championship') continue
+      if (postseasonPart(game) !== 'playoffs') continue
       for (const p of game.participants) {
         let set = byMember.get(p.memberId)
         if (set === undefined) {
@@ -139,7 +135,14 @@ export function emptyCareer(memberId: string): CareerStats {
   }
 }
 
-export function careerStats(seasons: SeasonData[]): Map<string, CareerStats> {
+export interface CareerOptions {
+  /** The game types the record, points and high/low game count. Default: the regular season. */
+  types?: GameTypes
+  /** The resolved Cup games (cupGames): needed only when `types` has the Cup. */
+  cups?: readonly CupGame[]
+}
+
+export function careerStats(seasons: SeasonData[], { types = REGULAR_SEASON, cups = [] }: CareerOptions = {}): Map<string, CareerStats> {
   const playoffSeasons = championshipBracketSeasons(seasons)
   const career = new Map<string, CareerStats>()
 
@@ -149,7 +152,6 @@ export function careerStats(seasons: SeasonData[]): Map<string, CareerStats> {
     // anyone's career record, and counting it would add a season, a tier-season and a 0-0 row to
     // all 36 members every September. It starts counting the week it has games.
     if (!hasBeenPlayed(season)) continue
-    const highLow = seasonHighLow(season)
     const pennants = divisionWinnerIds(season)
     for (const t of season.teams) {
       let c = career.get(t.memberId)
@@ -157,9 +159,10 @@ export function careerStats(seasons: SeasonData[]): Map<string, CareerStats> {
         c = emptyCareer(t.memberId)
         career.set(t.memberId, c)
       }
-      accumulateSeason(c, season, t, highLow.get(t.memberId), pennants.has(t.memberId))
+      accumulateSeason(c, season, t, pennants.has(t.memberId), types.has('regular'))
     }
   }
+  applyGames(career, seasons, types, cups)
 
   // The latest year PLAYED, not merely present: an unplayed season's file would otherwise make
   // `isActive` (lastYear === latestYear) false for everyone the moment it lands.
@@ -177,36 +180,57 @@ const TIER_FIELD = {
   NATIONAL: 'nationalSeasons',
 } as const
 
-/** Fold one team's season into its running career totals. */
-function accumulateSeason(
-  c: CareerStats,
-  season: SeasonData,
-  t: SeasonTeam,
-  highLow: { high: number; low: number } | undefined,
-  wonDivision: boolean,
-): void {
+/** Fold one team's season into its running career totals; its regular-season record if counted. */
+function accumulateSeason(c: CareerStats, season: SeasonData, t: SeasonTeam, wonDivision: boolean, regular: boolean): void {
   c.seasons += 1
-  c.wins += t.record.wins
-  c.losses += t.record.losses
-  c.ties += t.record.ties
-  c.pointsFor += t.points.for
-  c.pointsAgainst += t.points.against
+  if (regular) {
+    c.wins += t.record.wins
+    c.losses += t.record.losses
+    c.ties += t.record.ties
+    c.pointsFor += t.points.for
+    c.pointsAgainst += t.points.against
+  }
   c[TIER_FIELD[season.tier]] += 1
   const place = t.finalPlacement
   if (place === 1) c.championships += 1
   else if (place === 2) c.runnerUps += 1
   else if (place === 3) c.thirdPlaceFinishes += 1
   if (place !== undefined && place === season.teams.length) c.lastPlaceFinishes += 1
-  const playoff = place !== undefined ? PLAYOFF_RECORD[place] : undefined
-  if (playoff) {
-    c.playoffWins += playoff.wins
-    c.playoffLosses += playoff.losses
-  }
-  if (highLow) {
-    c.careerHighGame = c.careerHighGame === null ? highLow.high : Math.max(c.careerHighGame, highLow.high)
-    c.careerLowGame = c.careerLowGame === null ? highLow.low : Math.min(c.careerLowGame, highLow.low)
-  }
   c.finishes.push({ year: season.year, tier: season.tier, finalPlacement: place ?? null, seasonSize: season.teams.length, wonDivision })
+}
+
+/** Fold the games of the counted types into each career, and the playoff record (always counted). */
+function applyGames(career: Map<string, CareerStats>, seasons: SeasonData[], types: GameTypes, cups: readonly CupGame[]): void {
+  for (const g of teamGames(seasons, cups, types)) {
+    const c = career.get(g.memberId)
+    if (c) applyGame(c, g)
+  }
+  for (const g of teamGames(seasons, [], POSTSEASON)) {
+    const c = career.get(g.memberId)
+    if (c && g.playoffRecord) applyPlayoffGame(c, g)
+  }
+}
+
+/**
+ * Fold one game into a career: its score into the high/low game, and, for a postseason or Cup
+ * game, its result and points (the regular season's come from the stored totals).
+ */
+function applyGame(c: CareerStats, g: TeamGame): void {
+  c.careerHighGame = c.careerHighGame === null ? g.score : Math.max(c.careerHighGame, g.score)
+  c.careerLowGame = c.careerLowGame === null ? g.score : Math.min(c.careerLowGame, g.score)
+  if (g.type === 'regular') return
+  if (g.score > g.opponentScore) c.wins += 1
+  else if (g.score < g.opponentScore) c.losses += 1
+  else c.ties += 1
+  c.pointsFor += g.score
+  c.pointsAgainst += g.opponentScore
+}
+
+/** A playoff game's result. A tied score is settled on regular-season points, so it isn't a tie,
+ *  but the games don't carry that: it counts in neither column (none has happened). */
+function applyPlayoffGame(c: CareerStats, g: TeamGame): void {
+  if (g.score > g.opponentScore) c.playoffWins += 1
+  else if (g.score < g.opponentScore) c.playoffLosses += 1
 }
 
 /** Fill the derived fields once a member's per-season totals are accumulated. */

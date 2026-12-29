@@ -22,9 +22,9 @@ const seasons = [
 describe('seriesBreakdown', () => {
   const s = seriesBreakdown(headToHead(seasons, [], 'a', 'b'))
 
-  it('splits the series into regular season and playoffs', () => {
+  it('splits the series into regular season and postseason', () => {
     expect(s.regular).toEqual({ wins: 1, losses: 3, ties: 0 })
-    expect(s.playoffs).toEqual({ wins: 1, losses: 0, ties: 0 })
+    expect(s.postseason).toEqual({ wins: 1, losses: 0, ties: 0 })
   })
 
   it('finds each side\'s widest win over the other', () => {

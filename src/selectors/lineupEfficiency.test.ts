@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { PlayerMap, SeasonLineups, TeamLineup } from '@/data'
 import { careerEfficiency, optimalPoints, seasonEfficiency } from './lineupEfficiency'
+import { teamWeekKey } from './typedGames'
 
 const PLAYERS: PlayerMap = {
   qb1: { name: 'QB One', position: 'QB' },
@@ -106,5 +107,15 @@ describe('careerEfficiency', () => {
     expect(career.lost).toBe(12)
     expect(career.efficiency).toBeCloseTo(120 / 132)
     expect(career.lostPerGame).toBe(6)
+  })
+
+  it('counts only the team-weeks given', () => {
+    const lineups = season([
+      { week: 1, teams: [team('m1', [['qb1', 20], ['rb1', 15], ['rb2', 2], ['wr1', 10], ['te1', 8], ['BUF', 5]], [['rb3', 14]])] },
+      { week: 15, teams: [team('m1', [['qb1', 10], ['rb1', 10], ['rb2', 10], ['wr1', 10], ['te1', 10], ['BUF', 10]], [])] },
+    ])
+    const regular = careerEfficiency([lineups], PLAYERS, new Set([teamWeekKey(lineups.year, lineups.tier, 1, 'm1')])).get('m1')!
+    expect({ games: regular.games, actual: regular.actual, optimal: regular.optimal }).toEqual({ games: 1, actual: 60, optimal: 72 })
+    expect(careerEfficiency([lineups], PLAYERS, new Set()).has('m1')).toBe(false)
   })
 })

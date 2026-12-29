@@ -185,10 +185,11 @@ export function runningRecords(season: Pick<SeasonData, 'games'>): Map<string, M
   return result
 }
 
-/** Per-member high/low single-game score across ALL of a season's games (incl. playoffs). */
+/** Per-member high/low single-game score of a season's regular season (the default, see gameTypes). */
 export function seasonHighLow(season: SeasonData): Map<string, { high: number; low: number }> {
   const out = new Map<string, { high: number; low: number }>()
   for (const game of season.games) {
+    if (game.isPlayoff) continue
     for (const p of game.participants) {
       const cur = out.get(p.memberId)
       if (cur === undefined) out.set(p.memberId, { high: p.score, low: p.score })
