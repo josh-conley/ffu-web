@@ -20,7 +20,9 @@ Records get on/off toggles for the three (`?games=`, the default being no param;
 stays on). On Stats, a column that belongs to one kind shows dashes while it's off: Avg UPR
 (regular), Playoff Rec (postseason), Cup / Best Cup (Cup). Finishes, titles and Playoff Apps are
 season results and always show. Winnings split by kind: placings are postseason money, Cup purses
-Cup money, every other prize regular-season money.
+Cup money, every other prize regular-season money. Members keeps the full career total (Josh): the
+regular-season default there would leave a member's title money out, so the Stats default and the
+Members figure differ on purpose.
 
 **Playoff Rec** is counted from the games: the playoffs plus the 3rd and 5th Place games (Josh's
 pick). It replaces the old site's placement→record lookup (1st→2-0, 3rd→1-2…), which ignored the
