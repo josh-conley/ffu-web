@@ -28,8 +28,8 @@ describe('nav structure', () => {
     expect(new Set(paths).size).toBe(paths.length)
     // The Cup has its own top-level slot (2026-08-21), not a menu entry.
     expect(paths).toContain('/cup')
-    // 17 FFU pages + the Empire section's 6.
-    expect(paths).toHaveLength(23)
+    // 18 FFU pages + the Empire section's 6.
+    expect(paths).toHaveLength(24)
   })
 
   it('puts a new page in the menu rather than an eighth slot in the bar', () => {
@@ -44,6 +44,7 @@ describe('nav structure', () => {
     expect(group.items.map((i) => i.to)).toContain('/upr-explorer')
     expect(group.items.map((i) => i.to)).toContain('/playoff-machine')
     expect(group.items.map((i) => i.to)).toContain('/playoff-odds')
+    expect(group.items.map((i) => i.to)).toContain('/all-play')
   })
 
   it("has a single dropdown for FFU's pages, so no one has to guess which menu a page is under", () => {

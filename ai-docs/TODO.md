@@ -614,6 +614,24 @@ the site already loads; nothing stored.
       Name-matching them is possible but ambiguous for shared names; not done.
 - [ ] Not built: jumping to a player's row from a box score or draft board (e.g. `/players?q=<name>`).
 
+## All-Play H2H — new page
+
+Built 2026-12-29. Route `/all-play`, in the Stats & More menu. Pure selector
+(`src/selectors/allPlay.ts`) over the season files' regular-season games; nothing stored. See
+DECISIONS 2026-12-29 for the all-play definition.
+
+- [x] **Filters:** year (All time or one season) and league (All leagues or one tier), both in the
+      URL (`?year=&league=`), defaulting to the newest year + Premier. A league that did not exist
+      in the chosen year clamps to Premier.
+- [x] **Weekly-score comparison:** row vs column = weeks both teams scored in the same year/week,
+      higher score winning, ties counted, playoffs and the Cup excluded. All leagues pools all
+      tiers into one grid, including cross-league pairs. Reuses `weeklyScoreMaps` from
+      `pairRecords.ts`, the map behind Compare's every-week series.
+- [x] **Grid:** 65 teams at the widest scope (All time + All leagues) — horizontally scrollable
+      with a pinned team column, abbreviation column headers (full name as accessible name/tooltip),
+      current names for all-time and season names for a single year, dash for no shared week and the
+      diagonal.
+
 ## Housekeeping
 
 - [x] **Division sources are tracked (2026-09-23).** The divisions supplement and the two ESPN

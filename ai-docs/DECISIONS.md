@@ -5,6 +5,31 @@ re-litigated. Newest first. Keep each entry to what was decided, why, and what i
 
 ---
 
+## 2026-12-29 — All-Play H2H: every team against every other, from weekly scores
+
+**Decision.** A new page at `/all-play` (Stats & More menu) shows an all-play head-to-head
+grid. Filters choose a **year** (All time or one season) and a **league** (All leagues or one
+tier); the grid lists only teams that appear in those scoped seasons.
+
+- **A cell is the row team's record against the column team**, counted week by week from their
+  regular-season scores, whether or not they actually played each other. A pair is compared only
+  in weeks both teams have a score in the same year and week.
+- **All leagues pools the tiers.** In a cross-league scope, teams from different tiers are compared
+  in the same week (the Union's all-play record), not just within their own league.
+- **Regular season only.** Playoff/postseason weeks and the FFU Cup are left out: not every team
+  plays them, while every team has one regular-season score each week. A pair with no shared week
+  shows a dash, as does the diagonal.
+- **One derivation.** `src/selectors/allPlay.ts` reuses `weeklyScoreMaps` from
+  `pairRecords.ts` (the same weekly-score map behind Compare's every-week series), so the all-play
+  page and Compare can't disagree about who outscored whom in a week.
+- **Filters clamp like the season pages.** Defaults are the newest season and Premier; a URL
+  naming a tier that did not exist that year falls back to Premier, and All time / All leagues stay
+  in the URL as `year=ALL` / `league=ALL`.
+
+**Why.** The old site had a real-meeting H2H matrix, not all-play; a weekly-score grid answers
+"who has actually been better?" across seasons and tiers, and the existing weekly-series selector
+already defined the weekly comparison.
+
 ## 2026-12-29 — Game types: regular season, postseason, Cup; stats count the regular season
 
 **Decision (Josh).** Three kinds of game, defined once in `selectors/gameTypes.ts`:

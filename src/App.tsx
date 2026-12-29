@@ -26,6 +26,7 @@ const RosterBuildStats = lazy(() =>
 const DraftMarket = lazy(() => import('@/pages/DraftMarket').then((m) => ({ default: m.DraftMarket })))
 const Players = lazy(() => import('@/pages/Players').then((m) => ({ default: m.Players })))
 const UprExplorer = lazy(() => import('@/pages/UprExplorer').then((m) => ({ default: m.UprExplorer })))
+const AllPlayH2H = lazy(() => import('@/pages/AllPlayH2H').then((m) => ({ default: m.AllPlayH2H })))
 const PlayoffMachine = lazy(() => import('@/pages/PlayoffMachine').then((m) => ({ default: m.PlayoffMachine })))
 const PlayoffOdds = lazy(() => import('@/pages/PlayoffOdds').then((m) => ({ default: m.PlayoffOdds })))
 const CupDraw = lazy(() => import('@/pages/CupDraw').then((m) => ({ default: m.CupDraw })))
@@ -50,6 +51,7 @@ export default function App() {
           <Route path="standings" element={<Standings />} />
           <Route path="matchups" element={<Matchups />} />
           <Route path="records" element={<Records />} />
+          <Route path="all-play" element={page(AllPlayH2H)} />
           <Route path="lineal" element={<LinealChampion />} />
           <Route path="members" element={<Members />} />
           <Route path="stats" element={page(AllTimeStats)} />

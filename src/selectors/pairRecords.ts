@@ -82,14 +82,22 @@ export interface WeeklySeries {
   byYear: Record<string, WinLoss>
 }
 
-/** Each member's regular-season score in every week of every season, keyed `year|week`. */
-function weeklyScores(seasons: SeasonData[], memberId: string): Map<string, number> {
-  const out = new Map<string, number>()
+/**
+ * Every regular-season week's scores by member, keyed `year|week` then memberId. Playoff weeks are
+ * left out: not every team plays them. Shared by the every-week series and the all-play grid.
+ */
+export function weeklyScoreMaps(seasons: SeasonData[]): Map<string, Map<string, number>> {
+  const out = new Map<string, Map<string, number>>()
   for (const season of seasons) {
     for (const game of season.games) {
       if (game.isPlayoff) continue
-      const me = game.participants.find((p) => p.memberId === memberId)
-      if (me) out.set(`${season.year}|${game.week}`, me.score)
+      const key = `${season.year}|${game.week}`
+      let scores = out.get(key)
+      if (scores === undefined) {
+        scores = new Map()
+        out.set(key, scores)
+      }
+      for (const p of game.participants) scores.set(p.memberId, p.score)
     }
   }
   return out
@@ -102,13 +110,12 @@ function weeklyScores(seasons: SeasonData[], memberId: string): Map<string, numb
  * about who wins when they actually meet. Playoff weeks are left out: not every team plays them.
  */
 export function weeklySeries(seasons: SeasonData[], aId: string, bId: string): WeeklySeries {
-  const aScores = weeklyScores(seasons, aId)
-  const bScores = weeklyScores(seasons, bId)
   const record = blank()
   const byYear: Record<string, WinLoss> = {}
-  for (const [key, aScore] of aScores) {
-    const bScore = bScores.get(key)
-    if (bScore === undefined) continue
+  for (const [key, scores] of weeklyScoreMaps(seasons)) {
+    const aScore = scores.get(aId)
+    const bScore = scores.get(bId)
+    if (aScore === undefined || bScore === undefined) continue
     const year = key.split('|')[0] ?? ''
     byYear[year] ??= blank()
     add(record, aScore, bScore)

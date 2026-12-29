@@ -62,6 +62,7 @@ export const NAV: readonly NavEntry[] = [
       { to: '/stats', label: 'All-Time Stats', end: false },
       { to: '/upr-explorer', label: 'UPR Explorer', end: false },
       { to: '/records', label: 'Records', end: false },
+      { to: '/all-play', label: 'All-Play H2H', end: false },
       { to: '/players', label: 'Players', end: false },
       { to: '/around-the-union', label: 'Around the Union', end: false },
       { to: '/milestones', label: 'Milestone Watch', end: false },
