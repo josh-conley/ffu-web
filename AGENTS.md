@@ -107,8 +107,8 @@ screenshot-ready block), and **Stats** (route `/stats`,
 formerly "Leaderboard" — the big career-stats table: league scope + filters, Regular season /
 Postseason / FFU Cup toggles, column show/hide + drag reorder, full-bleed/sticky Team column, FA icons),
 and **All-Play H2H** (`/all-play` — every team in the chosen year/league scope against every other
-from their weekly regular-season scores, with All time / All leagues filters; see DECISIONS
-2026-12-29).
+from their weekly regular-season scores, each team's total in the first column, with All time /
+All leagues filters; see DECISIONS 2026-12-29).
 **Game types** (regular season; postseason = playoffs + placement games + Toilet Bowl; Cup) are
 defined once in `selectors/gameTypes.ts`; stats count the regular season unless a page's toggles
 say otherwise (DECISIONS 2026-12-29). Also in the Stats & More menu: **UPR Explorer**

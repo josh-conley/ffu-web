@@ -85,7 +85,22 @@ describe('allPlayGrid', () => {
     expect(grid.records.get('b')!.get('c')).toEqual({ wins: 2, losses: 0, ties: 0 })
   })
 
+  it('totals each team across every opponent in scope', () => {
+    const grid = allPlayGrid(seasons)
+    expect(grid.totals.get('a')).toEqual({ wins: 6, losses: 5, ties: 1 })
+    expect(grid.totals.get('b')).toEqual({ wins: 9, losses: 3, ties: 0 })
+    for (const id of grid.teams) {
+      const summed = { wins: 0, losses: 0, ties: 0 }
+      for (const record of grid.records.get(id)!.values()) {
+        summed.wins += record.wins
+        summed.losses += record.losses
+        summed.ties += record.ties
+      }
+      expect(grid.totals.get(id)).toEqual(summed)
+    }
+  })
+
   it('reports zero weeks and no records when there are no seasons', () => {
-    expect(allPlayGrid([])).toEqual({ teams: [], records: new Map(), weeks: 0 })
+    expect(allPlayGrid([])).toEqual({ teams: [], records: new Map(), totals: new Map(), weeks: 0 })
   })
 })

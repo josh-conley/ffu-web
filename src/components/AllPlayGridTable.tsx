@@ -48,15 +48,18 @@ export function AllPlayGridTable({ grid, year }: { grid: AllPlayGrid; year?: str
       <table className="w-max text-sm">
         <caption className="sr-only">
           All-play head-to-head records{year === undefined ? ', all time' : ` for ${year}`}. Each cell is the row team's
-          regular-season record against the column team in the weeks both played.
+          regular-season record against the column team in the weeks both played; the first column totals the row.
         </caption>
         <thead className="bg-accent text-accent-fg">
           <tr>
             <th
               scope="col"
-              className="sticky left-0 z-10 min-w-44 border-r border-white/20 bg-accent px-3 py-2 text-left text-xs font-bold uppercase tracking-wider"
+              className="sticky left-0 z-10 min-w-52 border-r border-white/20 bg-accent px-3 py-2 text-left text-xs font-bold uppercase tracking-wider"
             >
-              Team
+              <span className="flex items-center justify-between gap-3">
+                <span>Team</span>
+                <span className="text-[10px] tracking-wider text-white/80">Total</span>
+              </span>
             </th>
             {grid.teams.map((id) => {
               const name = nameOf(id)
@@ -75,26 +78,39 @@ export function AllPlayGridTable({ grid, year }: { grid: AllPlayGrid; year?: str
           </tr>
         </thead>
         <tbody className="divide-y divide-border">
-          {grid.teams.map((rowId) => (
-            <tr key={rowId} className="group">
-              <th
-                scope="row"
-                className="sticky left-0 z-[5] border-r border-border bg-surface px-3 py-1.5 text-left font-semibold group-hover:bg-surface-2"
-              >
-                <TeamCell ffuId={rowId} year={year} />
-              </th>
-              {grid.teams.map((colId) => (
-                <Cell
-                  key={colId}
-                  rowId={rowId}
-                  colId={colId}
-                  rowName={nameOf(rowId)}
-                  colName={nameOf(colId)}
-                  record={grid.records.get(rowId)?.get(colId)}
-                />
-              ))}
-            </tr>
-          ))}
+          {grid.teams.map((rowId) => {
+            const total = grid.totals.get(rowId) ?? { wins: 0, losses: 0, ties: 0 }
+            const totalTone =
+              total.wins > total.losses ? 'text-positive' : total.wins < total.losses ? 'text-negative' : 'text-muted'
+            return (
+              <tr key={rowId} className="group">
+                <th
+                  scope="row"
+                  className="sticky left-0 z-[5] border-r border-border bg-surface px-3 py-1.5 text-left font-semibold group-hover:bg-surface-2"
+                >
+                  <span className="flex items-center justify-between gap-3">
+                    <TeamCell ffuId={rowId} year={year} />
+                    <span
+                      className={`shrink-0 font-mono text-xs tabular-nums ${totalTone}`}
+                      title={`${nameOf(rowId)} total all-play record`}
+                    >
+                      {recordLabel(total)}
+                    </span>
+                  </span>
+                </th>
+                {grid.teams.map((colId) => (
+                  <Cell
+                    key={colId}
+                    rowId={rowId}
+                    colId={colId}
+                    rowName={nameOf(rowId)}
+                    colName={nameOf(colId)}
+                    record={grid.records.get(rowId)?.get(colId)}
+                  />
+                ))}
+              </tr>
+            )
+          })}
         </tbody>
       </table>
     </div>

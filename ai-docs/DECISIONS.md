@@ -13,7 +13,8 @@ tier); the grid lists only teams that appear in those scoped seasons.
 
 - **A cell is the row team's record against the column team**, counted week by week from their
   regular-season scores, whether or not they actually played each other. A pair is compared only
-  in weeks both teams have a score in the same year and week.
+  in weeks both teams have a score in the same year and week. The first column shows the team
+  plus its **total** all-play record, the sum of that row across every opponent in scope.
 - **All leagues pools the tiers.** In a cross-league scope, teams from different tiers are compared
   in the same week (the Union's all-play record), not just within their own league.
 - **Regular season only.** Playoff/postseason weeks and the FFU Cup are left out: not every team

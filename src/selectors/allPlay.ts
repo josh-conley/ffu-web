@@ -18,6 +18,8 @@ export interface AllPlayGrid {
   teams: string[]
   /** `records.get(a)?.get(b)` is a's all-play record against b (no self entry). */
   records: Map<string, Map<string, AllPlayRecord>>
+  /** Each team's total across every opponent in the scope. */
+  totals: Map<string, AllPlayRecord>
   /** Distinct regular-season weeks represented in the scope (year + week). */
   weeks: number
 }
@@ -68,5 +70,16 @@ export function allPlayGrid(seasons: SeasonData[]): AllPlayGrid {
     }
   }
 
-  return { teams, records, weeks: weekMaps.size }
+  const totals = new Map<string, AllPlayRecord>()
+  for (const id of teams) totals.set(id, blank())
+  for (const [id, row] of records) {
+    const total = totals.get(id)!
+    for (const record of row.values()) {
+      total.wins += record.wins
+      total.losses += record.losses
+      total.ties += record.ties
+    }
+  }
+
+  return { teams, records, totals, weeks: weekMaps.size }
 }

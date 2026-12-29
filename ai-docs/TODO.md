@@ -630,7 +630,8 @@ DECISIONS 2026-12-29 for the all-play definition.
 - [x] **Grid:** 65 teams at the widest scope (All time + All leagues) — horizontally scrollable
       with a pinned team column, abbreviation column headers (full name as accessible name/tooltip),
       current names for all-time and season names for a single year, dash for no shared week and the
-      diagonal.
+      diagonal. The first column also shows each team's total all-play record across every opponent
+      (summed in `allPlayGrid` as `totals`).
 
 ## Housekeeping
 

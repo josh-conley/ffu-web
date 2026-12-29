@@ -69,6 +69,15 @@ it('opens on the newest season and Premier, with a row and column per team', asy
   expect(headers[0]).toHaveTextContent('Team')
 })
 
+it('shows each team’s total all-play record in the first column', async () => {
+  renderAt()
+  await ready()
+  expect(screen.getAllByRole('columnheader')[0]).toHaveTextContent(/Team.*Total/)
+  for (const row of screen.getAllByRole('rowheader')) {
+    expect(row.textContent).toMatch(/\d+-\d+(-\d+)?$/)
+  }
+})
+
 it('widens to every league in the year, then to all time', async () => {
   const user = userEvent.setup()
   renderAt()
