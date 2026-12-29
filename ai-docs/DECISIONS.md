@@ -815,16 +815,16 @@ bypasses it for docs, tooling and urgent fixes pushed directly. `deploy.yml` als
 before publishing, so a direct push that fails them never goes live. `auto/requests` stays the
 Discord bot's rolling branch, kept caught up with `main` by `sync-requests.yml`.
 
-**Why.** A second contributor (the commissioner) now makes changes through his own Claude Code
+**Why.** A second contributor (the commissioner) now makes changes through their own AI coding
 sessions. One shared preview branch made every merge ship everyone's pending work at once;
 per-change branches let each change ship on its own, and the ruleset makes "nothing merges red"
-enforced rather than a convention. The operational rules for sessions are in `CLAUDE.md` under
+enforced rather than a convention. The operational rules for sessions are in `AGENTS.md` under
 "Who pushes where".
 
-## 2026-09-25 — previews are approved by telling Claude, not merged from the page
+## 2026-09-25 — previews are approved by telling the agent, not merged from the page
 
-**Decision.** A preview is approved by saying so, in any words, in the Claude session that made it; the
-session merges once CI is green. The preview banner only links to the PR as a fallback.
+**Decision.** A preview is approved by saying so, in any words, in the agent session that made it;
+the session merges once CI is green. The preview banner only links to the PR as a fallback.
 
 **Why.** Merging from the preview page itself would need a backend (a Cloudflare Worker plus a GitHub
 App for sign-in), since the static site can never hold a GitHub credential. That's real

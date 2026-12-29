@@ -83,7 +83,7 @@ jobs:
           npm install -g @anthropic-ai/claude-code
           {
             echo "You are working in the FFU web repository as an autonomous agent."
-            echo "Read CLAUDE.md and follow the Engineering Charter strictly."
+            echo "Read AGENTS.md and follow the Engineering Charter strictly."
             echo ""
             echo "SCOPE: this is an automated ad-hoc request channel for SMALL changes. First assess"
             echo "scope. If the request is large or multi-feature (roughly: a whole new page/feature,"

@@ -10,5 +10,5 @@ npm run empire:sync   # pull the league from Sleeper into public/empire/data
 npm run dev           # then open /empire
 ```
 
-See `src/empire/CLAUDE.md` for how the section is built and kept apart from FFU, and this folder for
+See `src/empire/AGENTS.md` for how the section is built and kept apart from FFU, and this folder for
 its decisions, open questions and what's next.

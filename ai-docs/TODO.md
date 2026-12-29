@@ -1,12 +1,12 @@
 # TODO
 
 Living task list — not a spec or a plan doc. Check things off as they're done, add items as they
-come up, delete anything that's no longer relevant. Claude: keep this current as work happens;
+come up, delete anything that's no longer relevant. Agents: keep this current as work happens;
 don't let it go stale.
 
 ## Inbox (unsorted)
 
-Dump raw items here — one line each, no format required, no section needed. Claude: triage these
+Dump raw items here — one line each, no format required, no section needed. Agents: triage these
 into the right section below (or just do them), then delete the line from here. Anything sitting in
 this section is unread by me until you say so, so it's safe to leave half-formed thoughts.
 
@@ -643,7 +643,7 @@ the site already loads; nothing stored.
 
 - Playoff weeks (15–17) in the live "This Week" section — regular season only for now
 - H2H matrix, draft fun-facts, further live-active-week refinements — per
-  `CLAUDE.md` "Next / open"
+  `AGENTS.md` "Next / open"
 - Lineal Championship (`/lineal`) reads completed seasons only, so the belt won't move during a live
   season until that year is backfilled. Wiring `liveSleeper` games into `linealHistory` would fix
   that (the selector takes any `SeasonData[]`, so it's a data-assembly job, not a selector change).

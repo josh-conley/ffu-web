@@ -44,8 +44,8 @@ longer used and can be deleted.)
   `preview/<name>` branch. Cloudflare serves each branch at its own alias,
   `https://preview-<name>.ffu-web-preview.pages.dev` (lowercased, non-alphanumerics become `-`,
   cut at 28 characters), and the workflow posts the URL as a "Preview" commit status on the PR.
-  Collaborators' Claude Code sessions (e.g. the commissioner's) use one such branch + PR per change,
-  so changes ship independently. The rules are in `CLAUDE.md` under "Who pushes where". Stale
+  Collaborators' agent sessions (e.g. the commissioner's) use one such branch + PR per change,
+  so changes ship independently. The rules are in `AGENTS.md` under "Who pushes where". Stale
   preview deployments are harmless; delete them from the Cloudflare dashboard now and then.
 - **Kept in sync with `main`:** `sync-requests.yml` runs after every production deploy. With nothing
   pending it fast-forwards `auto/requests` to `main`; with requests pending it merges `main` in

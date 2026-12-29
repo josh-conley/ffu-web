@@ -5,7 +5,7 @@ National) with promotion and relegation, played since 2018. It holds every seaso
 follows the current one live. Production is **[ffunion.com](https://ffunion.com)**.
 
 This is a from-scratch rebuild of the old `ffu-app` site. Its rules (strict layering, one identity,
-derived data never stored, small tested units) are in [`CLAUDE.md`](CLAUDE.md).
+derived data never stored, small tested units) are in [`AGENTS.md`](AGENTS.md).
 
 ## Quick start
 
@@ -43,6 +43,7 @@ src/
   lib/        framework-free helpers shared with scripts (Cup draw algorithm, image copy)
 scripts/      data pipeline (Node, .mjs). Pure mapping lives in scripts/lib and is unit-tested
 public/data/  the league's data: one JSON file per tier-season, plus drafts, lineups, players
+.agents/      model-agnostic agent roles and skills (the guide is AGENTS.md)
 automation/   Discord → PR request pipeline (see its README)
 ai-docs/      deploy notes, decisions (ADRs), and the living TODO
 ```
@@ -51,6 +52,7 @@ Each layer only imports from the layer beneath it: config → data → selectors
 
 ## Docs
 
+- [`AGENTS.md`](AGENTS.md): the guide for any AI coding agent working here (rules, architecture, workflow)
 - [`ai-docs/TODO.md`](ai-docs/TODO.md): the living task list
 - [`ai-docs/DECISIONS.md`](ai-docs/DECISIONS.md): why the non-obvious things are the way they are
 - [`ai-docs/DEPLOY.md`](ai-docs/DEPLOY.md): GitHub Pages hosting, DNS, and deploy gotchas

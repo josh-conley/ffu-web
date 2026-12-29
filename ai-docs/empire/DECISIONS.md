@@ -29,7 +29,7 @@ Josh wanted Empire at ffunion.com/empire with one "Empire" menu in FFU's header.
 ffu-web repo (history kept) rather than staying a separate build copied into the same deploy: two
 builds would mean two headers and two theme systems kept in step by hand, and a full page load
 between the sites. His worry, that the two leagues' concepts get merged by accident, is answered
-by an enforced boundary (ffu-web DECISIONS 2026-12-22, src/empire/CLAUDE.md), not by care.
+by an enforced boundary (ffu-web DECISIONS 2026-12-22, src/empire/AGENTS.md), not by care.
 
 ## 2026-12-22: "Own 1st" in the losers bracket
 
