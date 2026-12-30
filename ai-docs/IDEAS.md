@@ -48,3 +48,4 @@ Format: `- YYYY-MM-DD · <agent> · <idea> — <accepted | rejected | later>: <r
 - 2026-09-30 · claude · Last-crest-standing reveal + on-the-clock facts (PR #43) — rejected: not better than the original spinner; looking for new ideas
 - 2026-09-30 · claude · Draw page: Cup bracket beside the spinner, Round of 36 filling live, seeded end to end — accepted: merged (PR #44); re-seed-every-round left to the commissioner
 - 2026-11-16 · josh · Playoff machine (pick remaining games → seeds under the league's real rules) — requested: preview/playoff-machine
+- 2026-12-29 · product-owner · Season Awards / "The Year in FFU" page — accepted: building on preview/season-awards
