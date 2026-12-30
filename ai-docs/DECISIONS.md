@@ -5,6 +5,41 @@ re-litigated. Newest first. Keep each entry to what was decided, why, and what i
 
 ---
 
+## 2026-12-29 — Season Awards ("The Year in FFU"): completed seasons, regular-season game awards
+
+**Decision.** A new page at `/season-awards` (Stats & More) is the yearbook for one completed
+season: league champions, an awards grid, each league's final standings with promotion/relegation,
+and career milestones reached that year. It is derived in `selectors/seasonAwards.ts` from the same
+season files, lineups and Cup history the rest of the site reads.
+
+- **Completed seasons only.** The picker offers years that have a champion (`finalPlacement === 1`);
+  the live season joins automatically once its champion is backfilled in January. There are no
+  provisional awards.
+- **Game awards are regular-season.** Highest/lowest single-game score, biggest blowout and closest
+  game use the regular season alone, matching Records' default and the game-type rules. UPR No. 1
+  is the highest season UPR across the Union (the one cross-league rating); Top Scorer is the
+  highest stored regular-season points-for.
+- **Lineup awards exist where lineups do.** Best lineup setter and Most Left on the Bench use
+  `seasonEfficiency` over every week in the year's lineup files; 2018–2020 have none, 2021 is
+  Premier-only, all three leagues from 2022. Years without lineups say so instead of showing empty
+  cards.
+- **Cup champion only when one exists.** The FFU Cup started in 2026; earlier seasons omit the
+  card rather than printing a placeholder.
+- **Promotion/relegation is derived from final place, not the stored flags.** Final places 1–3 go
+  up where the tier has a league above (`canBePromoted`), and 10–12 go down where it has one below
+  (`canBeRelegated`) — the bracket rule of DECISIONS 2026-12-22, three up and three down. The
+  legacy `promoted`/`relegated` flags on the season files only mark two of each and are not used
+  by this page.
+- **Milestones agree with Milestone Watch.** They come from `milestoneStandings`'s achieved-year
+  records, filtered to the season, so a threshold's year can never drift from the Milestones page.
+
+**Why.** Accepted from the product-owner pitch (2nd idea, 2026-12-29): the site already held every
+piece, scattered across Home, Records, Milestones and Members, and a season's story had no single
+page to share. Scope is intentionally completed-season-only so no award is provisional; the year
+picker and selector ignore later seasons when showing an older year.
+
+---
+
 ## 2026-12-29 — All-Play H2H: every team against every other, from weekly scores
 
 **Decision.** A new page at `/all-play` (Stats & More menu) shows an all-play head-to-head
