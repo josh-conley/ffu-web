@@ -1,4 +1,4 @@
-import { tierRank, type Tier } from '@/config'
+import { canBePromoted, canBeRelegated, tierRank, type Tier } from '@/config'
 import type { PlayerMap, SeasonData, SeasonLineups, Tournament } from '@/data'
 import { cupRuns } from './cupHistory'
 import { REGULAR_SEASON } from './gameTypes'
@@ -16,11 +16,18 @@ import { seasonUpr } from './upr'
 // Records page's default and the game-type rules. Lineup efficiency covers every week the lineup
 // files hold (lineup data exists from the Sleeper era; 2021 is Premier only, all leagues from 2022).
 
+/** The movement a final placing earns: three up, three down (where the tier has a neighbour). */
+export type FinalMove = 'promoted' | 'relegated'
+
+export interface FinalStandingRow extends StandingRow {
+  move: FinalMove | undefined
+}
+
 export interface LeagueFinal {
   tier: Tier
-  standings: StandingRow[]
-  champion: StandingRow | undefined
-  runnerUp: StandingRow | undefined
+  standings: FinalStandingRow[]
+  champion: FinalStandingRow | undefined
+  runnerUp: FinalStandingRow | undefined
 }
 
 export interface UprLeader {
@@ -79,12 +86,28 @@ export interface SeasonAwardsInput {
   year: string
 }
 
+/**
+ * Promotion/relegation is the playoff bracket's rule, not the legacy stored flags in the season
+ * files (those only carry two of each): the top three (Championship pair + 3rd Place winner) go up
+ * and the bottom three (Last Place pair + 9th Place loser) go down — final places 1–3 and 10–12.
+ * Only where the tier has a league above/below to move to (DECISIONS 2026-12-22).
+ */
+function moveFor(tier: Tier, rank: number, size: number): FinalMove | undefined {
+  if (canBePromoted(tier) && rank <= 3) return 'promoted'
+  if (canBeRelegated(tier) && rank > size - 3) return 'relegated'
+  return undefined
+}
+
 /** Final standings per league, in prestige order, with the top two rows pulled out. */
 function leagueFinals(yearSeasons: readonly SeasonData[]): LeagueFinal[] {
   return [...yearSeasons]
     .sort((a, b) => tierRank(a.tier) - tierRank(b.tier))
     .map((season) => {
-      const standings = finalStandings(season)
+      const complete = season.teams.every((team) => team.finalPlacement !== undefined)
+      const standings: FinalStandingRow[] = finalStandings(season).map((row) => ({
+        ...row,
+        move: complete ? moveFor(season.tier, row.rank, season.teams.length) : undefined,
+      }))
       return {
         tier: season.tier,
         standings,

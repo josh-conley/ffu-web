@@ -25,6 +25,11 @@ season files, lineups and Cup history the rest of the site reads.
   cards.
 - **Cup champion only when one exists.** The FFU Cup started in 2026; earlier seasons omit the
   card rather than printing a placeholder.
+- **Promotion/relegation is derived from final place, not the stored flags.** Final places 1–3 go
+  up where the tier has a league above (`canBePromoted`), and 10–12 go down where it has one below
+  (`canBeRelegated`) — the bracket rule of DECISIONS 2026-12-22, three up and three down. The
+  legacy `promoted`/`relegated` flags on the season files only mark two of each and are not used
+  by this page.
 - **Milestones agree with Milestone Watch.** They come from `milestoneStandings`'s achieved-year
   records, filtered to the season, so a threshold's year can never drift from the Milestones page.
 

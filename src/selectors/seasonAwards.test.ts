@@ -30,17 +30,28 @@ const season = (year: string, tier: SeasonData['tier'], teams: SeasonTeam[], gam
   games,
 })
 
+/** Pad a fixture to a full 12-team league so bottom-three relegation has a real field. */
+const withFillers = (teams: SeasonTeam[], prefix: string): SeasonTeam[] => {
+  const placed = new Set(teams.map((t) => t.finalPlacement))
+  const out = [...teams]
+  let n = 1
+  for (let place = 1; place <= 12; place++) {
+    if (!placed.has(place)) out.push(team(`${prefix}${n++}`, place, 100))
+  }
+  return out
+}
+
 const seasons: SeasonData[] = [
   season(
     '2024',
     'PREMIER',
-    [team('a', 1, 6000), team('b', 2, 3000)],
+    withFillers([team('a', 1, 6000), team('b', 2, 3000)], 'z'),
     [game(1, 'a', 150, 'b', 100), game(2, 'a', 80, 'b', 90), game(3, 'a', 100, 'b', 70)],
   ),
   season(
     '2025',
     'PREMIER',
-    [team('a', 1, 4500), team('b', 2, 1200), team('c', 3, 900, { relegated: true })],
+    withFillers([team('a', 1, 4500), team('b', 2, 1200), team('c', 3, 900, { relegated: true })], 'p'),
     [
       game(1, 'a', 150, 'b', 100),
       game(2, 'b', 100, 'c', 101),
@@ -50,7 +61,7 @@ const seasons: SeasonData[] = [
   season(
     '2025',
     'MASTERS',
-    [team('d', 1, 1400), team('e', 2, 1000)],
+    withFillers([team('d', 1, 1400), team('e', 2, 1000)], 'm'),
     [game(1, 'd', 120, 'e', 110), game(2, 'd', 130, 'e', 100), game(3, 'd', 90, 'e', 80)],
   ),
 ]
@@ -107,8 +118,20 @@ describe('seasonAwards', () => {
   it('lists leagues in prestige order with champion and runner-up, and the final table', () => {
     expect(result.leagues.map((l) => l.tier)).toEqual(['PREMIER', 'MASTERS'])
     expect(result.leagues[0]).toMatchObject({ champion: { rank: 1, team: { memberId: 'a' } }, runnerUp: { rank: 2, team: { memberId: 'b' } } })
-    expect(result.leagues[0]!.standings.map((r) => r.team.memberId)).toEqual(['a', 'b', 'c'])
-    expect(result.leagues[0]!.standings[2]!.team.relegated).toBe(true)
+    expect(result.leagues[0]!.standings.slice(0, 3).map((r) => r.team.memberId)).toEqual(['a', 'b', 'c'])
+  })
+
+  it('derives three up and three down from final places, not the legacy stored flags', () => {
+    const premierMoves = result.leagues[0]!.standings
+    const masterMoves = result.leagues[1]!.standings
+    // Premier cannot go up; places 1–3 have no move, places 10–12 go down (c's stored flag is ignored).
+    expect(premierMoves.filter((r) => r.move === 'promoted')).toHaveLength(0)
+    expect(premierMoves.filter((r) => r.move === 'relegated').map((r) => r.rank)).toEqual([10, 11, 12])
+    expect(premierMoves.find((r) => r.team.memberId === 'c')!.move).toBeUndefined()
+    // Masters: 1–3 go up, 10–12 go down.
+    expect(masterMoves.filter((r) => r.move === 'promoted').map((r) => r.team.memberId).slice(0, 2)).toEqual(['d', 'e'])
+    expect(masterMoves.filter((r) => r.move === 'promoted')).toHaveLength(3)
+    expect(masterMoves.filter((r) => r.move === 'relegated')).toHaveLength(3)
   })
 
   it('picks the UPR No. 1 and top scorer across all leagues', () => {

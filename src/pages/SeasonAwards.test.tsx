@@ -62,6 +62,9 @@ it('opens on the newest completed season with champions, awards and final standi
     expect(screen.getByText(label)).toBeInTheDocument()
   }
   expect(screen.getAllByRole('table')).toHaveLength(3)
+  // 2025: three up/down where the tier allows — Premier 3 down, Masters 3 up + 3 down, National 3 up.
+  expect(screen.getAllByText('Promoted')).toHaveLength(6)
+  expect(screen.getAllByText('Relegated')).toHaveLength(6)
 })
 
 it('switches seasons from the URL-backed picker and explains missing lineup awards', async () => {

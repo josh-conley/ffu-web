@@ -1,5 +1,5 @@
 import { FaArrowDown, FaArrowUp } from 'react-icons/fa6'
-import type { LeagueFinal } from '@/selectors'
+import type { FinalMove, LeagueFinal } from '@/selectors'
 import { TeamCell } from '../TeamCell'
 import { LEAGUE_STYLES } from '../leagues'
 import { formatPoints, ordinal, recordLabel } from '../format'
@@ -7,9 +7,9 @@ import { formatPoints, ordinal, recordLabel } from '../format'
 const TH = 'px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-muted'
 const TD = 'whitespace-nowrap px-3 py-2 tabular-nums'
 
-function Movement({ promoted, relegated }: { promoted: boolean; relegated: boolean }) {
-  if (!promoted && !relegated) return <span className="text-muted">—</span>
-  const up = promoted
+function Movement({ move }: { move: FinalMove | undefined }) {
+  if (move === undefined) return <span className="text-muted">—</span>
+  const up = move === 'promoted'
   const Icon = up ? FaArrowUp : FaArrowDown
   return (
     <span className={`inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide ${up ? 'text-positive' : 'text-negative'}`}>
@@ -49,7 +49,7 @@ function LeagueFinalTable({ league, year }: { league: LeagueFinal; year: string 
                 <td className={`${TD} text-right`}>{formatPoints(row.team.points.for)}</td>
                 <td className={`${TD} text-right`}>{formatPoints(row.team.points.against)}</td>
                 <td className={TD}>
-                  <Movement promoted={row.team.promoted} relegated={row.team.relegated} />
+                  <Movement move={row.move} />
                 </td>
               </tr>
             ))}
